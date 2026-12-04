@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ciber y papelería en el centro de Veracruz: copias, impresiones, trámites en línea, papelería y playeras personalizadas. Av. Constituyentes 3162. WhatsApp 229 977 5178.">
+<title>Ciber Feher | Aquí sí te lo resolvemos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Archivo:wght@600;700;800;900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#1B4FA8;      /* azul de los anuncios */
+  --azul-osc:#15306B;  /* azul marino de la barra */
+  --sol:#FFC93C;       /* amarillo canario */
+  --papel:#F7F9FC;
+  --ficha:#FFFFFF;
+  --tinta:#0D1220;
+  --suave:#5B6478;
+  --linea:#0D1220;
+  --linea-s:#E3E7EE;
+  --verde:#12A150;
+  --rojo:#E0202E;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;color:var(--tinta);font-size:16px;line-height:1.5;padding-bottom:96px;
+  font-family:"Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:#fff
+}
+
+.wrap{max-width:980px;margin:0 auto;padding:0 14px}
+
+#aviso{background:var(--sol);color:var(--tinta);font-size:13px;padding:9px 14px;text-align:center;font-weight:700;border-bottom:3px solid var(--linea)}
+#aviso button{border:0;background:none;font-weight:800;cursor:pointer;text-decoration:underline;font-size:13px;color:inherit}
+
+/* ======================= PORTADA ======================= */
+header{
+  background:#fff;color:var(--tinta);border-bottom:3px solid var(--linea);
+  padding:30px 0 0;position:relative;overflow:hidden
+}
+/* estallido azul muy suave, apenas insinuado */
+header::before{
+  content:"";position:absolute;right:-14%;top:-28%;width:78%;aspect-ratio:1;z-index:0;
+  background:var(--azul);opacity:.07;
+  clip-path:polygon(50% 0%,58% 17%,72% 7%,72% 24%,89% 20%,82% 35%,100% 38%,
+    87% 50%,100% 62%,82% 65%,89% 80%,72% 76%,72% 93%,58% 83%,50% 100%,
+    42% 83%,28% 93%,28% 76%,11% 80%,18% 65%,0% 62%,13% 50%,0% 38%,
+    18% 35%,11% 20%,28% 24%,28% 7%,42% 17%)
+}
+header::after{content:none}
+header .wrap{position:relative;z-index:2}
+/* rayos sueltos */
+.rayo{position:absolute;z-index:1;color:var(--sol);filter:drop-shadow(2px 2px 0 var(--azul-osc))}
+.rayo svg{display:block}
+.r1{left:2%;top:12%;width:46px;transform:rotate(-8deg)}
+.r2{right:3%;top:8%;width:54px;transform:rotate(12deg)}
+.r3{left:5%;bottom:18%;width:38px;transform:rotate(18deg)}
+.r4{right:6%;bottom:14%;width:42px;transform:rotate(-14deg)}
+@media(max-width:720px){ .r3,.r4{display:none} }
+
+/* barra azul marino del pie, igual que en los anuncios */
+.cinta{
+  position:relative;z-index:2;margin-top:22px;background:var(--azul-osc);color:#fff;
+  border-top:0;padding:12px 14px;text-align:center;
+  font-family:Archivo,sans-serif;font-weight:800;font-size:14.5px;letter-spacing:.04em
+}
+.cinta a{color:var(--sol);text-decoration:none}
+.portada{display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:center}
+@media(max-width:720px){ .portada{grid-template-columns:1fr;gap:18px} }
+.eyebrow{
+  display:inline-block;font-family:Archivo,sans-serif;font-weight:900;font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--azul);
+  padding:6px 12px;border:2.5px solid var(--tinta);transform:rotate(-1.5deg);margin:0 0 12px
+}
+h1{
+  font-family:Archivo,sans-serif;font-weight:900;font-style:italic;
+  font-size:clamp(31px,8.4vw,53px);line-height:.95;letter-spacing:-.02em;margin:0;
+  text-transform:uppercase;color:var(--azul-osc);
+  text-shadow:3px 3px 0 rgba(27,79,168,.14)
+}
+h1 .ama{color:var(--azul);position:relative}
+h1 .ama::after{content:"";position:absolute;left:0;right:0;bottom:.08em;height:.17em;
+  background:var(--sol);z-index:-1;opacity:.85}
+header p.lead{margin:13px 0 0;color:#fff;max-width:46ch;font-size:15.5px;font-weight:600;text-shadow:1px 1px 0 rgba(21,48,107,.55)}
+.pasos{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}
+.paso{
+  flex:1 1 140px;background:var(--papel);border:1.5px solid var(--linea-s);
+  border-left:4px solid var(--azul);padding:10px 12px;font-size:12.5px;color:var(--tinta)
+}
+.paso b{display:block;font-family:Archivo,sans-serif;font-weight:900;font-size:10.5px;
+  letter-spacing:.14em;color:var(--azul);margin-bottom:2px}
+
+.vitrina{
+  background:#fff;border:3px solid var(--linea);box-shadow:6px 6px 0 rgba(27,79,168,.18);
+  padding:9px;position:relative;max-width:300px;margin:0 auto;
+  animation:brinca 3s ease-in-out infinite
+}
+@keyframes brinca{
+  0%,100%{transform:translateY(0) rotate(1.4deg)}
+  50%    {transform:translateY(-9px) rotate(-1.4deg)}
+}
+.vitrina:hover{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){ .vitrina{animation:none;transform:rotate(1.4deg)} }
+.vitrina .pow{
+  position:absolute;right:-20px;top:-22px;z-index:3;width:80px;height:80px;
+  display:grid;place-items:center;transform:rotate(-13deg);
+  background:var(--rojo);color:#fff;border:3px solid var(--linea);
+  clip-path:polygon(50% 0%,61% 20%,83% 12%,79% 35%,100% 50%,79% 65%,83% 88%,
+                    61% 80%,50% 100%,39% 80%,17% 88%,21% 65%,0% 50%,21% 35%,17% 12%,39% 20%);
+  font-family:Bangers,sans-serif;font-size:13px;line-height:.95;text-align:center;
+  letter-spacing:.03em;padding:6px;animation:palpita 1.8s ease-in-out infinite
+}
+.vitrina img{width:100%;display:block}
+.vitrina .pie{display:none;
+  font-family:Archivo,sans-serif;font-weight:900;font-size:11.5px;letter-spacing:.1em;
+  text-transform:uppercase;text-align:center;color:var(--tinta);padding:9px 4px 3px
+}
+
+
+/* ---------- barra negra de menús ---------- */
+.menubar{background:var(--tinta);border-bottom:2px solid var(--sol);position:relative;z-index:25}
+.menubar .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding-top:0;padding-bottom:0}
+.menubar .wrap::-webkit-scrollbar{display:none}
+.mb{
+  flex:0 0 auto;background:none;border:0;color:#fff;cursor:pointer;
+  font-family:Archivo,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.07em;
+  text-transform:uppercase;padding:9px 12px;white-space:nowrap;
+  border-bottom:2px solid transparent;margin-bottom:-2px;transition:.12s
+}
+.mb:hover{color:var(--sol)}
+.mb.on{color:var(--tinta);background:var(--sol);border-bottom-color:var(--tinta)}
+.mb .e{margin-right:4px;font-size:12.5px}
+@media(max-width:560px){ .mb{font-size:11px;padding:9px 9px} .mb .e{display:none} }
+
+/* ======================= BUSCADOR ======================= */
+.barra{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--linea-s);padding:11px 0 10px}
+#q{width:100%;padding:13px 15px;font-size:16px;border:1.5px solid var(--linea-s);background:#fff;
+  color:var(--tinta);font-family:inherit;font-weight:500;border-radius:10px}
+#q:focus{outline:0;border-color:var(--azul);box-shadow:0 0 0 3px rgba(27,79,168,.13)}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;font-family:Archivo,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.06em;
+  text-transform:uppercase;padding:8px 13px;border:1.5px solid var(--linea-s);background:#fff;
+  color:var(--suave);cursor:pointer;white-space:nowrap;border-radius:999px
+}
+.chip:hover{border-color:var(--azul);color:var(--azul)}
+.chip[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
+
+
+.buscado{margin:9px 0 0;font-size:12.5px;color:var(--suave);display:flex;gap:7px;
+  align-items:center;flex-wrap:wrap;font-weight:600}
+.buscado button{background:none;border:0;border-bottom:2px solid var(--azul);color:var(--azul);
+  font:inherit;font-weight:700;cursor:pointer;padding:1px 0}
+.buscado button:hover{color:var(--tinta);border-color:var(--tinta)}
+
+
+/* ---------- carrusel ---------- */
+.carrusel{position:relative;margin:16px 0 6px;border-radius:12px;overflow:hidden;
+  border:1.5px solid var(--linea-s);background:#eef1f6}
+.pista{display:flex;transition:transform .45s cubic-bezier(.22,.61,.36,1)}
+.pista img{width:100%;flex:0 0 100%;display:block}
+.flecha{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;
+  border:0;border-radius:50%;background:rgba(255,255,255,.92);color:var(--tinta);
+  font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;
+  box-shadow:0 2px 8px rgba(16,24,40,.2)}
+.flecha:hover{background:#fff}
+.fa{left:10px} .fb{right:10px}
+.puntos{position:absolute;left:0;right:0;bottom:9px;display:flex;justify-content:center;gap:6px}
+.puntos i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55);cursor:pointer}
+.puntos i.on{background:#fff;width:20px;border-radius:999px}
+@media(max-width:560px){ .flecha{width:30px;height:30px;font-size:16px} }
+
+/* ---------- destacados ---------- */
+.destacados{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dest{border:1.5px solid var(--linea-s);border-radius:11px;background:#fff;padding:13px;
+  cursor:pointer;text-align:left;font:inherit;transition:.14s;display:flex;flex-direction:column}
+.dest:hover{border-color:var(--azul);transform:translateY(-2px);box-shadow:0 6px 16px rgba(16,24,40,.09)}
+.dest .em{font-size:23px;margin-bottom:7px}
+.dest .nm{font-family:Archivo,sans-serif;font-weight:800;font-size:13px;line-height:1.25;margin-bottom:4px}
+.dest .pr{font-family:Archivo,sans-serif;font-weight:900;font-size:16px;color:var(--azul);margin-top:auto}
+.dest .pr small{font-weight:600;font-size:11px;color:var(--suave)}
+
+/* ---------- banners 2x2 ---------- */
+.bans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){ .bans{grid-template-columns:1fr} }
+.ban{border-radius:11px;padding:20px 18px;color:#fff;cursor:pointer;border:0;font:inherit;
+  text-align:left;display:block;text-decoration:none;position:relative;overflow:hidden}
+.ban b{display:block;font-family:Archivo,sans-serif;font-weight:900;font-size:18px;
+  letter-spacing:-.02em;margin-bottom:3px}
+.ban span{font-size:13px;opacity:.92}
+.ban .fl{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:20px;opacity:.75}
+.ban.b1{background:linear-gradient(135deg,var(--azul),var(--azul-osc))}
+.ban.b2{background:linear-gradient(135deg,#1FA855,#0E7A3C)}
+.ban.b3{background:linear-gradient(135deg,var(--sol),#E8A91B);color:var(--tinta)}
+.ban.b4{background:linear-gradient(135deg,#E0202E,#A8101B)}
+
+/* ======================= MOSAICOS ======================= */
+.tit-mosaico{
+  font-family:Archivo,sans-serif;font-weight:900;font-size:22px;letter-spacing:-.02em;text-transform:none;letter-spacing:.03em;text-transform:uppercase;
+  margin:26px 0 12px;color:var(--tinta)
+}
+.mosaicos{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px}
+.mos{
+  border:1.5px solid var(--linea-s);background:#fff;border-radius:12px;padding:17px 10px;
+  text-align:center;cursor:pointer;font:inherit;transition:.14s;position:relative;overflow:hidden
+}
+.mos:hover{border-color:var(--azul);transform:translateY(-2px);box-shadow:0 6px 16px rgba(16,24,40,.09)}
+.mos::before{content:none}
+.mos>*{position:relative}
+.mos:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--linea)}
+.mos .em{font-size:28px;display:block;line-height:1;margin-bottom:7px}
+.mos .nm{font-family:Archivo,sans-serif;font-weight:800;font-size:11.5px;letter-spacing:.05em;
+  text-transform:uppercase;line-height:1.2}
+.mos.azul{background:var(--azul);color:#fff;border-color:var(--azul)}
+.mos.ama{background:var(--sol);border-color:var(--sol)}
+
+/* ======================= PRODUCTOS ======================= */
+.seccion-tit{
+  font-family:Archivo,sans-serif;font-weight:900;font-size:21px;letter-spacing:-.02em;
+  text-transform:none;margin:30px 0 14px;padding:0 0 8px;color:var(--tinta);
+  border-bottom:3px solid var(--sol);display:inline-block
+}
+
+
+
+
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}
+.prod{
+  background:#fff;border:1.5px solid var(--linea-s);border-radius:10px;padding:15px;
+  display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(16,24,40,.05),0 6px 16px rgba(16,24,40,.06)
+}
+.prod h3{font-family:Archivo,sans-serif;font-weight:900;font-size:15.5px;margin:0 0 5px;line-height:1.22}
+.prod p{margin:0 0 10px;font-size:13.5px;color:var(--suave);flex:1}
+.fila{display:flex;align-items:flex-end;justify-content:space-between;gap:9px}
+.precios{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.antes{font-size:13px;color:var(--suave);text-decoration:line-through;
+  text-decoration-color:var(--rojo);text-decoration-thickness:2px;line-height:1}
+.oferta{font-family:Archivo,sans-serif;font-weight:900;font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:#fff;background:var(--rojo);padding:2px 6px;line-height:1.3;
+  border:2px solid var(--linea)}
+.p{font-family:Archivo,sans-serif;font-weight:900;font-size:22px;line-height:1;letter-spacing:-.02em}
+.nota-p{font-size:12px;color:var(--suave);line-height:1.2}
+.entrega{font-family:Archivo,sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;border:1.5px solid var(--linea-s);color:var(--suave);padding:3px 8px;
+  align-self:flex-start;margin-bottom:10px;background:#fff;border-radius:4px}
+.entrega.envio{background:#E9F7EF;color:#0E7A3C;border-color:#BCE5CD}
+.entrega.recoger{background:#FFF6DC;color:#8A6400;border-color:#F3DFA0}
+.grupo{font-family:Archivo,sans-serif;font-weight:900;font-size:10.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--suave);margin:12px 0 5px}
+.botones{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.add{font-family:Archivo,sans-serif;font-weight:700;font-size:12px;letter-spacing:.06em;
+  text-transform:uppercase;background:var(--azul);color:#fff;border:0;border-radius:9px;
+  padding:11px 14px;cursor:pointer}
+.add:hover{background:var(--azul-osc)}
+.add.puesto{background:var(--verde)}
+.disenar{font-family:Archivo,sans-serif;font-weight:800;font-size:12px;letter-spacing:.06em;
+  text-transform:uppercase;background:var(--sol);color:var(--tinta);text-decoration:none;
+  padding:11px 14px;text-align:center;border:0;border-radius:9px}
+.disenar:hover{filter:brightness(.95)}
+.badge{display:inline-block;font-family:Archivo,sans-serif;font-size:10px;font-weight:800;
+  letter-spacing:.09em;text-transform:uppercase;background:var(--sol);padding:3px 8px;
+  margin-bottom:8px;align-self:flex-start;border-radius:4px}
+.vacio{text-align:center;color:var(--suave);padding:36px 10px}
+
+/* ======================= BOLSA ======================= */
+#bolsa{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--verde);color:#fff;
+  border-top:4px solid var(--linea);transform:translateY(120%);transition:transform .22s ease}
+#bolsa.on{transform:translateY(0)}
+#bolsa .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-top:11px;padding-bottom:11px}
+#bolsa .res{font-size:13px;line-height:1.25}
+#bolsa .res b{display:block;font-family:Archivo,sans-serif;font-size:21px;font-weight:900;letter-spacing:-.02em}
+#verBolsa{font-family:Archivo,sans-serif;font-weight:900;font-size:12px;letter-spacing:.1em;
+  text-transform:uppercase;background:var(--sol);color:var(--tinta);border:2.5px solid var(--linea);
+  padding:13px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--linea)}
+
+#panel{position:fixed;inset:0;z-index:50;background:rgba(13,18,32,.6);display:none}
+#panel.on{display:block}
+.hoja{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;
+  background:var(--papel);padding:16px 14px 24px;border-top:5px solid var(--linea)}
+.hoja h2{font-family:Archivo,sans-serif;font-weight:900;font-size:23px;letter-spacing:-.02em;text-transform:uppercase;
+  margin:0 0 12px;letter-spacing:.03em}
+.cerrar{position:absolute;right:10px;top:8px;border:0;background:none;font-size:30px;cursor:pointer;
+  color:var(--tinta);line-height:1}
+.item{display:flex;align-items:center;gap:10px;background:var(--ficha);border:2.5px solid var(--linea);
+  padding:9px 11px;margin-bottom:7px}
+.item .n{flex:1;font-size:14.5px;font-weight:600}
+.item .sub{font-size:12px;color:var(--suave);font-weight:400}
+.qty{display:flex;align-items:center;gap:3px}
+.qty button{width:31px;height:31px;border:2.5px solid var(--linea);background:var(--ficha);
+  font-size:17px;cursor:pointer;color:var(--tinta);line-height:1;font-weight:800}
+.qty span{min-width:24px;text-align:center;font-weight:700}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--linea-s);
+  margin-top:12px;padding-top:11px;font-family:Archivo,sans-serif;font-weight:900;font-size:23px;letter-spacing:-.02em}
+.ahorro{display:flex;justify-content:space-between;align-items:baseline;font-family:Archivo,sans-serif;
+  font-weight:900;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--rojo);margin-top:5px}
+label{display:block;font-family:Archivo,sans-serif;font-weight:800;font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--suave);margin:13px 0 4px}
+input[type=text],input[type=tel],textarea,select{width:100%;padding:11px;border:2.5px solid var(--linea);
+  background:var(--ficha);font-family:inherit;font-size:16px;color:var(--tinta)}
+input:focus,textarea:focus,select:focus{outline:0;box-shadow:3px 3px 0 var(--sol)}
+#enviar{width:100%;margin-top:16px;background:var(--verde);color:#fff;border:3px solid var(--linea);
+  padding:16px;font-family:Archivo,sans-serif;font-weight:900;font-size:14px;letter-spacing:.1em;
+  text-transform:uppercase;cursor:pointer;box-shadow:5px 5px 0 var(--linea)}
+#enviar[disabled]{background:var(--suave);cursor:not-allowed;box-shadow:none}
+.avisopago{font-size:12.5px;color:var(--suave);margin-top:9px;text-align:center}
+footer{margin-top:34px;border-top:1px solid var(--linea-s);padding:14px 0 0;font-size:13px;color:var(--suave)}
+
+/* ======================= PROMOCIÓN ======================= */
+#promo{position:fixed;inset:0;z-index:70;background:rgba(13,18,32,.66);display:none;
+  align-items:center;justify-content:center;padding:18px}
+#promo.on{display:flex}
+#promo .caja{background:var(--ficha);max-width:370px;width:100%;position:relative;
+  border:4px solid var(--linea);box-shadow:11px 11px 0 var(--sol);animation:entra .22s ease}
+@keyframes entra{from{transform:translateY(16px) rotate(-1deg);opacity:0}to{transform:none;opacity:1}}
+#promo .tapa{background:var(--azul);color:var(--sol);padding:8px 14px;font-family:Archivo,sans-serif;
+  font-weight:900;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+  border-bottom:3px solid var(--linea)}
+#promo .cuerpo{padding:18px 18px 20px}
+#promo img{width:100%;border:3px solid var(--linea);margin-bottom:14px}
+#promo h3{font-family:Archivo,sans-serif;font-weight:900;font-size:25px;line-height:1.05;
+  letter-spacing:-.02em;margin:0 0 9px;text-transform:uppercase}
+#promo p{margin:0 0 16px;font-size:14.5px;color:var(--suave)}
+#promo .ir{display:block;text-align:center;background:var(--verde);color:#fff;text-decoration:none;
+  font-family:Archivo,sans-serif;font-weight:900;font-size:13px;letter-spacing:.1em;
+  text-transform:uppercase;padding:14px;border:3px solid var(--linea);box-shadow:5px 5px 0 var(--linea)}
+#promo .no{display:block;width:100%;margin-top:14px;background:none;border:0;cursor:pointer;
+  font-size:12.5px;color:var(--suave);text-decoration:underline;font-family:inherit}
+#promo .x{position:absolute;right:4px;top:32px;border:0;background:none;font-size:32px;line-height:1;
+  cursor:pointer;color:var(--tinta);padding:4px 10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== NUEVA IDENTIDAD VISUAL CIBER FEHER ===== */
+:root{--azul:#1649D8;--azul-osc:#102B69;--sol:#FFD33D;--papel:#F4F6FB;--ficha:#fff;--tinta:#101828;--suave:#667085;--linea:#17233C;--linea-s:#E5EAF3;--verde:#16A36A;--rojo:#D92D20}
+body{background:#F5F7FC;color:#111827;padding-bottom:100px}
+#aviso{background:#101D3D;color:#fff;border:0;padding:10px max(16px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;letter-spacing:.04em}
+#aviso button{background:var(--sol);color:#111827;border:0;border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:900;cursor:pointer;white-space:nowrap}
+header{background:radial-gradient(circle at 85% 20%,#2E5BE5 0,transparent 33%),linear-gradient(125deg,#0C1D49,#173D9B 62%,#2456D9);color:#fff;border:0}
+.portada{max-width:1180px;min-height:420px;padding-top:58px;padding-bottom:48px;gap:36px}
+.eyebrow{color:#FFD33D!important;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+header h1{font-size:clamp(42px,6vw,72px);line-height:.98;letter-spacing:-.055em;color:#fff}
+header h1 .ama{color:#FFD33D}
+.lead{color:#F2F5FF!important;max-width:540px;font-size:17px;line-height:1.7}
+.paso{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;color:#F6F8FF;padding:12px}
+.paso b{color:#FFD33D}
+.vitrina{border:1px solid rgba(255,255,255,.25);border-radius:22px;overflow:hidden;box-shadow:0 24px 60px #07194366}
+.cinta{background:#FFD33D;color:#14234A;border:0;font-weight:900;letter-spacing:.04em}
+.menubar{background:#fff;border:0;box-shadow:0 6px 22px #17233c0d;position:sticky;top:0;z-index:30}
+.menubar .wrap{max-width:1180px;gap:7px;padding-top:9px;padding-bottom:9px}
+.mb{border:1px solid #E5EAF3;border-radius:999px;background:#fff;padding:10px 15px;font-size:12px;letter-spacing:.02em}
+.mb.on,.mb:hover{background:#1649D8;color:#fff;border-color:#1649D8}
+.barra .wrap,.wrap{max-width:1180px}
+.barra{background:#F5F7FC;padding:25px 0 10px}
+#q{border:1px solid #D9E1F0;border-radius:14px;background:#fff;padding:16px 18px;box-shadow:0 4px 16px #17233c0a}
+.buscado{color:#667085}
+.chip{border:1px solid #DCE3F0;border-radius:999px;background:#fff;padding:8px 13px}
+.chip[aria-pressed=true]{background:#EAF0FF;border-color:#1649D8;color:#1649D8}
+main{padding-top:8px}
+.seccion-tit{font-size:22px;border:0;display:block;margin:28px 0 14px;padding:0;color:#14234A}
+.rejilla{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:15px}
+.prod{border:1px solid #E4E9F2;border-radius:18px;padding:18px;box-shadow:0 5px 20px #1B2D4D0A;transition:transform .18s,box-shadow .18s}
+.prod:hover{transform:translateY(-3px);box-shadow:0 14px 32px #1B2D4D12}
+.prod h3{font-size:16px;color:#14234A}
+.prod p{line-height:1.55}
+.p{color:#1649D8;font-size:24px}
+.add{border-radius:10px;background:#1649D8;letter-spacing:.02em}
+.add:hover{background:#102B69}
+.disenar{border-radius:10px;background:#FFF0B5}
+.badge{border:0;border-radius:999px;background:#FFF0B5;color:#684C00}
+#bolsa{border:0;background:#101D3D;box-shadow:0 -8px 28px #0b1a3d20}
+#verBolsa{border:0;border-radius:999px;box-shadow:none;background:#FFD33D;padding:13px 20px}
+#panel .hoja{border:0;border-radius:24px 24px 0 0;max-width:760px;left:50%;right:auto;transform:translateX(-50%);width:100%;padding:25px 24px 30px}
+.item{border:1px solid #E4E9F2;border-radius:12px}
+.qty button{border:1px solid #DCE3F0;border-radius:8px}
+#enviar{border:0;border-radius:12px;box-shadow:none;background:#16A36A}
+footer{border-color:#E4E9F2}
+@media(max-width:600px){.portada{padding-top:36px;min-height:0}.pasos{grid-template-columns:1fr}.menubar .wrap{overflow-x:auto;flex-wrap:nowrap}.mb{flex:0 0 auto}#panel .hoja{padding:22px 16px 28px}}
+/* Administración local del catálogo */
+#adminApp{position:fixed;inset:0;z-index:100;background:#F3F5FA;display:none;overflow:auto;color:#15213B;font-family:Inter,Arial,sans-serif}
+#adminApp.open{display:block}
+.adminTop{background:#101D3D;color:#fff;padding:17px max(18px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:2}
+.adminTop strong{font-size:18px}.adminTop small{display:block;color:#B9C7E7;font-size:11px;margin-top:3px}
+.adminBtn{border:0;border-radius:10px;padding:10px 14px;background:#1649D8;color:white;font-weight:800;cursor:pointer}.adminBtn.alt{background:#E8EDFA;color:#18315F}.adminBtn.warn{background:#FDE8E7;color:#A12B25}
+.adminWrap{max-width:1120px;margin:26px auto;padding:0 18px 50px}
+.adminNotice{background:#FFF5D6;border:1px solid #F3D889;border-radius:12px;padding:12px 15px;font-size:13px;line-height:1.5;margin-bottom:18px}
+.adminStats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 22px}.adminStat{background:white;border:1px solid #E4E9F2;border-radius:14px;padding:16px}.adminStat b{font-size:25px;display:block;color:#1649D8}.adminStat span{font-size:12px;color:#667085}
+.adminGrid{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}.adminCard{background:white;border:1px solid #E4E9F2;border-radius:16px;padding:18px;margin-bottom:16px}.adminCard h2{font-size:17px;margin:0 0 14px;color:#14234A}.adminField{margin:10px 0}.adminField label{font-size:11px;letter-spacing:.05em;margin:0 0 5px;color:#526078}.adminField input,.adminField select,.adminField textarea{border:1px solid #D8E0EF;border-radius:9px;padding:10px;font-size:14px;background:#fff}.adminField textarea{min-height:70px;resize:vertical}
+.adminProducts{display:grid;gap:8px}.adminProduct{border:1px solid #E6EAF2;border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}.adminProduct strong{font-size:13px;display:block}.adminProduct small{color:#667085}.adminActions{display:flex;gap:6px;flex-shrink:0}.adminActions button{border:0;border-radius:8px;padding:8px 10px;cursor:pointer;font-weight:700;background:#EAF0FF;color:#1649D8}.adminActions .del{background:#FDE8E7;color:#A12B25}
+@media(max-width:820px){.adminGrid{grid-template-columns:1fr}.adminStats{grid-template-columns:1fr 1fr}.adminTop{align-items:flex-start}}
+
+
+/* ======= PROMOCIÓN LEGIBLE Y ADAPTABLE ======= */
+.carrusel{border:0;background:transparent;border-radius:20px;box-shadow:0 12px 34px rgba(16,35,77,.12);overflow:hidden}
+.pista{align-items:stretch}
+.pista>.slide{flex:0 0 100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,.55fr);align-items:center;gap:20px;min-height:290px;padding:clamp(24px,4vw,46px);position:relative;overflow:hidden;color:#fff}
+.slide-hero{background:radial-gradient(circle at 78% 48%,#3673e9 0,#1d4ab2 32%,#10275b 100%)}
+.slide-stationery{background:linear-gradient(120deg,#0c7048,#159c67 58%,#0b543f)}
+.slide-fandom{background:linear-gradient(120deg,#4b267e,#702bb0 58%,#251653)}
+.slide-shirt{background:linear-gradient(120deg,#a52a26,#df4a34 57%,#702124)}
+.slide-copy{max-width:690px;position:relative;z-index:2}
+.slide-kicker{display:inline-flex;align-items:center;gap:8px;font:800 10px/1.2 Archivo,sans-serif;letter-spacing:.16em;color:#14234a;background:#ffd33d;border-radius:999px;padding:8px 12px;margin-bottom:14px}
+.slide h2{font:900 clamp(26px,4vw,42px)/1.02 Archivo,sans-serif;letter-spacing:-.035em;margin:0 0 11px;color:#fff;max-width:17ch}
+.slide p{font-size:clamp(14px,1.5vw,17px);line-height:1.55;color:#edf3ff;margin:0 0 18px;max-width:54ch}
+.slide-cta{display:inline-flex;align-items:center;gap:14px;border:0;border-radius:999px;padding:12px 18px;background:#ffd33d;color:#14234a;font:900 12px Archivo,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.slide-cta span{font-size:20px;line-height:10px}
+.slide-figure{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:1}
+.hero-sigil{width:180px;height:180px;display:grid;place-items:center;position:relative;background:linear-gradient(145deg,#ffd33d,#f4a91b);border:8px solid #fff;clip-path:polygon(50% 0,62% 10%,78% 5%,83% 22%,98% 31%,90% 48%,100% 63%,82% 73%,78% 92%,59% 88%,50% 100%,39% 88%,20% 94%,17% 75%,0 64%,10% 48%,2% 30%,19% 22%,23% 5%,40% 10%);filter:drop-shadow(0 12px 0 rgba(0,0,0,.2))}
+.hero-sigil b{font:italic 900 112px/1 Archivo,sans-serif;color:#102b69;text-shadow:4px 4px 0 #fff}
+.hero-mascot{width:min(100%,260px);display:grid;place-items:center;filter:drop-shadow(0 12px 8px rgba(0,0,0,.2))}
+.hero-mascot svg{display:block;width:100%;height:auto;overflow:visible}
+.hero-caption{margin-top:12px;font:800 10px Archivo,sans-serif;letter-spacing:.18em;color:#fff;text-align:center}
+.hero-burst{position:absolute;right:2%;top:6%;background:#fff;color:#bd3028;border:3px solid #101828;padding:9px 13px;transform:rotate(9deg);font:900 16px Bangers,sans-serif;clip-path:polygon(50% 0,61% 17%,82% 5%,82% 26%,100% 38%,84% 52%,100% 72%,75% 76%,67% 100%,48% 84%,30% 100%,26% 78%,0 70%,16% 51%,0 32%,23% 26%,28% 4%)}
+.stationery-icons,.fandom-icons,.shirt-mark{font-size:88px;line-height:1;text-shadow:0 10px 22px #061a3d55;filter:drop-shadow(0 7px 0 rgba(0,0,0,.16))}
+.stationery-icons{display:flex;gap:8px;align-items:center}.stationery-icons span{font-size:112px}.stationery-icons i{font-style:normal}
+.fandom-icons{display:flex;align-items:center;gap:4px}.fandom-icons b{font-size:75px;color:#ffd33d}.fandom-icons i{font-style:normal}
+.shirt-mark{font-size:145px}
+.puntos i{background:rgba(255,255,255,.5)}
+.puntos i.on{background:#ffd33d}
+@media(max-width:620px){
+ .pista>.slide{grid-template-columns:1fr;min-height:330px;padding:24px 22px 38px;gap:6px}
+ .slide-copy{max-width:100%}.slide h2{max-width:19ch;font-size:clamp(25px,8vw,34px)}
+ .slide p{max-width:46ch;padding-right:8px}.slide-figure{position:absolute;right:8px;bottom:24px;min-height:0;opacity:.19;pointer-events:none}
+ .hero-mascot{width:205px}.hero-caption,.hero-burst{display:none}
+ .stationery-icons,.fandom-icons{font-size:68px}.stationery-icons span{font-size:86px}.fandom-icons b{font-size:54px}.shirt-mark{font-size:110px}
+ .flecha{z-index:3}.puntos{bottom:8px}
+}
+@media(max-width:420px){.pista>.slide{min-height:350px;padding:22px 18px 42px}.slide-kicker{font-size:9px}.slide-cta{padding:11px 15px}}
+
+/* ======= PERSONALIZADOR FUNCIONAL DE PLAYERAS ======= */
+.designer-overlay{position:fixed;inset:0;z-index:120;background:rgba(8,18,42,.78);display:none;align-items:center;justify-content:center;padding:18px}
+.designer-overlay.open{display:flex}
+.designer-panel{width:min(1050px,100%);max-height:94vh;overflow:auto;background:#f5f7fc;border-radius:22px;box-shadow:0 28px 80px #08163088;color:#14234a}
+.designer-head{display:flex;justify-content:space-between;gap:20px;padding:22px 26px;background:linear-gradient(110deg,#102b69,#1649d8);color:#fff;position:sticky;top:0;z-index:2}
+.designer-kicker{font:800 10px Archivo,sans-serif;letter-spacing:.18em;color:#ffd33d}
+.designer-head h2{font:900 clamp(24px,4vw,34px)/1 Archivo,sans-serif;margin:7px 0;color:#fff;text-transform:uppercase}
+.designer-head p{font-size:13px;color:#e8efff;margin:0}
+.designer-close{border:0;border-radius:50%;width:42px;height:42px;flex:0 0 42px;background:#ffd33d;color:#14234a;font-size:30px;line-height:1;cursor:pointer}
+.designer-body{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(310px,.95fr);gap:22px;padding:22px}
+.designer-preview{background:#e8edf7;border:1px solid #d7e0f0;border-radius:16px;padding:14px;min-width:0}
+#playeraCanvas{display:block;width:100%;max-height:62vh;aspect-ratio:6/7;object-fit:contain;background:#f8fafc;border-radius:12px}
+.designer-hint{font-size:11px;line-height:1.45;color:#667085;margin:10px 2px 0}
+.designer-controls{background:#fff;border:1px solid #e1e7f1;border-radius:16px;padding:18px}
+.designer-controls label{display:block;margin:11px 0 5px;font:800 10px Archivo,sans-serif;letter-spacing:.1em;color:#53627b}
+.designer-controls input,.designer-controls select{width:100%;padding:11px 12px;border:1px solid #ccd5e4;border-radius:9px;background:#fff;color:#14234a;font:500 14px 'Public Sans',sans-serif}
+.designer-controls input[type=file]{padding:8px;font-size:12px}
+.designer-controls small{display:block;color:#667085;font-size:11px;line-height:1.4;margin-top:5px}
+.designer-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.designer-price{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding:13px 14px;border-radius:12px;background:#f1f5ff}
+.designer-price span{font-size:12px;color:#53627b}.designer-price b{font:900 24px Archivo,sans-serif;color:#1649d8}
+.designer-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.designer-actions button{border:0;border-radius:10px;padding:13px 10px;font:800 11px Archivo,sans-serif;cursor:pointer}
+.designer-download{background:#e8eefb;color:#1649d8}.designer-add{background:#1649d8;color:#fff}
+@media(max-width:760px){.designer-overlay{padding:0;align-items:flex-end}.designer-panel{max-height:96vh;border-radius:20px 20px 0 0}.designer-body{grid-template-columns:1fr;padding:14px;gap:12px}.designer-head{padding:18px}.designer-preview{padding:8px}#playeraCanvas{max-height:42vh}.designer-controls{padding:15px}}
+@media(max-width:390px){.designer-actions{grid-template-columns:1fr}.designer-head p{max-width:28ch}}
+
+
+.detalle-carrito{display:block;margin-top:4px;line-height:1.35;font-size:11px;color:#667085}
+#promo img{display:block;max-width:100%;height:auto;max-height:42vh;object-fit:contain;margin:0 auto 14px}
+
+/* ================= CIBER FEHER · ESCAPARATE DE REFERENCIA ================= */
+:root{--cf-navy:#061b43;--cf-blue:#1456d8;--cf-yellow:#ffd400;--cf-white:#fff;--cf-bg:#f3f6fc}
+html{scroll-behavior:smooth}
+body{background:var(--cf-bg);color:#101828;padding-bottom:96px}
+.wrap{max-width:1440px;padding-left:18px;padding-right:18px}
+.cf-menubar{position:sticky;top:0;z-index:60;display:grid;grid-template-columns: minmax(230px,300px) minmax(0,1fr) auto auto;align-items:stretch;gap:0;min-height:108px;padding:0 18px;background:linear-gradient(105deg,#061a40,#08285c 70%,#061a40);border:0;border-bottom:3px solid #155bd8;box-shadow:0 6px 18px #051a3d35}
+.cf-brand{display:flex;align-items:center;min-width:0;padding:5px 12px 5px 0}
+.cf-brand img{display:block;width:100%;max-width:360px;height:auto;object-fit:contain}
+.cf-nav-links{min-width:0;display:flex;align-items:stretch;overflow:hidden}
+.cf-menubar .wrap{max-width:none;width:100%;margin:0;padding:0;display:flex;align-items:stretch;gap:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.cf-menubar .wrap::-webkit-scrollbar{display:none}
+.cf-menubar .mb{height:105px;min-width:82px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:3px;flex-direction:column;padding:10px 14px;margin:0;border:0;border-radius:0;background:transparent;color:#fff;font:800 13px/1.2 "Archivo",sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap}
+.cf-menubar .mb .e{font-size:23px;margin:0;line-height:1}
+.cf-menubar .mb:hover{color:var(--cf-yellow);background:#ffffff0d}
+.cf-menubar .mb.on{background:var(--cf-yellow);color:#0a2049;border:0}
+.cf-nav-extras{display:flex;align-items:stretch;gap:0;white-space:nowrap}
+.cf-nav-design,.cf-nav-contact{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 13px;color:#fff;text-decoration:none;border:0;background:transparent;font:800 12px/1.15 "Archivo",sans-serif;cursor:pointer}
+.cf-nav-design:hover,.cf-nav-contact:hover{color:var(--cf-yellow);background:#ffffff0d}
+.cf-nav-emoji{font-size:24px;line-height:1}
+.cf-nav-actions{display:flex;align-items:center;gap:6px;padding-left:8px;min-width:198px}
+.cf-nav-actions button{position:relative;display:grid;place-items:center;width:48px;height:54px;border:0;background:transparent;color:#fff;cursor:pointer}
+.cf-nav-actions button:hover{color:var(--cf-yellow)}
+.cf-nav-actions svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#cfCartCount{position:absolute;right:1px;top:3px;display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#e22626;color:#fff;font:900 11px/1 "Archivo",sans-serif;font-style:normal}
+.cf-nav-actions .cf-admin-open{width:auto;min-width:78px;flex:0 0 auto;align-self:center;margin-left:6px;padding:12px 13px;border:0;border-radius:12px;background:var(--cf-yellow);color:#101828;font:900 12px/1.15 "Archivo",sans-serif;cursor:pointer;box-shadow:0 3px 0 #b18b00}
+.cf-admin-open:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.cf-hero{width:100%;max-width:1600px;margin:0 auto;background:#0e48a9;overflow:hidden}
+.cf-hero-desktop{width:100%;height:auto;display:block}
+.cf-hero-mobile{display:none}
+.cf-shortcuts{max-width:1536px;margin:-2px auto 0;padding:0 20px 12px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;background:var(--cf-bg)}
+.cf-shortcut{display:block;width:100%;min-width:0;padding:0;border:0;border-radius:16px;background:#fff;overflow:hidden;cursor:pointer;box-shadow:0 5px 14px #172c5514;transition:transform .16s,box-shadow .16s}
+.cf-shortcut img{display:block;width:100%;height:auto;aspect-ratio:1.67;object-fit:contain}
+.cf-shortcut:hover{transform:translateY(-3px);box-shadow:0 10px 20px #172c5523}
+.cf-promos{max-width:1536px;margin:7px auto 22px;padding:0 20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.cf-promo{display:block;min-width:0;width:100%;padding:0;border:0;background:none;cursor:pointer;line-height:0;border-radius:18px;overflow:hidden;transition:transform .16s,box-shadow .16s}
+.cf-promo img{display:block;width:100%;height:auto;aspect-ratio:2.155;object-fit:contain;border-radius:18px}
+.cf-promo:hover{transform:translateY(-3px);box-shadow:0 12px 22px #10264c24}
+.barra{position:relative;top:auto;z-index:5;background:var(--cf-bg);backdrop-filter:none;border:0;padding:12px 0 7px}
+.barra .wrap{max-width:1440px}
+.cf-search-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:12px 0 13px}
+.cf-search-heading span,.cf-catalog-label>span{font:900 10px/1 "Archivo",sans-serif;letter-spacing:.17em;color:#1855c8}
+.cf-search-heading h2,.cf-catalog-label h2{margin:6px 0 0;color:#0a214c;font:900 clamp(21px,2.2vw,30px)/1.08 "Archivo",sans-serif;letter-spacing:-.03em}
+.cf-search-heading small{color:#667085;font-size:12px;font-weight:600;text-align:right}
+#q{border:1px solid #dce4f2;border-radius:13px;background:#fff;padding:15px 18px;box-shadow:0 4px 14px #12274b09}
+.cf-catalog-label{max-width:1440px;margin:23px auto 2px;padding:0 18px}
+.cf-catalog-label p{margin:7px 0 0;color:#667085;font-size:14px}
+#lista{max-width:1440px;padding-top:3px}
+.seccion-tit{color:#0a214c}
+/* ---------- Vistas limpias: inicio, catálogo y promociones ---------- */
+/* En Inicio se conserva la franja de tres promociones aprobada.
+   Solo se ocultan búsqueda y productos; los banners siguen visibles. */
+body.cf-home-mode .barra,
+body.cf-home-mode .cf-catalog-label,
+body.cf-home-mode #lista{display:none!important}
+body.cf-catalog-mode .cf-hero,
+body.cf-catalog-mode .cf-shortcuts,
+body.cf-catalog-mode .cf-promos{display:none!important}
+body.cf-promos-mode .cf-hero,
+body.cf-promos-mode .cf-shortcuts,
+body.cf-promos-mode .barra,
+body.cf-promos-mode .cf-catalog-label,
+body.cf-promos-mode #lista{display:none!important}
+body.cf-promos-mode .cf-promos{display:grid!important;margin-top:26px}
+body.cf-home-mode .cf-shortcuts{padding-bottom:30px}
+body.cf-home-mode .cf-footer{margin-top:0}
+.cf-empty-search{margin:18px 0;padding:20px;border:1px dashed #cbd5e1;border-radius:14px;background:#fff;color:#526078;text-align:center}
+.cf-empty-search strong{display:block;color:#0a214c;font:900 16px/1.2 Archivo,sans-serif;margin-bottom:5px}
+@media(max-width:680px){body.cf-promos-mode .cf-promos{padding:0 12px}}
+
+.cf-footer{margin-top:34px;padding:22px max(20px,calc((100% - 1490px)/2));display:grid;grid-template-columns:1.1fr 1fr 1.2fr;align-items:center;gap:22px;background:linear-gradient(105deg,#061a40,#08285c);color:#fff;border-top:3px solid #165bd8}
+.cf-footer div{display:flex;align-items:center;gap:10px;min-width:0}
+.cf-footer b{font:900 13px/1.25 "Archivo",sans-serif;white-space:nowrap}
+.cf-footer span,.cf-footer a{font-size:12px;color:#e4ecff;text-decoration:none}
+.cf-footer-sign{justify-content:flex-end;font:italic 900 23px/1.1 "Archivo",sans-serif!important;color:#fff!important}
+#bolsa .wrap{max-width:1440px}
+@media(max-width:1250px){
+ .cf-menubar{grid-template-columns:225px minmax(0,1fr) auto auto;padding:0 12px}
+ .cf-brand img{max-width:245px}
+ .cf-menubar .mb{min-width:69px;padding:8px 10px;font-size:11.5px}
+ .cf-menubar .mb .e{font-size:19px}
+ .cf-nav-design,.cf-nav-contact{padding:8px 9px;font-size:10px}
+ .cf-nav-emoji{font-size:20px}
+ .cf-nav-actions button{width:40px}
+ .cf-admin-open{padding:10px;font-size:10px}
+}
+@media(max-width:940px){
+ .cf-menubar{grid-template-columns:210px minmax(0,1fr);grid-template-areas:"brand actions" "links links";min-height:0;padding:0 12px}
+ .cf-brand{grid-area:brand;padding:5px 0;max-width:215px}
+ .cf-brand img{max-width:210px}
+ .cf-nav-actions{grid-area:actions;justify-content:flex-end;min-height:66px;min-width:198px}
+ .cf-nav-links{grid-area:links;overflow-x:auto}
+ .cf-menubar .wrap{min-height:55px}
+ .cf-menubar .mb{height:54px}
+ .cf-nav-extras{position:absolute;right:150px;top:0;height:66px}
+ .cf-nav-design,.cf-nav-contact{flex-direction:row;font-size:10px}
+ .cf-nav-emoji{font-size:18px}
+ .cf-admin-open{margin-right:2px}
+ .cf-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+}
+@media(max-width:680px){
+ body{padding-bottom:88px}
+ .cf-menubar{grid-template-columns:minmax(0,1fr) auto;padding:0 10px}
+ .cf-brand{max-width:185px}
+ .cf-brand img{max-width:185px}
+ .cf-nav-actions{gap:1px;min-height:60px;padding:0;min-width:150px}
+ .cf-nav-actions button{width:36px;height:48px}
+ .cf-nav-actions svg{width:24px;height:24px}
+ #cfCartCount{right:-1px;top:0}
+ .cf-nav-extras{display:none}
+ .cf-nav-links{margin:0 -10px}
+ .cf-menubar .wrap{padding:0 8px}
+ .cf-menubar .mb{height:50px;min-width:74px;padding:7px 10px;font-size:11px;flex-direction:row}
+ .cf-menubar .mb .e{display:none}
+ .cf-nav-actions .cf-admin-open{min-width:58px;font-size:9px;padding:8px 9px;border-radius:9px}
+ .cf-hero-desktop{display:none}
+ .cf-hero-mobile{display:block;background:linear-gradient(140deg,#0d3b8d,#1760d9);color:#fff}
+ .cf-hero-mobile>img{display:block;width:100%;height:auto;max-height:300px;object-fit:cover;object-position:center top}
+ .cf-hero-mobile-copy{padding:15px 20px 20px;text-align:center}
+ .cf-hero-mobile-copy>span{font:900 10px/1.2 "Archivo",sans-serif;letter-spacing:.14em;color:#ffdc32}
+ .cf-hero-mobile-copy h1{font:900 clamp(27px,8vw,39px)/.97 "Archivo",sans-serif;color:#fff;margin:8px 0;text-shadow:2px 2px 0 #09204a}
+ .cf-hero-mobile-copy h1 em{font-style:italic;color:#ffdc32}
+ .cf-hero-mobile-copy p{font-size:13px;line-height:1.4;font-weight:700;margin:8px auto;max-width:34ch;color:#fff}
+ .cf-hero-mobile-copy strong{display:inline-block;margin-top:6px;padding:7px 14px;background:#ffda22;color:#111827;transform:skew(-5deg);font:900 14px "Archivo",sans-serif}
+ .cf-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 12px}
+ .cf-shortcut{border-radius:12px}
+ .cf-shortcut img{aspect-ratio:1.67}
+ .cf-promos{grid-template-columns:1fr;gap:10px;padding:0 12px;margin:8px auto 18px}
+ .cf-promo img{aspect-ratio:2.155}
+ .cf-search-heading{display:block;margin:8px 0 11px}
+ .cf-search-heading small{display:block;text-align:left;margin-top:6px}
+ .barra{padding-top:7px}
+ .buscado{font-size:11px}
+ .cf-catalog-label{padding:0 14px}
+ .cf-catalog-label h2{font-size:23px}
+ .cf-catalog-label p{font-size:12px}
+ #lista{padding-left:12px;padding-right:12px}
+ .cf-footer{grid-template-columns:1fr;gap:10px;padding:18px 16px;text-align:center}
+ .cf-footer div{justify-content:center;flex-wrap:wrap}
+ .cf-footer-sign{justify-content:center;font-size:20px!important}
+}
+
+
+/* ===== ESCAPARATES DE CATEGORÍA EN INICIO · inspiración e-commerce ===== */
+.cf-home-merchandising{max-width:1536px;margin:8px auto 42px;padding:0 20px;color:#10244b}
+.cf-home-intro{display:flex;align-items:end;justify-content:space-between;gap:22px;margin:30px 0 18px;padding:0 2px}
+.cf-home-intro span,.cf-home-section-kicker{font:900 10px/1.2 "Archivo",sans-serif;letter-spacing:.17em;color:#1855c8}
+.cf-home-intro h2{margin:6px 0 0;font:900 clamp(23px,2.5vw,34px)/1.05 "Archivo",sans-serif;letter-spacing:-.035em;color:#092553}
+.cf-home-intro p{max-width:410px;margin:0;color:#64718a;font-size:13px;line-height:1.5;text-align:right}
+.cf-home-section{margin:0 0 22px;padding:21px 22px 23px;background:#fff;border:1px solid #e2e9f4;border-radius:20px;box-shadow:0 7px 22px #0b28500a}
+.cf-home-section-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:15px}
+.cf-home-section-head h3{margin:5px 0 0;font:900 clamp(19px,2vw,25px)/1.08 "Archivo",sans-serif;letter-spacing:-.025em;color:#0a214c}
+.cf-home-section-head p{margin:6px 0 0;color:#64718a;font-size:12px;line-height:1.45}
+.cf-home-more{flex:0 0 auto;border:0;border-radius:999px;padding:10px 15px;background:#0d4fc8;color:#fff;font:800 11px/1.1 "Archivo",sans-serif;cursor:pointer;box-shadow:0 3px 0 #083a98}
+.cf-home-more:hover{background:#083a98;transform:translateY(-1px)}
+.cf-home-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cf-home-product{min-width:0;display:flex;flex-direction:column;padding:15px;border:1px solid #e3eaf5;border-radius:15px;background:linear-gradient(180deg,#fff,#fbfcff);transition:transform .16s,box-shadow .16s,border-color .16s}
+.cf-home-product:hover{transform:translateY(-3px);border-color:#b9cbed;box-shadow:0 10px 22px #0d2e6416}
+.cf-home-product-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.cf-home-product-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#edf3ff;color:#124bc1;font-size:21px}
+.cf-home-product-tag{font:800 9px/1.2 "Archivo",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#65738a;text-align:right}
+.cf-home-product h4{margin:0 0 6px;color:#10244b;font:900 14px/1.22 "Archivo",sans-serif}
+.cf-home-product p{margin:0 0 14px;color:#69758a;font-size:11.5px;line-height:1.45;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cf-home-product-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid #edf0f5}
+.cf-home-price{font:900 19px/1 "Archivo",sans-serif;color:#0b2c68;white-space:nowrap}
+.cf-home-price small{display:block;margin-top:4px;font:600 9px/1.2 "Public Sans",sans-serif;color:#758198}
+.cf-home-view{border:0;border-radius:9px;padding:9px 10px;background:#ffdc28;color:#10244b;font:900 10px/1.1 "Archivo",sans-serif;cursor:pointer;white-space:nowrap}
+.cf-home-view:hover{filter:brightness(.96)}
+.cf-home-teaser-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cf-home-teaser{position:relative;min-height:185px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:18px;border-radius:16px;color:#fff;background:linear-gradient(125deg,#0a2456,#155bd2)}
+.cf-home-teaser:before{content:"";position:absolute;width:170px;height:170px;right:-30px;top:-42px;border:20px solid #ffffff13;border-radius:50%}
+.cf-home-teaser:nth-child(2){background:linear-gradient(125deg,#a5222d,#eb4837)}
+.cf-home-teaser:nth-child(3){background:linear-gradient(125deg,#11613b,#18a36a)}
+.cf-home-teaser-icon{position:absolute;right:20px;top:15px;font-size:55px;line-height:1;filter:drop-shadow(0 7px 7px #0004)}
+.cf-home-teaser-label{position:relative;z-index:1;margin-bottom:7px;padding:4px 8px;border-radius:999px;background:#ffda27;color:#10244b;font:900 9px/1.1 "Archivo",sans-serif;letter-spacing:.08em}
+.cf-home-teaser h4{position:relative;z-index:1;max-width:70%;margin:0 0 5px;font:900 20px/1.03 "Archivo",sans-serif;text-transform:uppercase}
+.cf-home-teaser p{position:relative;z-index:1;max-width:74%;margin:0 0 13px;color:#f4f7ff;font-size:11px;line-height:1.4}
+.cf-home-teaser button{position:relative;z-index:1;border:0;border-radius:999px;padding:9px 13px;background:#fff;color:#10244b;font:900 10px/1.1 "Archivo",sans-serif;cursor:pointer}
+.cf-home-empty{margin:0;color:#64718a;font-size:12px}
+
+.cf-home-teaser-grid{grid-template-columns:1fr}
+.cf-home-teaser-single{min-height:135px;flex-direction:row;align-items:center;justify-content:space-between;gap:20px;padding:22px 24px}
+.cf-home-teaser-single .cf-home-teaser-copy{position:relative;z-index:1;max-width:min(68%,650px)}
+.cf-home-teaser-single .cf-home-teaser-icon{position:relative;inset:auto;order:2;font-size:76px;flex:0 0 auto}
+.cf-home-teaser-single button{flex:0 0 auto}
+@media(max-width:680px){.cf-home-teaser-single{min-height:0;flex-wrap:wrap;padding:16px;gap:10px}.cf-home-teaser-single .cf-home-teaser-copy{max-width:calc(100% - 70px)}.cf-home-teaser-single .cf-home-teaser-icon{font-size:54px}.cf-home-teaser-single button{width:100%;text-align:center}}
+
+body.cf-catalog-mode #cf-home-merchandising,body.cf-promos-mode #cf-home-merchandising{display:none!important}
+@media(max-width:1000px){.cf-home-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-home-teaser-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+ .cf-home-merchandising{padding:0 12px;margin:0 auto 26px}
+ .cf-home-intro{display:block;margin:21px 2px 13px}
+ .cf-home-intro p{text-align:left;margin-top:7px;font-size:12px}
+ .cf-home-section{padding:15px 13px 16px;margin-bottom:13px;border-radius:16px}
+ .cf-home-section-head{align-items:flex-start;gap:8px;margin-bottom:12px}
+ .cf-home-section-head h3{font-size:19px}
+ .cf-home-section-head p{font-size:11px}
+ .cf-home-more{padding:9px 10px;font-size:9px}
+ .cf-home-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .cf-home-product{padding:11px;border-radius:12px}
+ .cf-home-product-top{margin-bottom:8px}
+ .cf-home-product-icon{width:32px;height:32px;flex-basis:32px;font-size:18px;border-radius:10px}
+ .cf-home-product-tag{font-size:8px}
+ .cf-home-product h4{font-size:12px}
+ .cf-home-product p{font-size:10px;margin-bottom:10px}
+ .cf-home-price{font-size:16px}
+ .cf-home-view{padding:8px;font-size:9px}
+ .cf-home-teaser-grid{grid-template-columns:1fr;gap:9px}
+ .cf-home-teaser{min-height:155px;padding:15px}
+ .cf-home-teaser h4{font-size:19px}
+}
+
+</style>
+<style>
+/* ===== Mejoras Ciber Feher: playeras, visítanos y botón de administración ===== */
+#abrirAdmin{display:none!important}
+body.cf-owner #abrirAdmin{display:block!important}
+
+.cfx{max-width:1440px;margin:0 auto;padding:34px max(16px,calc((100% - 1440px)/2 + 20px))}
+.cfx-kicker{font:900 11px/1 "Archivo",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1649D8}
+.cfx h2{font:900 clamp(26px,3.4vw,36px)/1.1 "Archivo",sans-serif;color:#0E1B3D;margin:8px 0 8px;letter-spacing:-.02em}
+.cfx-lead{color:#5B6478;margin:0 0 22px;max-width:62ch}
+body:not(.cf-home-mode) #cf-playeras{display:none}
+
+/* Playeras */
+#cf-playeras{background:linear-gradient(180deg,#F3F6FD,#fff)}
+.cfx-play{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+.cfx-card{background:#fff;border:1px solid #E3E8F2;border-radius:18px;padding:20px;box-shadow:0 10px 30px #0b1a3d0d;min-width:0}
+.cfx-card h3{font:900 18px/1.2 "Archivo",sans-serif;color:#0E1B3D;margin:0 0 14px}
+.cfx-tabla{overflow-x:auto}
+.cfx-tabla table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;min-width:420px}
+.cfx-tabla th{font:800 11px/1.2 "Archivo",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#5B6478;text-align:right;padding:8px 10px;border-bottom:2px solid #E3E8F2}
+.cfx-tabla th:first-child,.cfx-tabla td:first-child{text-align:left}
+.cfx-tabla td{padding:11px 10px;border-bottom:1px solid #EEF1F6;text-align:right;font-weight:700;color:#0E1B3D}
+.cfx-tabla td:first-child{font-weight:700}
+.cfx-tabla td small{display:block;font-weight:500;color:#5B6478;font-size:12px}
+.cfx-tabla .best{color:#12A150}
+.cfx-notas{margin:12px 0 0;padding-left:18px;color:#5B6478;font-size:13px;display:grid;gap:4px}
+
+.cfx-calc{background:#101D3D;color:#fff;border:0}
+.cfx-calc h3{color:#fff}
+.cfx-field{display:grid;gap:6px;margin-bottom:14px}
+.cfx-field label,.cfx-field .lbl{font:800 11px/1 "Archivo",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#B9C7E7}
+.cfx-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cfx-seg button{border:2px solid #2B3D69;background:#16264D;color:#fff;border-radius:12px;padding:10px 6px;font:800 13px/1.2 "Archivo",sans-serif;cursor:pointer}
+.cfx-seg button[aria-pressed="true"]{border-color:#FFC93C;background:#FFC93C;color:#101D3D}
+.cfx-qty{display:flex;align-items:center;gap:8px}
+.cfx-qty button{width:44px;height:44px;border-radius:12px;border:0;background:#24366A;color:#fff;font:900 22px/1 "Archivo",sans-serif;cursor:pointer}
+.cfx-qty input{width:90px;height:44px;border-radius:12px;border:2px solid #2B3D69;background:#0B1530;color:#fff;text-align:center;font:900 20px "Archivo",sans-serif}
+.cfx-qty input[type=range]{flex:1;width:auto;height:auto;border:0;background:none;accent-color:#FFC93C}
+.cfx-check{display:flex;align-items:center;gap:10px;font-size:14px;color:#DCE4F7;cursor:pointer}
+.cfx-check input{width:18px;height:18px;accent-color:#FFC93C}
+.cfx-res{background:#0B1530;border-radius:14px;padding:16px;display:grid;gap:8px;margin:6px 0 14px;font-variant-numeric:tabular-nums}
+.cfx-res .cfx-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#DCE4F7}
+.cfx-res .cfx-row b{color:#fff}
+.cfx-res .cfx-total{border:0;padding:0;margin:0;display:block;font:900 30px/1 "Archivo",sans-serif;color:#FFC93C}
+.cfx-res .cfx-ahorro{color:#5BE39A;font-weight:800}
+.cfx-tip{font-size:13px;color:#FFE59A;margin:0}
+.cfx-btns{display:flex;flex-wrap:wrap;gap:8px}
+.cfx-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 16px;font:900 14px/1.1 "Archivo",sans-serif;cursor:pointer;text-decoration:none;flex:1 1 180px}
+.cfx-btn.y{background:#FFC93C;color:#101D3D}
+.cfx-btn.w{background:#12A150;color:#fff}
+.cfx-btn.o{background:transparent;color:#1649D8;border:2px solid #1649D8}
+.cfx-fine{font-size:12px;color:#93A3C8;margin:10px 0 0}
+
+/* Visítanos */
+#visitanos{background:#fff;border-top:1px solid #EEF1F6}
+.cfx-visit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cfx-status{display:inline-flex;align-items:center;gap:8px;font:800 13px/1 "Archivo",sans-serif;padding:8px 12px;border-radius:999px;background:#EEF2FA;color:#0E1B3D;margin-bottom:12px}
+.cfx-status i{width:10px;height:10px;border-radius:50%;background:#9AA3B5}
+.cfx-status.abierto{background:#E3F6EB;color:#0E6B37}.cfx-status.abierto i{background:#12A150;box-shadow:0 0 0 4px #12A15033}
+.cfx-status.cerrado{background:#FDE8E7;color:#A12B25}.cfx-status.cerrado i{background:#E0202E}
+.cfx-hours{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.cfx-hours td{padding:12px 10px;border-bottom:1px solid #EEF1F6;font-size:15px}
+.cfx-hours td:last-child{text-align:right;font-weight:800}
+.cfx-hours tr:last-child td{border-bottom:0}
+.cfx-hours tr.hoy td{background:#FFF4CC}
+.cfx-hours tr.hoy td:first-child{border-radius:10px 0 0 10px;font-weight:800}
+.cfx-hours tr.hoy td:last-child{border-radius:0 10px 10px 0}
+.cfx-addr{font:800 18px/1.35 "Archivo",sans-serif;color:#0E1B3D;margin:0 0 6px}
+.cfx-ref{color:#5B6478;font-size:14px;margin:0 0 16px}
+.cfx-contact{display:grid;gap:10px}
+.cfx-phone{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#F3F6FD;border-radius:12px;padding:12px 14px}
+.cfx-phone b{font:900 22px/1 "Archivo",sans-serif;color:#0E1B3D;letter-spacing:.02em;user-select:all}
+
+@media(max-width:860px){
+  .cfx-play,.cfx-visit{grid-template-columns:minmax(0,1fr)}
+}
+.cfx-check{text-transform:none!important;letter-spacing:0!important;font:600 14px/1.3 "Public Sans",sans-serif!important;margin:0 0 4px!important}
+.cfx-res .cfx-row{align-items:center}
+.cfx-qty input::-webkit-outer-spin-button,.cfx-qty input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cfx-qty input{-moz-appearance:textfield;margin:0!important;padding:0!important}
+.cfx-row[hidden]{display:none!important}
+#bolsa:not(.on){display:none!important}
+@media(max-width:520px){.cfx-tabla table{min-width:0;font-size:13px}.cfx-tabla th,.cfx-tabla td{padding:9px 5px}.cfx-tabla th{font-size:10px;letter-spacing:.04em}}
+
+</style>
+</head>
+<body id="inicio">
+<!-- CABECERA CIBER FEHER: estructura tomada de la imagen de referencia aprobada -->
+<nav class="menubar cf-menubar" aria-label="Navegación principal">
+  <a class="cf-brand" href="#inicio" aria-label="Ciber Feher, inicio"><img src="img/cf-c0df1e1070.jpg" alt="Ciber Feher · Tus documentos, sin salir de casa"></a>
+  <div class="cf-nav-links"><div class="wrap">
+    <button class="mb" data-m="">Inicio</button>
+  </div></div>
+  <div class="cf-nav-extras">
+    <button class="cf-nav-design" type="button" data-design-open><span class="cf-nav-emoji">👕</span><span>Diseña tu playera</span></button>
+    <a class="cf-nav-contact" href="#contacto"><span class="cf-nav-emoji">✉</span><span>Contacto</span></a>
+  </div>
+  <div class="cf-nav-actions">
+    <button id="navSearch" type="button" aria-label="Buscar" title="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>
+    <button id="navCart" type="button" aria-label="Abrir pedido" title="Mi pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h2l2.2 12.1a2 2 0 0 0 2 1.6h9.9a2 2 0 0 0 1.9-1.4L22 8H6"></path><circle cx="9" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg><i id="cfCartCount">0</i></button>
+    <button id="abrirAdmin" type="button" class="cf-admin-open">Administrar<br>tienda</button>
+  </div>
+</nav>
+
+<section class="cf-hero" aria-label="Aquí sí te lo resolvemos">
+  <img class="cf-hero-desktop" src="img/cf-6618d4427b.jpg" alt="Familia de superhéroes Ciber Feher y el mensaje Aquí sí te lo resolvemos: trámites, impresiones, papelería, cómics, anime y más.">
+  <div class="cf-hero-mobile">
+    <img src="img/cf-22a7e5bacb.jpg" alt="La familia de superhéroes de Ciber Feher">
+    <div class="cf-hero-mobile-copy">
+      <span>HÉROES COTIDIANOS · SERVICIO REAL</span>
+      <h1>¡Aquí sí te lo <em>resolvemos!</em></h1>
+      <p>Trámites, impresiones, papelería, cómics, anime y mucho más.</p>
+      <strong>¡Todo en un solo lugar!</strong>
+    </div>
+  </div>
+</section>
+
+<section class="cf-shortcuts" aria-label="Accesos rápidos">
+  <button class="cf-shortcut" type="button" data-cf-menu="Servicios"><img src="img/cf-1b993caa1e.jpg" alt="Servicios digitales"></button>
+  <button class="cf-shortcut" type="button" data-cf-menu="Papelería"><img src="img/cf-72afae00d6.jpg" alt="Impresiones y copias"></button>
+  <button class="cf-shortcut" type="button" data-cf-menu="Papelería"><img src="img/cf-656773f1b2.jpg" alt="Papelería"></button>
+  <button class="cf-shortcut" type="button" data-cf-menu="Cómics & Anime"><img src="img/cf-f8c7424b95.jpg" alt="Cómics y anime"></button>
+  <button class="cf-shortcut" type="button" data-cf-menu="Regalos"><img src="img/cf-85ba1fd669.jpg" alt="Regalos"></button>
+  <button class="cf-shortcut" type="button" data-design-open><img src="img/cf-98e1018d74.jpg" alt="Diseña tu playera"></button>
+  <button class="cf-shortcut" type="button" data-cf-promos><img src="img/cf-a478a231f6.jpg" alt="Promociones"></button>
+</section>
+
+<section class="cf-promos" id="cf-promos" aria-label="Promociones destacadas">
+  <button class="cf-promo" type="button" data-design-open><img src="img/cf-43255385d4.jpg" alt="Diseña tu playera: tu idea en tu playera"></button>
+  <button class="cf-promo" type="button" data-cf-menu="Cómics & Anime"><img src="img/cf-d9309f1103.jpg" alt="Cómics y anime: tus héroes favoritos más cerca de ti"></button>
+  <button class="cf-promo" type="button" data-cf-menu="Regalos"><img src="img/cf-d0af21f5ae.jpg" alt="Regalos originales: sorprende con algo especial"></button>
+</section>
+
+<!-- ESCAPARATES DE CATEGORÍAS: promociones breves en portada, sin desplegar el catálogo completo -->
+<section class="cf-home-merchandising" id="cf-home-merchandising" aria-label="Promociones y productos destacados por categoría">
+  <div class="cf-home-intro">
+    <div><span>DESCUBRE CIBER FEHER</span><h2>Un poco de todo lo que te podemos resolver</h2></div>
+    <p>Explora una selección de cada rincón de la tienda. Entra a una categoría para ver el catálogo completo.</p>
+  </div>
+  <div id="cf-home-sections"></div>
+</section>
+
+<!-- ======= PLAYERAS: precios y calculadora ======= -->
+<section class="cfx" id="cf-playeras" aria-labelledby="cfxPlayTit">
+  <span class="cfx-kicker">Taller de playeras Feher</span>
+  <h2 id="cfxPlayTit">Playeras con tu diseño, a precio de mayoreo</h2>
+  <p class="cfx-lead">Entre más pides, menos pagas por pieza. Calcula tu pedido, diseña la tuya en línea y mándanos tu idea por WhatsApp.</p>
+  <div class="cfx-play">
+    <div class="cfx-card">
+      <h3>Precio por pieza</h3>
+      <div class="cfx-tabla">
+        <table>
+          <thead><tr><th>Piezas</th><th>Unisex</th><th>Dama</th><th>Sudadera</th></tr></thead>
+          <tbody id="cfxTabla"></tbody>
+        </table>
+      </div>
+      <ul class="cfx-notas">
+        <li>Algodón peinado 150 g. Tallas CH a XXL.</li>
+        <li>El precio incluye un diseño al frente. Espalda o manga se cotiza aparte.</li>
+        <li>Para negocio o equipo: desde 25 piezas el precio baja todavía más.</li>
+      </ul>
+    </div>
+    <div class="cfx-card cfx-calc">
+      <h3>Calcula tu pedido</h3>
+      <div class="cfx-field">
+        <span class="lbl" id="cfxPrendaLbl">Prenda</span>
+        <div class="cfx-seg" id="cfxPrenda" role="group" aria-labelledby="cfxPrendaLbl"></div>
+      </div>
+      <div class="cfx-field">
+        <label for="cfxQty">Cantidad de piezas</label>
+        <div class="cfx-qty">
+          <button type="button" id="cfxMenos" aria-label="Una pieza menos">−</button>
+          <input id="cfxQty" type="number" min="1" max="500" value="1" inputmode="numeric">
+          <button type="button" id="cfxMas" aria-label="Una pieza más">+</button>
+        </div>
+      </div>
+      <label class="cfx-check"><input type="checkbox" id="cfxEspalda"> También quiero diseño en la espalda</label>
+      <div class="cfx-res" aria-live="polite">
+        <div class="cfx-row"><span>Precio por pieza</span><b id="cfxUnit">$250</b></div>
+        <div class="cfx-row"><span>Total estimado</span><span class="cfx-total" id="cfxTotal">$250</span></div>
+        <div class="cfx-row" id="cfxAhorroRow" hidden><span>Ahorras contra precio de una pieza</span><span class="cfx-ahorro" id="cfxAhorro">$0</span></div>
+        <p class="cfx-tip" id="cfxTip"></p>
+      </div>
+      <div class="cfx-btns">
+        <button type="button" class="cfx-btn y" data-design-open>Diseñar en línea</button>
+        <a class="cfx-btn w" id="cfxWa" href="https://wa.me/5212299775178" target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+      </div>
+      <p class="cfx-fine">Precio estimado. Te confirmamos el total y la fecha de entrega antes de producir.</p>
+    </div>
+  </div>
+</section>
+
+<div class="barra" id="busqueda">
+  <div class="wrap">
+    <div class="cf-search-heading"><div><span>ENCUENTRA LO QUE NECESITAS</span><h2>La tienda de los héroes cotidianos</h2></div><small>Papelería, servicios, lectura, cómics y regalos.</small></div>
+    <input id="q" type="search" placeholder="Busca: acta, visa, CV, invitación, playera…" autocomplete="off">
+    <p class="buscado">Lo más buscado:
+      <button data-b="acta">Acta</button>
+      <button data-b="curp">CURP</button>
+      <button data-b="pasaporte">Pasaporte</button>
+      <button data-b="copias">Copias</button>
+      <button data-b="playera">Playeras</button>
+      <button data-b="currículum">Currículum</button>
+      <button data-b="invitación">Invitaciones</button>
+    </p>
+    <div class="chips" id="chips"></div>
+  </div>
+</div>
+
+
+<div class="cf-catalog-label"><span>EXPLORA EL CATÁLOGO</span><h2>Una papelería con muchas más historias</h2><p>Conservamos lo esencial de la papelería y abrimos espacio para nuevas lecturas, personajes, regalos y creaciones.</p></div>
+
+<main class="wrap" id="lista"></main>
+
+<!-- ======= VISÍTANOS: horario, dirección y contacto ======= -->
+<section class="cfx" id="contacto" aria-labelledby="cfxVisitTit">
+  <span class="cfx-kicker">Visítanos</span>
+  <h2 id="cfxVisitTit">¿Sales tarde del trabajo? Todavía te da tiempo</h2>
+  <div class="cfx-visit" id="visitanos">
+    <div class="cfx-card">
+      <div class="cfx-status" id="cfxStatus"><i></i><span id="cfxStatusTxt">Lunes a viernes, 7:00 am a 9:30 pm</span></div>
+      <table class="cfx-hours" id="cfxHours">
+        <tbody>
+          <tr data-days="1,2,3,4,5"><td>Lunes a viernes</td><td>7:00 am – 9:30 pm</td></tr>
+          <tr data-days="6"><td>Sábado</td><td>9:00 am – 5:00 pm</td></tr>
+          <tr data-days="0"><td>Domingo</td><td>11:00 am – 8:30 pm</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="cfx-card">
+      <p class="cfx-addr">Av. Constituyentes 3162, Zona Centro<br>91700 Veracruz, Ver.</p>
+      <p class="cfx-ref">Búscanos en Google Maps como “Ciber Feher”.</p>
+      <div class="cfx-contact">
+        <div class="cfx-phone"><b id="cfxTel">229 977 5178</b><a class="cfx-btn w" style="flex:0 1 auto" href="https://wa.me/5212299775178" target="_blank" rel="noopener">WhatsApp</a></div>
+        <a class="cfx-btn o" href="https://www.google.com/maps/search/?api=1&amp;query=CIBER%20FEHER%2C%20Av.%20Constituyentes%203162%2C%20Zona%20Centro%2C%2091700%20Veracruz" target="_blank" rel="noopener">Cómo llegar en Google Maps</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cf-footer">
+  <div><b>📍 Ciber Feher</b><span>Av. Constituyentes 3162, Zona Centro, 91700 Veracruz, Ver.</span></div>
+  <div><b>💬 Pedidos por WhatsApp</b><a href="https://wa.me/5212299775178" target="_blank" rel="noopener">229 977 5178</a></div>
+  <div class="cf-footer-sign">Ciber Feher… siempre contigo</div>
+</div>
+
+
+
+<!-- ======= PERSONALIZADOR DE PLAYERAS ======= -->
+<div id="designerModal" class="designer-overlay" aria-hidden="true">
+  <section class="designer-panel" role="dialog" aria-modal="true" aria-labelledby="designerTitle">
+    <div class="designer-head">
+      <div><span class="designer-kicker">TALLER CREATIVO FEHER</span><h2 id="designerTitle">Diseña tu playera</h2><p>Arma una idea, revisa la vista previa y agrégala a tu pedido.</p></div>
+      <button type="button" class="designer-close" id="closeDesigner" aria-label="Cerrar diseñador">×</button>
+    </div>
+    <div class="designer-body">
+      <div class="designer-preview">
+        <canvas id="playeraCanvas" width="720" height="840" aria-label="Vista previa de playera personalizada"></canvas>
+        <p class="designer-hint">Vista ilustrativa. La posición y el tamaño final de impresión se confirman antes de producir.</p>
+      </div>
+      <div class="designer-controls">
+        <label for="playeraFile">1. Sube tu imagen</label>
+        <input id="playeraFile" type="file" accept="image/png,image/jpeg,image/webp">
+        <small>PNG, JPG o WEBP. Recomendado: imagen nítida y fondo limpio. Máximo 8 MB.</small>
+        <label for="playeraText">2. Agrega una frase (opcional)</label>
+        <input id="playeraText" type="text" maxlength="42" placeholder="Ej. Héroe de todos los días">
+        <label for="playeraColor">3. Color de playera</label>
+        <select id="playeraColor">
+          <option value="#FFFFFF">Blanco</option><option value="#111827">Negro</option><option value="#173B79">Azul marino</option><option value="#D92D20">Rojo</option><option value="#FFD33D">Amarillo</option><option value="#16834A">Verde</option>
+        </select>
+        <div class="designer-two">
+          <div><label for="playeraSize">4. Talla</label><select id="playeraSize"><option>CH</option><option selected>M</option><option>G</option><option>XL</option><option>XXL</option></select></div>
+          <div><label for="playeraQty">Cantidad</label><input id="playeraQty" type="number" min="1" max="20" value="1"></div>
+        </div>
+        <div class="designer-price"><span>Precio por pieza</span><b id="designerPrice">$250 c/u</b></div>
+        <p class="designer-hint" id="designerTier">El precio se ajusta por cantidad de acuerdo con las tarifas del catálogo. Confirmamos antes de producir.</p>
+        <div class="designer-actions"><button type="button" class="designer-download" id="downloadDesign">Descargar vista previa</button><button type="button" class="designer-add" id="addDesignedShirt">Agregar al pedido</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======= VENTANA DE PROMOCIÓN ======= -->
+<div id="promo" role="dialog" aria-modal="true" aria-labelledby="promoTit">
+  <div class="caja">
+    <div class="tapa" id="promoTapa"></div>
+    <button class="x" id="promoX" aria-label="Cerrar">&times;</button>
+    <div class="cuerpo">
+      <img id="promoImg" alt="" style="display:none">
+      <h3 id="promoTit"></h3>
+      <p id="promoTxt"></p>
+      <a class="ir" id="promoBtn"></a>
+      <button class="no" id="promoNo">Ahora no, gracias</button>
+    </div>
+  </div>
+</div>
+
+<div id="bolsa">
+  <div class="wrap">
+    <div class="res"><span id="cuenta">0 productos</span><b id="tot">$0</b></div>
+    <button id="verBolsa">Ver mi pedido</button>
+  </div>
+</div>
+
+<div id="panel">
+  <div class="hoja">
+    <button class="cerrar" id="cerrar" aria-label="Cerrar">&times;</button>
+    <h2>Mi pedido</h2>
+    <div id="items"></div>
+    <div class="total"><span>Total</span><span id="tot2">$0</span></div>
+    <div class="ahorro" id="ahorroBox" style="display:none"><span>Ahorras</span><span id="ahorro">$0</span></div>
+
+    <label for="nom">Tu nombre</label>
+    <input id="nom" type="text" placeholder="Nombre completo">
+
+    <label for="tel">Tu teléfono</label>
+    <input id="tel" type="tel" placeholder="10 dígitos">
+
+    <label for="ent">¿A dónde te mandamos lo digital?</label>
+    <select id="ent">
+      <option>Por WhatsApp</option>
+      <option>Por correo electrónico</option>
+    </select>
+
+    <div id="dirBox" style="display:none">
+      <label for="dir">Dirección de envío</label>
+      <textarea id="dir" rows="2" placeholder="Calle, número, colonia, ciudad y código postal"></textarea>
+    </div>
+
+    <label for="notas">Datos o comentarios</label>
+    <textarea id="notas" rows="3" placeholder="Ej. nombre completo, fecha de nacimiento, para cuándo lo necesitas…"></textarea>
+
+    <button id="enviar">Enviar pedido por WhatsApp</button>
+    <p class="avisopago">Al enviar se abre WhatsApp con tu pedido listo. Ahí te confirmamos el total y te pasamos los datos para la transferencia.</p>
+  </div>
+</div>
+
+<section id="adminApp" aria-label="Administración de Ciber Feher">
+ <div class="adminTop"><div><strong>CIBER FEHER · Administración</strong><small>Gestión del catálogo desde este navegador</small></div><button class="adminBtn alt" id="cerrarAdmin">Volver a la tienda</button></div>
+ <div class="adminWrap">
+  <div class="adminNotice"><b>Importante:</b> esta primera versión guarda los cambios en este navegador y permite exportar una copia de seguridad. No es todavía una base de datos en la nube ni sincroniza varios dispositivos. Para operar pedidos, inventario y usuarios de forma segura, conectaremos después un backend con acceso autenticado.</div>
+  <div class="adminStats"><div class="adminStat"><b id="statProductos">0</b><span>Productos y servicios</span></div><div class="adminStat"><b id="statCategorias">0</b><span>Categorías</span></div><div class="adminStat"><b id="statPrecio">$0</b><span>Precio promedio publicado</span></div></div>
+  <div class="adminGrid">
+   <div>
+    <div class="adminCard"><h2 id="formTitulo">Agregar producto o servicio</h2>
+     <form id="formProducto">
+      <div class="adminField"><label>Nombre</label><input id="pNombre" required maxlength="90" placeholder="Ej. Impresión a color"></div>
+      <div class="adminField"><label>Categoría</label><input id="pCategoria" required list="listaCategorias" placeholder="Ej. Copias e impresiones"><datalist id="listaCategorias"></datalist></div>
+      <div class="adminField"><label>Precio (usa 0 si es cotización)</label><input id="pPrecio" type="number" min="0" step="0.5" required value="0"></div>
+      <div class="adminField"><label>Precio anterior real (opcional)</label><input id="pAntes" type="number" min="0" step="0.5" placeholder="Solo si existe una oferta real"></div>
+      <div class="adminField"><label>Descripción</label><textarea id="pDescripcion" maxlength="260" placeholder="Qué incluye y condiciones"></textarea></div>
+      <div class="adminField"><label>Entrega</label><select id="pEntrega"><option value="digital">Digital</option><option value="recoger">Recoger en el local</option><option value="envio">Envío a domicilio</option></select></div>
+      <div class="adminField"><label>Etiqueta (opcional)</label><input id="pBadge" maxlength="30" placeholder="Nuevo, Más vendido…"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="adminBtn" type="submit" id="guardarProducto">Guardar producto</button><button class="adminBtn alt" type="button" id="cancelarEdicion" style="display:none">Cancelar</button></div>
+     </form>
+    </div>
+    <div class="adminCard"><h2>Respaldo del catálogo</h2><p style="font-size:12px;color:#667085;line-height:1.5">Descarga tu catálogo para conservarlo o impórtalo en otro navegador.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="adminBtn alt" id="exportarCatalogo">Exportar JSON</button><label class="adminBtn alt" for="importarCatalogo" style="margin:0;cursor:pointer">Importar JSON</label><input id="importarCatalogo" type="file" accept="application/json,.json" hidden></div></div>
+   </div>
+   <div class="adminCard"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2>Catálogo actual</h2><input id="buscarAdmin" placeholder="Buscar producto…" style="max-width:230px;border:1px solid #D8E0EF;border-radius:9px;padding:9px"></div><div id="adminLista" class="adminProducts"></div></div>
+  </div>
+ </div>
+</section>
+
+<script>
+/* ================================================================
+   TELÉFONO DEL NEGOCIO (formato 52 + 10 dígitos, sin espacios)
+   ================================================================ */
+const TEL = "5212299775178";
+
+/* ================================================================
+   PRECIO ANTERIOR (el tachado)
+   Si un producto no trae "antes", se calcula solo con este factor.
+   1.35 = el tachado sale 35% más alto que el precio de oferta.
+   Para poner uno a mano, agrégale  antes:150  al producto.
+   ================================================================ */
+const FACTOR = 1.35;
+function precioAntes(it){ return Number(it.antes)||0; }
+
+/* ================================================================
+   CATÁLOGO — edita nombre (n), precio (p) y descripción (d)
+   cat = la sección donde aparece
+   ================================================================ */
+let DATA = [
+{cat:"Trámites", items:[
+  {n:"Acta de nacimiento", p:100, d:"Certificada, válida para cualquier trámite. En PDF o impresa."},
+  {n:"Acta de matrimonio, defunción o divorcio", p:100, d:"De cualquier estado del país."},
+  {n:"CURP certificada con QR", p:10, d:"La que piden en escuelas y trabajos."},
+  {n:"Constancia de situación fiscal", p:200, d:"Tu constancia del SAT actualizada."},
+  {n:"Constancia de no antecedentes penales", p:150, d:"Para trabajo o trámites oficiales."},
+  {n:"Constancia de no deudor alimenticio", p:10, d:"Se la piden a quien va a tramitar pasaporte o crédito."},
+  {n:"Recibo de CFE actualizado", p:22, d:"Como comprobante de domicilio."},
+  {n:"Reporte de buró de crédito", p:120, d:"Tu historial completo en PDF."},
+  {n:"Inscripción a becas", p:150, d:"Te registramos en la beca que te toca y te decimos qué documentos llevar."},
+  {n:"Semanas cotizadas del IMSS", p:50, d:"Constancia oficial lista para imprimir."},
+  {n:"Número de seguridad social (NSS)", p:15, d:"Trámite completo, solo con tu CURP."},
+  {n:"Talón de nómina ISSSTE", p:10, d:"La quincena que necesites."},
+  {n:"Recibos de nómina (CFDI)", p:50, d:"Los que te piden para créditos y rentas."},
+  {n:"Precalificación y puntos INFONAVIT", p:80, d:"Para saber de cuánto es tu crédito."},
+  {n:"Localizar tu AFORE y estado de cuenta", p:80, d:"Te decimos dónde está tu ahorro."},
+  {n:"Facturación de tickets", p:50, d:"Gasolina, Oxxo, restaurantes, tienda. Mándanos foto del ticket.", badge:"Rapidísimo"},
+  {n:"Registro para examen de admisión", p:250, d:"Prepa o universidad. Llenamos tu ficha y te sacamos la línea de pago.", badge:"Temporada"},
+  {n:"Cita médica en el IMSS", p:50, d:"Te la agendamos en línea, sin que hagas fila."},
+  {n:"Alta en IMSS Digital", p:80, d:"Te creamos tu cuenta y te dejamos anotados tus datos."},
+  {n:"Alta en Mi Cuenta Infonavit", p:80, d:"Para que veas tus puntos y tu saldo cuando quieras."},
+  {n:"Inscripción al RFC", p:250, d:"Si nunca te has dado de alta en el SAT, aquí empezamos."},
+  {n:"Cédula de identificación fiscal (RFC con QR)", p:60, d:"La hoja con tu RFC y código QR que te piden en el trabajo."},
+  {n:"Perfil en bolsa de trabajo", p:200, d:"Te damos de alta en OCC, Indeed o LinkedIn con tu CV cargado.", badge:"Va con tu CV"},
+  {n:"Registro en apps de reparto", p:150, d:"Uber, DiDi o Rappi. Subimos tus documentos y dejamos tu cuenta lista."},
+  {n:"Pago de predial o agua en línea", p:50, d:"Más el importe del recibo. Te mandamos el comprobante."},
+  {n:"Consulta de multas y adeudos vehiculares", p:25, d:"Te decimos qué debes y te sacamos la línea de captura."},
+  {n:"Cita para credencial INAPAM", p:50, d:"Adultos mayores. Te agendamos y te decimos qué llevar."},
+  {n:"Modalidad 40 del IMSS", p:0, d:"Para seguir cotizando por tu cuenta y no perder tu pensión."}
+]},
+
+{cat:"Citas", items:[
+  {n:"Cita para pasaporte", p:100, d:"Te apartamos fecha y lugar, y te decimos qué llevar.", badge:"Más pedido"},
+  {n:"Cita para INE", p:150, d:"Reposición, corrección o credencial nueva."},
+  {n:"Cita en el SAT", p:150, d:"Para e.firma, RFC o contraseña."},
+  {n:"Cita y línea de captura de licencia", p:150, d:"Te dejamos todo listo para ir a pagar."}
+]},
+
+{cat:"Vehículos", items:[
+  {n:"Trámite de placas en línea", p:400, d:"Nosotros hacemos el trámite. Aparte el pago del gobierno."},
+  {n:"Extravío de placas", p:150, d:"Te ayudamos con el reporte y la reposición."},
+  {n:"Refrendo o tenencia (línea de captura)", p:80, d:"Te la sacamos lista para pagar."},
+  {n:"Consulta REPUVE", p:25, d:"Checa si un carro tiene reporte de robo antes de comprarlo.", badge:"Compra seguro"},
+  {n:"Carta de compraventa de vehículo", p:10, d:"Elaborada y lista para firmar."},
+  {n:"Carta responsiva", p:10, d:"Para entrega de vehículo o equipo."}
+]},
+
+{cat:"Escritos", items:[
+  {n:"Carta poder", p:10, d:"Redactada e impresa, lista para firmar."},
+  {n:"Carta de recomendación", p:15, d:"Personal o laboral, con formato formal."},
+  {n:"Carta de renuncia", p:15, d:"Bien redactada para que no tengas problemas."},
+  {n:"Contrato de arrendamiento", p:150, d:"Contrato de renta completo, con fiador si lo necesitas."},
+  {n:"Contrato de compraventa de terreno", p:500, d:"Con datos, medidas y forma de pago."},
+  {n:"Pagaré o recibo de pago", p:60, d:"Formato correcto para que sea válido."},
+  {n:"Permiso de viaje para menor", p:20, d:"Te decimos también si necesitas notario."},
+  {n:"Constancia laboral", p:20, d:"Para el trabajador de tu negocio."},
+  {n:"Currículum (CV)", p:120, d:"Bien presentado, con tu foto."},
+  {n:"Traducción de documentos", p:200, d:"Español, inglés y más. Dinos si la piden certificada."},
+  {n:"Audio a texto", p:60, d:"Mándanos tu audio de WhatsApp y te lo pasamos a escrito.", badge:"Sin escribir nada"}
+]},
+
+{cat:"Escolar", items:[
+  {n:"Trabajo escolar (ensayo, resumen, reporte)", p:150, d:"Con las indicaciones que te dio el maestro."},
+  {n:"Presentación en PowerPoint", p:200, d:"Diseñada, con imágenes y bien ordenada."},
+  {n:"Formato APA", p:100, d:"Márgenes, sangrías y bibliografía correctas."},
+  {n:"Portada de trabajo", p:30, d:"Con los datos de tu escuela y materia."},
+  {n:"Mapa mental o conceptual", p:80, d:"A color y listo para entregar."},
+  {n:"Diploma o reconocimiento", p:50, d:"Impreso, con el logo de tu escuela.", badge:"Fin de curso"},
+  {n:"Boleta o concentrado de calificaciones", p:60, d:"Con el formato de tu escuela."},
+  {n:"Constancia de estudios", p:80, d:"Elaborada y lista para firmar."}
+]},
+
+{cat:"Fotos", items:[
+  {n:"Retoque de fotos", p:10, d:"Desde $10. Le arreglamos lo que necesite.", badge:"Desde $10"},
+  {n:"Foto tamaño infantil digital", p:40, d:"Fondo blanco y medida exacta, lista para imprimir."},
+  {n:"Foto para pasaporte o visa", p:60, d:"Con las medidas oficiales que piden."},
+  {n:"Quitar fondo o poner fondo blanco", p:30, d:"Te la regresamos lista."},
+  {n:"Restauración de fotos antiguas", p:150, d:"Rotas, borrosas o despintadas. Quedan como nuevas.", badge:"Recuerdo familiar"},
+  {n:"Impresión de fotos", p:15, d:"Varios tamaños, papel brillante o mate."}
+]},
+
+{cat:"Diseño", items:[
+  {n:"Menú para taquería, fonda o cocina económica", p:350, d:"Diseñado con tus platillos, precios y logo.", badge:"Para tu negocio"},
+  {n:"Volantes", p:250, d:"Diseño listo para imprimir o repartir digital."},
+  {n:"Tarjetas de presentación", p:250, d:"Diseño con tus datos y redes."},
+  {n:"Diseño de lona", p:350, d:"De la medida que ocupes."},
+  {n:"Invitación digital (XV, boda, bautizo, cumpleaños)", p:300, d:"Lista para reenviar por WhatsApp.", badge:"Más pedido"},
+  {n:"Logotipo", p:600, d:"Diseño original para tu negocio, con cambios incluidos."},
+  {n:"Código QR para tu menú o redes", p:50, d:"Listo para pegar en tus mesas."},
+  {n:"Etiquetas de producto", p:200, d:"Para lo que vendas: comida, dulces, ropa."},
+  {n:"Catálogo digital en PDF", p:400, d:"Con tus productos, precios y contacto."},
+  {n:"Stickers en hoja carta o tabloide", p:60, d:"Acomodados y listos para recortar."},
+  {n:"Cotización o nota con formato", p:80, d:"Con tu logo, para que se vea profesional."},
+  {n:"Video corto para redes", p:500, d:"De 15 a 20 segundos, con música, textos y tu logo. Listo para subir.", badge:"Lo nuevo"},
+  {n:"Video de tu producto o platillo", p:600, d:"Tomas tu producto y lo mostramos como comercial, sin necesidad de filmar."},
+  {n:"Video invitación animada", p:450, d:"XV, boda o bautizo. Con movimiento y música, para mandar por WhatsApp."},
+  {n:"Animación de una foto", p:200, d:"Le damos movimiento a una foto fija. Bonito para recuerdos y homenajes."},
+  {n:"Video con presentador", p:700, d:"Una persona presenta tu negocio a cuadro, sin que tengas que salir tú."},
+  {n:"Paquete de 4 videos al mes", p:1600, d:"Un video por semana para tus redes.", badge:"Mensual"}
+]},
+
+{cat:"Archivos", items:[
+  {n:"Escanear a PDF", p:5, d:"Por hoja. Te lo mandamos por WhatsApp o correo."},
+  {n:"Unir, separar o comprimir PDF", p:25, d:"Si la página solo acepta 2 MB, aquí lo resolvemos.", badge:"Rápido"},
+  {n:"Convertir Word, PDF o Excel", p:40, d:"Al formato que necesites."},
+  {n:"Llenar un PDF que no se deja editar", p:60, d:"A computadora, para que se vea bien."},
+  {n:"Firma digital en PDF", p:40, d:"Tu firma puesta en el documento."},
+  {n:"Pasar fotos o documentos a Word", p:50, d:"Por cuartilla. Te lo entregamos editable."},
+  {n:"Recuperar contraseña de correo", p:80, d:"De tu propia cuenta. Necesitamos tu identificación."},
+  {n:"Crear correo electrónico", p:50, d:"Te lo dejamos anotado para que no se te olvide."},
+  {n:"Captura de datos por registro", p:3, d:"Precio por registro. Pasamos tus listas, tickets o libretas a Excel.", badge:"Para negocios"},
+  {n:"Captura de datos por hora", p:120, d:"Para trabajos grandes. Nos dices qué capturar y nosotros lo hacemos."},
+  {n:"Inventario o lista de clientes en Excel", p:400, d:"Tu libreta hecha una hoja de Excel ordenada y con búsqueda."},
+  {n:"Digitalizar archivo o expediente", p:5, d:"Por hoja. Escaneado, nombrado y ordenado en carpetas."},
+  {n:"Llenado de formatos en línea", p:80, d:"Nosotros capturamos tus datos en el portal que te piden."},
+  {n:"Captura de calificaciones en plataforma escolar", p:300, d:"Subimos las calificaciones de tu grupo al sistema de la escuela.", badge:"Para maestros"},
+  {n:"Captura de pedidos de catálogo", p:150, d:"Avon, Jafra, Tupperware. Tú vendes, nosotros capturamos el pedido."},
+  {n:"Digitalizar facturas para tu contador", p:400, d:"Todas tus facturas del mes ordenadas en una hoja, listas para entregar."},
+  {n:"Alta de productos en tienda en línea", p:15, d:"Precio por producto. Los subimos a Mercado Libre, Facebook Marketplace o tu página."},
+  {n:"Captura de encuestas", p:3, d:"Precio por encuesta. Te las entregamos en Excel con sus totales."},
+  {n:"Directorio de contactos o clientes", p:300, d:"De tus tarjetas, tickets o libreta a una lista con búsqueda."},
+  {n:"Control de asistencia o de raya", p:350, d:"Tu libreta de horas y pagos, hecha una hoja que saca los totales sola."}
+]},
+
+{cat:"Copias e impresiones", items:[
+  {n:"Copia carta blanco y negro", p:2, d:"Precio por copia. De 10 en adelante, $1.50."},
+  {n:"Copia oficio blanco y negro", p:3, d:"Precio por copia. De 10 en adelante, $2."},
+  {n:"Impresión carta blanco y negro", p:2.5, d:"Precio por hoja. Mándanos tu archivo por WhatsApp."},
+  {n:"Impresión a color", p:4, d:"Precio por hoja. Carta u oficio."},
+  {n:"Impresión tabloide en couché o adhesivo", p:20, d:"Precio por hoja. Para stickers, carteles y etiquetas."},
+  {n:"Escaneo", p:5, d:"Por documento. De 3 en adelante, $3 cada uno. Te lo mandamos en PDF."},
+  {n:"Engargolado", p:60, d:"Hasta 50 hojas, con portada de acetato y contraportada.", badge:"Revisa el precio"},
+  {n:"Engargolado grande", p:80, d:"De 50 a 150 hojas, con portada y contraportada.", badge:"Revisa el precio"},
+  {n:"Paquete 100 copias", p:150, d:"Sale a $1.50 la copia. Las usas cuando quieras.", badge:"Ahorras $50"},
+  {n:"Paquete 500 copias", p:600, d:"Sale a $1.20 la copia. Ideal para maestros y negocios.", badge:"Ahorras $400"},
+  {n:"Paquete 1,000 copias", p:1000, d:"Sale a $1 la copia. El mejor precio que damos.", badge:"Ahorras $1,000"},
+  {n:"Paquete Maestro mensual", p:900, d:"Precio por mes: 700 copias, 1 engargolado y tus formatos escolares hechos.", badge:"Mensual"},
+  {n:"Paquete Maestro Plus", p:1600, d:"Precio por mes: 1,500 copias, 3 engargolados, boletas y diplomas de tu grupo.", badge:"Mensual"}
+]},
+
+{cat:"Redes sociales", items:[
+  {n:"Post o flyer para redes", p:180, d:"Diseñado con tu logo, tus colores y el texto listo. Para Facebook, Instagram o WhatsApp."},
+  {n:"Paquete de 10 posts", p:1200, d:"Diez publicaciones diseñadas, con sus textos y hashtags. Tú las subes cuando quieras.", badge:"Ahorras 3"},
+  {n:"Reel para Instagram o TikTok", p:450, d:"Guion, edición, música y subtítulos. Listo para subir.", badge:"Lo que más se ve"},
+  {n:"Paquete de 4 reels al mes", p:1500, d:"Un reel por semana para que tu página no se enfríe."},
+  {n:"Creación de página de Facebook", p:350, d:"La abrimos, la configuramos, le ponemos portada, descripción, horarios y servicios."},
+  {n:"Creación de perfil de Instagram", p:350, d:"Perfil listo, con foto, bio, enlaces y destacados."},
+  {n:"Paquete: Facebook + Instagram + WhatsApp Business", p:800, d:"Las tres cuentas configuradas y enlazadas, con tu catálogo cargado en WhatsApp.", badge:"Arranca completo"},
+  {n:"Manejo de redes: 1 post diario", p:3000, d:"Precio por mes. Publicamos todos los días en Facebook e Instagram, con diseño y texto incluidos.", badge:"Mensual"},
+  {n:"Manejo de redes: 2 posts diarios", p:5000, d:"Precio por mes. Doble presencia todos los días, en Facebook, Instagram y TikTok.", badge:"Mensual"},
+  {n:"Manejo completo con reels", p:7500, d:"Precio por mes: 2 posts diarios, 4 reels y respondemos los mensajes de tus clientes.", badge:"Todo incluido"}
+]},
+
+/* ================================================================
+   PLAYERAS Y STICKERS — esto sí se puede enviar a domicilio
+   ================================================================ */
+{cat:"Playeras y stickers", items:[
+  {n:"Playera personalizada — diséñala tú", p:250, d:"Algodón peinado 150 g. Sube tu foto o escribe tu texto y mira cómo queda antes de pedirla. 2 piezas a $200 c/u, 10 o más a $175.", badge:"Diseña en línea", link:"#disenador"},
+  {n:"Playera dama personalizada", p:260, d:"Corte silueta, algodón peinado 150 g. 2 piezas a $210 c/u, 10 o más a $185.", link:"#disenador"},
+  {n:"Playeras para negocio o equipo", p:175, d:"Precio por pieza a partir de 10. Con tu logo. Espalda o manga se cotiza aparte."},
+  {n:"Sudadera estampada", p:450, d:"Con tu diseño. Tallas de niño y adulto."},
+  {n:"Taza personalizada", p:150, d:"Con foto, nombre o logo. Buen regalo."},
+  {n:"Paquete de stickers personalizados", p:120, d:"Con tu diseño, recortados y listos para pegar."},
+  {n:"Stickers para negocio (logo)", p:200, d:"Para bolsas, cajas o productos."}
+]},
+
+/* ================================================================
+   DESCARGAS — archivos digitales que el cliente baja al momento
+   ================================================================ */
+{cat:"Descargas", items:[
+  {n:"Dibujos para colorear", p:15, d:"Paquete de 10 hojas en PDF, listas para imprimir. Varios temas.", badge:"Para niños"},
+  {n:"Formatos de contrato", p:60, d:"Arrendamiento, compraventa o préstamo. En Word, para que los llenes tú."},
+  {n:"Plantilla de currículum", p:40, d:"Editable en Word. Tres diseños distintos."},
+  {n:"Plantillas de invitación", p:50, d:"XV, boda o cumpleaños. Editables en Canva."},
+  {n:"Formatos escolares", p:30, d:"Boletas, listas de asistencia y concentrados en Excel."},
+  {n:"Control de ventas en Excel", p:120, d:"Hoja lista con totales, listada para tu negocio."},
+  {n:"Calendario imprimible", p:25, d:"Mensual o anual, tamaño carta."},
+  {n:"Etiquetas escolares editables", p:35, d:"Para libretas y útiles. Pones el nombre y las imprimes."}
+]},
+
+/* ================================================================
+   IMÁGENES — banco de fotos propio del ciber
+   Agrega aquí las fotos que tú tomes. "img" es la miniatura.
+   ================================================================ */
+{cat:"Imágenes", items:[
+  {n:"Foto aérea de Veracruz", p:120, d:"Tomada con dron, alta resolución. Para publicidad, portadas o impresión."},
+  {n:"Foto aérea del puerto", p:120, d:"Vista del puerto desde el aire, uso comercial incluido."},
+  {n:"Foto del malecón", p:120, d:"Amanecer y atardecer. Varias tomas disponibles."},
+  {n:"Paquete de 5 fotos aéreas", p:450, d:"Tú eliges cuáles. Sale a $90 cada una.", badge:"Ahorras $150"},
+  {n:"Sesión de fotos con dron", p:1500, d:"Vamos a tu negocio, propiedad o evento y te entregamos las tomas editadas.", badge:"A domicilio"},
+  {n:"Foto de producto para tu catálogo", p:80, d:"Precio por foto. Fondo blanco, lista para vender en línea."}
+]},
+
+/* ================================================================
+   BODEGA — productos de Amazon / MercadoLibre.
+   Cambia el nombre, el precio y pega el link en "url".
+   Escoge solo los que digan "Enviado por Amazon" o "Full".
+   ================================================================ */
+{cat:"Papelería y bodega", items:[
+  {n:"Memoria USB 64 GB", p:180, d:"Para tus trabajos y respaldos. Se surte por pedido.", url:""},
+  {n:"Calculadora científica", p:320, d:"La que piden en secundaria y prepa.", url:""},
+  {n:"Mochila escolar", p:450, d:"Varios modelos. Dinos cuál te gusta y te la conseguimos.", url:""},
+  {n:"Audífonos inalámbricos", p:350, d:"Con estuche de carga.", url:""},
+  {n:"Juego de geometría", p:90, d:"Completo, para escuela.", url:""},
+  {n:"Paquete de colores o plumas", p:120, d:"Marcas conocidas.", url:""},
+  {n:"Cartucho de tinta", p:280, d:"Dinos el modelo de tu impresora.", url:""},
+  {n:"Resma de hojas blancas", p:140, d:"500 hojas tamaño carta.", url:""},
+  {n:"Mouse inalámbrico", p:190, d:"Para laptop o computadora.", url:""},
+  {n:"Diadema con micrófono", p:320, d:"Para clases en línea o llamadas.", url:""}
+]}
+];
+
+/* ================================================================ */
+
+/* ================================================================
+   CÓMO SE ENTREGA CADA COSA
+   "digital"  = por WhatsApp o correo
+   "recoger"  = pasa a recogerlo al negocio
+   "envio"    = se lo mandamos a su domicilio
+   ================================================================ */
+const ENTREGA_CAT = {
+  "Trámites":"digital", "Citas":"digital", "Vehículos":"digital",
+  "Escritos":"digital", "Escolar":"digital", "Fotos":"digital",
+  "Diseño":"digital", "Archivos":"digital", "Redes sociales":"digital",
+  "Copias e impresiones":"recoger",
+  "Playeras y stickers":"envio", "Papelería y bodega":"envio",
+  "Cómics y anime":"recoger", "Libros y lectura":"recoger", "Regalos personalizados":"recoger",
+  "Descargas":"digital", "Imágenes":"digital"
+};
+/* Excepciones: cosas impresas que se recogen en el negocio */
+const ENTREGA_ITEM = {
+  "Portada de trabajo":"recoger",
+  "Diploma o reconocimiento":"recoger",
+  "Boleta o concentrado de calificaciones":"recoger",
+  "Mapa mental o conceptual":"recoger",
+  "Impresión de fotos":"recoger",
+  "Diseño de lona":"recoger",
+  "Stickers en hoja carta o tabloide":"recoger",
+  "Volantes":"recoger",
+  "Tarjetas de presentación":"recoger",
+  "Menú para taquería, fonda o cocina económica":"recoger",
+  "Escanear a PDF":"recoger",
+  "Escaneo":"digital",
+  "Digitalizar archivo o expediente":"recoger"
+};
+// El catálogo editable se carga desde el almacenamiento local cuando existe una versión administrada.
+try { const guardado=localStorage.getItem("feher_catalogo_v1"); if(guardado){ const parsed=JSON.parse(guardado); if(Array.isArray(parsed)) DATA=parsed; } } catch(e) { console.warn("No se pudo cargar el catálogo guardado",e); }
+["Libros y lectura","Cómics y anime","Regalos personalizados"].forEach(cat=>{if(!DATA.some(s=>s.cat===cat))DATA.push({cat,items:[]});});
+
+const ETIQUETA = {digital:"Entrega digital", recoger:"Recoges en el ciber", envio:"Envío a domicilio"};
+const entregaDe = (it,cat) => it.ent || ENTREGA_ITEM[it.n] || ENTREGA_CAT[cat] || "digital";
+
+/* ================================================================
+   LOS 7 MENÚS DE ARRIBA
+   Cada menú agrupa varias categorías del catálogo.
+   Para mover algo de menú, cámbialo aquí. No hay que tocar nada más.
+   ================================================================ */
+const MENUS = [
+  {m:"Servicios",ico:"📄",cats:["Trámites","Citas","Vehículos","Escritos","Archivos","Descargas","Imágenes","Diseño","Redes sociales"]},
+  {m:"Papelería",ico:"✏️",cats:["Copias e impresiones","Papelería y bodega","Escolar"]},
+  {m:"Librería",ico:"📚",cats:["Libros y lectura"]},
+  {m:"Cómics & Anime",ico:"🎭",cats:["Cómics y anime"]},
+  {m:"Regalos",ico:"🎁",cats:["Regalos personalizados","Fotos","Playeras y stickers"]}
+];
+let menuAct = null;   // null = inicio / búsqueda global
+let searchMode = false;
+let promoMode = false;
+
+const lista=document.getElementById("lista"), chipsBox=document.getElementById("chips"),
+      q=document.getElementById("q"), bolsa=document.getElementById("bolsa"),
+      panel=document.getElementById("panel"), itemsBox=document.getElementById("items");
+let filtro="Todo";
+const carrito={};
+
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const mx=n=>"$"+n.toLocaleString("es-MX");
+
+function pintar(){
+  const termino=q.value.trim().toLowerCase();
+  const enInicio=!menuAct&&!searchMode&&!promoMode;
+  document.body.classList.toggle("cf-home-mode",enInicio);
+  document.body.classList.toggle("cf-catalog-mode",!!menuAct||searchMode);
+  document.body.classList.toggle("cf-promos-mode",promoMode);
+
+  const titulo=document.querySelector(".cf-catalog-label h2");
+  const descripcion=document.querySelector(".cf-catalog-label p");
+  const etiqueta=document.querySelector(".cf-catalog-label>span");
+  if(titulo&&descripcion&&etiqueta){
+    if(menuAct){
+      const textos={
+        "Servicios":["Resolvemos tus trámites y servicios","Gestiones, documentos y soluciones digitales.","SERVICIOS PARA HÉROES COTIDIANOS"],
+        "Papelería":["Todo para estudiar, imprimir y trabajar","Copias, impresiones, útiles y material de papelería.","PAPELERÍA Y CENTRO DE IMPRESIÓN"],
+        "Librería":["Historias para llevar","Libros y material de lectura.","LIBRERÍA"],
+        "Cómics & Anime":["Tus historias y personajes favoritos","Cómics, anime y artículos de colección.","CÓMICS & ANIME"],
+        "Regalos":["Un detalle especial para cada ocasión","Regalos, recuerdos y productos personalizados.","REGALOS" ]
+      };
+      const t=textos[menuAct]||["Explora nuestro catálogo","Encuentra lo que necesitas.","CATÁLOGO"];
+      titulo.textContent=t[0];descripcion.textContent=t[1];etiqueta.textContent=t[2];
+    }else if(searchMode){
+      titulo.textContent="Busca en todo Ciber Feher";descripcion.textContent="Escribe el nombre del trámite, producto o servicio.";etiqueta.textContent="BÚSQUEDA GENERAL";
+    }else{
+      titulo.textContent="Una papelería con muchas más historias";descripcion.textContent="Conservamos lo esencial de la papelería y abrimos espacio para nuevas lecturas, personajes, regalos y creaciones.";etiqueta.textContent="EXPLORA EL CATÁLOGO";
+    }
+  }
+
+  if(enInicio||promoMode){lista.innerHTML="";return;}
+  if(searchMode&&!termino){
+    lista.innerHTML='<div class="cf-empty-search"><strong>¿Qué necesitas encontrar?</strong>Escribe arriba el nombre de un producto, trámite o servicio para buscar en toda la tienda.</div>';
+    return;
+  }
+
+  let html="";
+  DATA.forEach(sec=>{
+    if(menuAct){
+      const g=MENUS.find(x=>x.m===menuAct);
+      if(g&&g.cats.indexOf(sec.cat)<0)return;
+    }
+    if(filtro!=="Todo"&&filtro!==sec.cat)return;
+    const vis=sec.items.filter(it=>!termino||(it.n+" "+it.d+" "+sec.cat).toLowerCase().includes(termino));
+    if(!vis.length)return;
+    const ci=" c"+((DATA.indexOf(sec)%4)+1);
+    html+='<h2 class="seccion-tit'+ci+'">'+esc(sec.cat)+'</h2><div class="rejilla">';
+    vis.forEach(it=>{
+      const id=it.n;
+      html+='<article class="prod">';
+      if(it.badge)html+='<span class="badge">'+esc(it.badge)+'</span>';
+      html+='<h3>'+esc(it.n)+'</h3><p>'+esc(it.d)+'</p>';
+      const ent=entregaDe(it,sec.cat);
+      html+='<span class="entrega '+ent+'">'+ETIQUETA[ent]+'</span>';
+      html+='<div class="fila">';
+      const ant=precioAntes(it);
+      html+='<span class="precios">';
+      if(it.p>0){
+        if(ant>it.p)html+='<span class="antes">'+mx(ant)+'</span><span class="oferta">Oferta</span>';
+        html+='<span class="p">'+mx(it.p)+'</span>';
+      }else html+='<span class="p">Cotizar</span><span class="nota-p">te confirmamos el precio</span>';
+      html+='</span><span class="botones">';
+      if(it.link||/playera personalizada/i.test(it.n))html+='<button type="button" class="disenar" data-disena="'+esc(it.n)+'">Diseñar ahora</button>';
+      html+='<button class="add'+(carrito[id]?' puesto':'')+'" data-id="'+esc(id)+'" data-p="'+it.p+'" data-a="'+ant+'" data-e="'+ent+'">'+(carrito[id]?"Agregado ✓":"Agregar")+'</button>';
+      html+='</span></div></article>';
+    });
+    html+='</div>';
+  });
+  lista.innerHTML=html||((menuAct==="Cómics & Anime"||menuAct==="Librería"||menuAct==="Regalos"||["Libros y lectura","Cómics y anime","Regalos personalizados"].includes(filtro))?'<p class="vacio">Estamos preparando este rincón de Ciber Feher. La papelería sigue siendo nuestra base; iremos sumando lectura, cómics, anime y regalos por etapas. <a href="https://wa.me/5212299775178">Pregúntanos por disponibilidad.</a></p>':'<p class="vacio">No encontramos eso escrito así.<br>Escríbenos por WhatsApp y con gusto te decimos si lo manejamos.</p>');
+}
+
+
+/* ---------- escaparates comerciales de inicio ---------- */
+const CF_HOME_MERCH = [
+  {menu:"Servicios",kicker:"TRÁMITES Y SERVICIOS",title:"Resuelve tus pendientes",desc:"Algunos de los servicios que más buscan nuestros clientes.",icon:"📄",items:["Acta de nacimiento","CURP certificada con QR","Cita para pasaporte","Constancia de situación fiscal"]},
+  {menu:"Papelería",kicker:"PAPELERÍA Y ESCOLAR",title:"Listos para estudiar y trabajar",desc:"Copias, impresiones y artículos útiles para el día a día.",icon:"✏️",items:["Copia carta blanco y negro","Impresión a color","Paquete 100 copias","Juego de geometría"]},
+  {menu:"Librería",kicker:"LIBRERÍA",title:"Un rincón para los lectores",desc:"Estamos preparando nuestra selección de libros y lecturas. Pregunta por títulos disponibles.",icon:"📚",teaser:true},
+  {menu:"Cómics & Anime",kicker:"CÓMICS & ANIME",title:"Tus universos favoritos",desc:"Estamos preparando esta sección con cómics, manga y artículos para fans.",icon:"🎴",teaser:true},
+  {menu:"Regalos",kicker:"REGALOS Y DETALLES",title:"Regalos con un toque personal",desc:"Ideas personalizadas para regalar o conservar un recuerdo.",icon:"🎁",items:["Taza personalizada","Paquete de stickers personalizados","Impresión de fotos","Restauración de fotos antiguas"]},
+  {menu:"Personalización",kicker:"DISEÑO Y PERSONALIZACIÓN",title:"Hazlo a tu manera",desc:"Playeras, sudaderas y detalles con tu diseño.",icon:"👕",design:true,items:["Playera personalizada — diséñala tú","Playera dama personalizada","Sudadera estampada","Playeras para negocio o equipo"]}
+];
+function pintarEscaparatesInicio(){
+  const root=document.getElementById("cf-home-sections"); if(!root)return;
+  const attr=s=>esc(s).replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  const findItem=name=>{for(const sec of DATA){const it=sec.items.find(x=>x.n===name);if(it)return {it,cat:sec.cat};}return null;};
+  const iconFor=cat=>({"Trámites":"📋","Citas":"📅","Vehículos":"🚗","Escritos":"✍️","Escolar":"🎒","Copias e impresiones":"🖨️","Papelería y bodega":"✏️","Fotos":"📸","Diseño":"🎨","Playeras y stickers":"👕","Libros y lectura":"📚","Cómics y anime":"🎴","Regalos personalizados":"🎁"}[cat]||"⭐");
+  root.innerHTML=CF_HOME_MERCH.map((sec,index)=>{
+    const products=(sec.items||[]).map(findItem).filter(Boolean);
+    let cards="";
+    products.forEach(({it,cat})=>{
+      const ant=precioAntes(it),price=it.p>0?mx(it.p):"Cotizar";
+      const tag=it.badge?it.badge:"Destacado";
+      const action=/playera.*personalizada/i.test(it.n)?"Diseñar ahora":"Ver producto";
+      cards+='<article class="cf-home-product"><div class="cf-home-product-top"><span class="cf-home-product-icon">'+iconFor(cat)+'</span><span class="cf-home-product-tag">'+esc(tag)+'</span></div><h4>'+esc(it.n)+'</h4><p>'+esc(it.d||"Consulta detalles y disponibilidad en tienda.")+'</p><div class="cf-home-product-bottom"><span class="cf-home-price">'+price+(ant>it.p?'<small>Antes '+mx(ant)+'</small>':'')+'</span><button type="button" class="cf-home-view" data-cf-home-item="'+attr(it.n)+'">'+action+'</button></div></article>';
+    });
+    if(sec.teaser){
+      const icon=sec.menu==="Librería"?"📚":"🎴";
+      const heading=sec.menu==="Librería"?"Libros para descubrir":"Cómics y manga";
+      const description=sec.menu==="Librería"?"Estamos preparando nuestro rincón de lectura. Pregúntanos por títulos y disponibilidad.":"Estamos preparando una selección de cómics, manga y artículos para fans. Cuéntanos qué personaje o colección buscas.";
+      return '<section class="cf-home-section"><div class="cf-home-section-head"><div><span class="cf-home-section-kicker">'+sec.kicker+'</span><h3>'+sec.title+'</h3><p>'+sec.desc+'</p></div><button type="button" class="cf-home-more" data-cf-home-menu="'+attr(sec.menu)+'">Explorar sección</button></div><div class="cf-home-teaser-grid"><article class="cf-home-teaser cf-home-teaser-single"><div class="cf-home-teaser-copy"><span class="cf-home-teaser-label">SECCIÓN EN DESARROLLO</span><h4>'+heading+'</h4><p>'+description+'</p></div><span class="cf-home-teaser-icon">'+icon+'</span><button type="button" data-cf-home-wa="'+attr(sec.menu)+'">Consultar novedades por WhatsApp</button></article></div></section>';
+    }
+    if(!cards)return '';
+    const more=sec.design?'<button type="button" class="cf-home-more" data-design-open>Diseñar playera</button>':'<button type="button" class="cf-home-more" data-cf-home-menu="'+attr(sec.menu)+'">Ver toda la sección</button>';
+    return '<section class="cf-home-section"><div class="cf-home-section-head"><div><span class="cf-home-section-kicker">'+sec.kicker+'</span><h3>'+sec.title+'</h3><p>'+sec.desc+'</p></div>'+more+'</div><div class="cf-home-product-grid">'+cards+'</div></section>';
+  }).join("");
+}
+pintarEscaparatesInicio();
+const homeMerch=document.getElementById("cf-home-merchandising");
+if(homeMerch)homeMerch.addEventListener("click",e=>{
+  const waBtn=e.target.closest("[data-cf-home-wa]");
+  if(waBtn){const message="Hola, Ciber Feher. Quiero consultar disponibilidad de "+waBtn.dataset.cfHomeWa+".";window.open("https://wa.me/"+TEL+"?text="+encodeURIComponent(message),"_blank","noopener");return;}
+  const itemBtn=e.target.closest("[data-cf-home-item]");
+  if(itemBtn){
+    const name=itemBtn.dataset.cfHomeItem;
+    if(/playera.*personalizada/i.test(name)){abrirDisenador(name);return;}
+    q.value=name;menuAct=null;filtro="Todo";searchMode=true;promoMode=false;
+    document.querySelectorAll(".menubar .mb").forEach((x,i)=>x.classList.toggle("on",i===0));
+    pintarChips();pintar();document.getElementById("lista").scrollIntoView({behavior:"smooth",block:"start"});return;
+  }
+  const menuBtn=e.target.closest("[data-cf-home-menu]");
+  if(menuBtn){
+    menuAct=menuBtn.dataset.cfHomeMenu;filtro="Todo";searchMode=false;promoMode=false;q.value="";
+    document.querySelectorAll(".menubar .mb").forEach(x=>x.classList.toggle("on",x.textContent.indexOf(menuAct)>=0));
+    pintarChips();pintar();document.getElementById("lista").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+});
+
+q.addEventListener("input",()=>{pintar();});
+
+lista.addEventListener("click",e=>{
+  const b=e.target.closest(".add"); if(!b) return;
+  const id=b.dataset.id;
+  if(!carrito[id]) carrito[id]={p:+b.dataset.p,a:+b.dataset.a,e:b.dataset.e,q:1}; else carrito[id].q++;
+  b.classList.add("puesto"); b.textContent="Agregado ✓";
+  actualizar();
+});
+
+function actualizar(){
+  const ids=Object.keys(carrito);
+  let n=0,t=0,ah=0,porCotizar=false;
+  ids.forEach(k=>{
+    n+=carrito[k].q; t+=carrito[k].p*carrito[k].q;
+    if(carrito[k].a>carrito[k].p) ah+=(carrito[k].a-carrito[k].p)*carrito[k].q;
+    if(carrito[k].p===0)porCotizar=true;
+  });
+  document.getElementById("cuenta").textContent=n+(n===1?" producto":" productos");
+  const txt=mx(t)+(porCotizar?" + por cotizar":"");
+  document.getElementById("tot").textContent=txt;
+  document.getElementById("tot2").textContent=txt;
+  bolsa.classList.toggle("on",n>0);
+  document.getElementById("enviar").disabled=n===0;
+  document.getElementById("ahorro").textContent=mx(ah);
+  document.getElementById("ahorroBox").style.display=ah>0?"flex":"none";
+
+  itemsBox.innerHTML=ids.length?["digital","recoger","envio"].map(g=>{
+    const gr=ids.filter(k=>carrito[k].e===g);
+    if(!gr.length) return "";
+    return '<p class="grupo">'+ETIQUETA[g]+'</p>'+gr.map(k=>
+      '<div class="item"><span class="n">'+esc(carrito[k].nombre||k)+'<span class="sub"> · '+(carrito[k].p>0?mx(carrito[k].p)+(carrito[k].a>carrito[k].p?' <s>'+mx(carrito[k].a)+'</s>':''):"por cotizar")+'</span>'+(carrito[k].detalle?'<span class="sub detalle-carrito">'+esc(carrito[k].detalle)+'</span>':'')+'</span>'+
+      '<span class="qty"><button data-m="-1" data-k="'+esc(k)+'">−</button><span>'+carrito[k].q+'</span><button data-m="1" data-k="'+esc(k)+'">+</button></span></div>'
+    ).join("");
+  }).join(""):'<p class="vacio">Tu pedido está vacío.</p>';
+
+  const hayEnvio=ids.some(k=>carrito[k].e==="envio");
+  document.getElementById("dirBox").style.display=hayEnvio?"block":"none";
+}
+
+itemsBox.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-k]"); if(!b) return;
+  const k=b.dataset.k;
+  carrito[k].q+=+b.dataset.m;
+  if(carrito[k].q<=0) delete carrito[k];
+  actualizar(); pintar();
+});
+
+document.getElementById("verBolsa").onclick=()=>panel.classList.add("on");
+document.getElementById("cerrar").onclick=()=>panel.classList.remove("on");
+panel.onclick=e=>{if(e.target===panel)panel.classList.remove("on")};
+
+document.getElementById("enviar").onclick=()=>{
+  const ids=Object.keys(carrito); if(!ids.length) return;
+  let t=0,ah=0,porCotizar=false;
+  let m="Hola, quiero hacer un pedido en Ciber Feher:\n\n";
+  ["digital","recoger","envio"].forEach(g=>{
+    const gr=ids.filter(k=>carrito[k].e===g);
+    if(!gr.length) return;
+    m+=ETIQUETA[g].toUpperCase()+"\n";
+    gr.forEach(k=>{
+      const c=carrito[k]; t+=c.p*c.q; if(c.p===0)porCotizar=true;
+      if(c.a>c.p) ah+=(c.a-c.p)*c.q;
+      m+="• "+(c.nombre||k)+" x"+c.q+(c.p>0?" — "+mx(c.p*c.q):" — por cotizar")+"\n";
+       if(c.detalle)m+="   Detalles: "+c.detalle+"\n";
+       if(c.requiereImagen)m+="   Nota: enviaré la imagen del diseño como archivo adjunto después de este mensaje.\n";
+    });
+    m+="\n";
+  });
+  m+="Total: "+mx(t)+(porCotizar?" + lo que falta cotizar":"")+"\n";
+  if(ah>0) m+="Ahorro por oferta: "+mx(ah)+"\n";
+  m+="\n";
+  const nom=document.getElementById("nom").value.trim();
+  const tel=document.getElementById("tel").value.trim();
+  const ent=document.getElementById("ent").value;
+  const notas=document.getElementById("notas").value.trim();
+  const dir=document.getElementById("dir").value.trim();
+  if(nom) m+="Nombre: "+nom+"\n";
+  if(tel) m+="Teléfono: "+tel+"\n";
+  m+="Lo digital por: "+ent+"\n";
+  if(dir) m+="Dirección de envío: "+dir+"\n";
+  if(notas) m+="Datos: "+notas+"\n";
+  window.open("https://wa.me/"+TEL+"?text="+encodeURIComponent(m),"_blank");
+};
+
+
+/* ---------- personalizador en línea de playeras ---------- */
+const designerModal=document.getElementById("designerModal");
+const playeraCanvas=document.getElementById("playeraCanvas");
+const playeraCtx=playeraCanvas.getContext("2d");
+let playeraImage=null, playeraImageName="";
+const playeraByName=(name)=>{
+  if(name){for(const sec of DATA){const it=sec.items.find(x=>x.n===name);if(it)return {item:it,cat:sec.cat};}}
+  for(const sec of DATA){const it=sec.items.find(x=>/playera personalizada/i.test(x.n));if(it)return {item:it,cat:sec.cat};}
+  return {item:{n:"Playera personalizada",p:250},cat:"Playeras y stickers"};
+};
+let activeShirtProduct=playeraByName();
+function wrapPlayeraText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
+  const words=String(text||"").trim().split(/\s+/).filter(Boolean);let line="",lines=[];
+  for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}
+  if(line)lines.push(line);lines.slice(0,maxLines).forEach((v,i)=>ctx.fillText(v,x,y+i*lineHeight));
+}
+function dibujarPlayera(){
+  const c=playeraCanvas,ctx=playeraCtx,W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle="#F4F6FB";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#dce4f1";ctx.font="800 19px Arial";ctx.textAlign="center";ctx.fillText("VISTA PREVIA · CIBER FEHER",W/2,54);
+  ctx.save();ctx.shadowColor="rgba(16,35,77,.2)";ctx.shadowBlur=25;ctx.shadowOffsetY=15;
+  const color=document.getElementById("playeraColor").value;
+  ctx.beginPath();ctx.moveTo(250,150);ctx.lineTo(165,180);ctx.lineTo(62,308);ctx.lineTo(168,390);ctx.lineTo(248,300);ctx.lineTo(248,748);ctx.lineTo(472,748);ctx.lineTo(472,300);ctx.lineTo(552,390);ctx.lineTo(658,308);ctx.lineTo(555,180);ctx.lineTo(470,150);ctx.lineTo(425,215);ctx.quadraticCurveTo(360,255,295,215);ctx.closePath();
+  ctx.fillStyle=color;ctx.fill();ctx.restore();ctx.lineWidth=9;ctx.strokeStyle="#20304d";ctx.stroke();
+  // cuello y costuras
+  ctx.beginPath();ctx.moveTo(296,213);ctx.quadraticCurveTo(360,275,424,213);ctx.lineWidth=25;ctx.strokeStyle="#20304d";ctx.stroke();
+  ctx.beginPath();ctx.moveTo(303,213);ctx.quadraticCurveTo(360,261,417,213);ctx.lineWidth=16;ctx.strokeStyle="#F4F6FB";ctx.stroke();
+  ctx.save();ctx.setLineDash([9,9]);ctx.strokeStyle=color.toLowerCase()==="#111827"?"#ffffff88":"#20304d55";ctx.lineWidth=3;ctx.strokeRect(260,300,200,330);ctx.restore();
+  if(playeraImage){
+    const maxW=176,maxH=200,scale=Math.min(maxW/playeraImage.width,maxH/playeraImage.height);const iw=playeraImage.width*scale,ih=playeraImage.height*scale;
+    ctx.drawImage(playeraImage,360-iw/2,405-ih/2,iw,ih);
+  }else{
+    ctx.fillStyle=color.toLowerCase()==="#111827"||color.toLowerCase()==="#173b79"?"#fff":"#1649d8";ctx.textAlign="center";ctx.font="900 68px Arial";ctx.fillText("TU",360,390);ctx.fillText("DISEÑO",360,460);
+  }
+  const phrase=document.getElementById("playeraText").value.trim();
+  if(phrase){const dark=["#111827","#173B79","#16834A"].includes(color);ctx.fillStyle=dark?"#fff":"#14234a";ctx.textAlign="center";ctx.font="800 24px Arial";wrapPlayeraText(ctx,phrase,360,560,188,30,2);}
+  ctx.textAlign="center";ctx.fillStyle=color.toLowerCase()==="#111827"?"#fff":"#20304d";ctx.globalAlpha=.55;ctx.font="700 12px Arial";ctx.fillText("CIBER FEHER",360,700);ctx.globalAlpha=1;
+}
+function precioPlayeraActual(){
+  const qty=Math.max(1,Math.min(20,Number(document.getElementById("playeraQty").value)||1));
+  const base=Number(activeShirtProduct?.item?.p)||250;
+  const dama=/dama/i.test(activeShirtProduct?.item?.n||"");
+  const unit=qty>=10?(dama?185:175):(qty>=2?(dama?210:200):base);
+  const tier=qty>=10?"Tarifa por volumen: 10 piezas o más":(qty>=2?"Tarifa por paquete: de 2 a 9 piezas":"Precio de una pieza");
+  return {qty,unit,tier};
+}
+function actualizarPrecioPlayera(){
+  const x=precioPlayeraActual();
+  document.getElementById("designerPrice").textContent=mx(x.unit)+" c/u";
+  document.getElementById("designerTier").textContent=x.tier+" · Subtotal estimado: "+mx(x.unit*x.qty)+". Confirmamos antes de producir.";
+}
+function abrirDisenador(nombre){
+  activeShirtProduct=playeraByName(nombre);
+  if(nombre && /dama/i.test(nombre)) document.getElementById("playeraText").value="";
+  actualizarPrecioPlayera();
+  designerModal.classList.add("open");designerModal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";dibujarPlayera();
+}
+function cerrarDisenador(){designerModal.classList.remove("open");designerModal.setAttribute("aria-hidden","true");document.body.style.overflow="";}
+document.querySelectorAll("[data-design-open]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();abrirDisenador();}));
+lista.addEventListener("click",e=>{const d=e.target.closest("[data-disena]");if(d){e.preventDefault();abrirDisenador(d.dataset.disena);}});
+document.getElementById("closeDesigner").addEventListener("click",cerrarDisenador);
+designerModal.addEventListener("click",e=>{if(e.target===designerModal)cerrarDisenador();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&designerModal.classList.contains("open"))cerrarDisenador();});
+["playeraText","playeraColor"].forEach(id=>document.getElementById(id).addEventListener("input",dibujarPlayera));
+document.getElementById("playeraQty").addEventListener("input",actualizarPrecioPlayera);
+document.getElementById("playeraFile").addEventListener("change",e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type)){alert("Selecciona una imagen PNG, JPG o WEBP.");e.target.value="";return;}
+  if(file.size>8*1024*1024){alert("La imagen debe pesar menos de 8 MB.");e.target.value="";return;}
+  const reader=new FileReader();reader.onload=()=>{const im=new Image();im.onload=()=>{playeraImage=im;playeraImageName=file.name;dibujarPlayera();};im.onerror=()=>alert("No se pudo abrir esa imagen.");im.src=reader.result;};reader.readAsDataURL(file);
+});
+document.getElementById("downloadDesign").addEventListener("click",()=>{
+  dibujarPlayera();const a=document.createElement("a");a.href=playeraCanvas.toDataURL("image/png");a.download="diseno-playera-ciber-feher.png";a.click();
+});
+document.getElementById("addDesignedShirt").addEventListener("click",()=>{
+  const prod=activeShirtProduct||playeraByName();
+  const pricing=precioPlayeraActual();const unit=pricing.unit;const qty=pricing.qty;
+  const colorName=document.getElementById("playeraColor").selectedOptions[0].textContent;
+  const size=document.getElementById("playeraSize").value;const phrase=document.getElementById("playeraText").value.trim();
+  const details=["Color: "+colorName,"Talla: "+size,"Precio por pieza: "+mx(unit),phrase?"Texto: "+phrase:"Sin texto adicional",playeraImageName?"Imagen: "+playeraImageName:"Sin imagen cargada"].join(" · ");
+  const key="PLAYERA-PERSONALIZADA-"+Date.now();
+  carrito[key]={p:unit,a:0,e:"envio",q:qty,nombre:prod.item.n||"Playera personalizada",detalle:details,requiereImagen:!!playeraImage};
+  actualizar();cerrarDisenador();panel.classList.add("on");
+  if(playeraImage)alert("Diseño agregado. Descarga la vista previa y adjúntala en WhatsApp después de enviar el pedido.");
+});
+dibujarPlayera();
+
+pintar(); actualizar();
+
+/* ---------- barra de menús ---------- */
+(function(){
+  const bar=document.querySelector(".menubar .wrap");
+  if(!bar) return;
+  bar.innerHTML="";
+  const mk=(txt,ico,val)=>{
+    const b=document.createElement("button");
+    b.className="mb"+(val===null?" on":"");
+    b.innerHTML=(ico?'<span class="e">'+ico+'</span>':'')+txt;
+    b.onclick=()=>{
+      menuAct=val; filtro="Todo"; searchMode=false; promoMode=false; q.value="";
+      bar.querySelectorAll(".mb").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on");
+      pintarChips(); pintar();
+      document.getElementById("lista").scrollIntoView({behavior:"smooth",block:"start"});
+    };
+    bar.appendChild(b);
+  };
+  mk("Inicio","⌂",null);
+  MENUS.forEach(g=>mk(g.m,g.ico,g.m));
+})();
+
+/* los chips de abajo solo muestran las categorías del menú elegido */
+function pintarChips(){
+  chipsBox.innerHTML="";
+  const cats = menuAct
+    ? (MENUS.find(x=>x.m===menuAct)||{cats:[]}).cats.filter(c=>DATA.some(s=>s.cat===c))
+    : (searchMode ? DATA.map(s=>s.cat) : []);
+  if(cats.length<2){ chipsBox.style.display="none"; return; }
+  chipsBox.style.display="flex";
+  ["Todo",...cats].forEach(c=>{
+    const b=document.createElement("button");
+    b.className="chip"; b.textContent=c; b.setAttribute("aria-pressed",c===filtro);
+    b.onclick=()=>{
+      filtro=c;
+      [...chipsBox.children].forEach(x=>x.setAttribute("aria-pressed",x===b));
+      pintar();
+    };
+    chipsBox.appendChild(b);
+  });
+}
+pintarChips();
+
+/* ---------- carrusel ---------- */
+(function(){
+  const pista=document.getElementById("pista"); if(!pista) return;
+  const n=pista.children.length; let i=0, timer=null;
+  const pts=document.getElementById("puntos");
+  for(let k=0;k<n;k++){
+    const d=document.createElement("i");
+    d.onclick=()=>{i=k;ver();reiniciar();};
+    pts.appendChild(d);
+  }
+  function ver(){
+    pista.style.transform="translateX("+(-i*100)+"%)";
+    [...pts.children].forEach((d,k)=>d.classList.toggle("on",k===i));
+  }
+  function avanza(d){ i=(i+d+n)%n; ver(); }
+  function reiniciar(){ clearInterval(timer); timer=setInterval(()=>avanza(1),5200); }
+  document.getElementById("fa").onclick=()=>{avanza(-1);reiniciar();};
+  document.getElementById("fb").onclick=()=>{avanza(1);reiniciar();};
+  // deslizar con el dedo
+  let x0=null;
+  pista.addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
+  pista.addEventListener("touchend",e=>{
+    if(x0===null) return;
+    const dx=e.changedTouches[0].clientX-x0;
+    if(Math.abs(dx)>42){ avanza(dx<0?1:-1); reiniciar(); }
+    x0=null;
+  },{passive:true});
+  ver(); reiniciar();
+})();
+
+/* ---------- lo más pedido ---------- */
+(function(){
+  const cont=document.getElementById("destacados"); if(!cont) return;
+  /* edita esta lista con lo que más te piden */
+  const TOP=["Acta de nacimiento","Cita para pasaporte","Playera personalizada — diséñala tú",
+             "Currículum (CV)","Copia carta blanco y negro","Invitación digital (XV, boda, bautizo, cumpleaños)",
+             "Facturación de tickets","Impresión a color"];
+  TOP.forEach(nom=>{
+    let it=null, cat=null;
+    DATA.forEach(sec=>sec.items.forEach(x=>{ if(x.n===nom){it=x;cat=sec.cat;} }));
+    if(!it) return;
+    const b=document.createElement("button");
+    b.className="dest";
+    b.innerHTML='<span class="em">'+(ICONOS[cat]||"🛒")+'</span>'+
+                '<span class="nm">'+esc(it.n)+'</span>'+
+                '<span class="pr">'+(it.p>0?mx(it.p):"Cotizar")+' <small>'+esc(cat)+'</small></span>';
+    b.onclick=()=>{
+      q.value=it.n; menuAct=null; filtro="Todo"; searchMode=true; promoMode=false;
+      document.querySelectorAll(".menubar .mb").forEach((x,k)=>x.classList.toggle("on",k===0));
+      pintarChips(); pintar();
+      document.getElementById("lista").scrollIntoView({behavior:"smooth",block:"start"});
+    };
+    cont.appendChild(b);
+  });
+})();
+
+/* ---------- acciones de las tarjetas promocionales ---------- */
+document.querySelectorAll(".slide-cta[data-m]").forEach(b=>b.addEventListener("click",()=>{
+  menuAct=b.dataset.m;filtro="Todo";q.value="";searchMode=false;promoMode=false;
+  document.querySelectorAll(".menubar .mb").forEach(x=>x.classList.toggle("on",x.textContent.indexOf(menuAct)>=0));
+  pintarChips();pintar();document.getElementById("lista").scrollIntoView({behavior:"smooth",block:"start"});
+}));
+
+/* ---------- banners ---------- */
+document.querySelectorAll(".ban[data-m]").forEach(a=>{
+  a.onclick=e=>{
+    e.preventDefault();
+    menuAct=a.dataset.m; filtro="Todo"; q.value=""; searchMode=false; promoMode=false;
+    document.querySelectorAll(".menubar .mb").forEach(x=>
+      x.classList.toggle("on", x.textContent.indexOf(a.dataset.m)>=0));
+    pintarChips(); pintar();
+    document.getElementById("lista").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+});
+
+/* ---------- lo más buscado ---------- */
+document.querySelectorAll(".buscado button").forEach(b=>{
+  b.onclick=()=>{
+    q.value=b.dataset.b; menuAct=null; filtro="Todo"; searchMode=true; promoMode=false;
+    document.querySelectorAll(".menubar .mb").forEach((x,i)=>x.classList.toggle("on",i===0));
+    pintarChips(); pintar();
+    document.getElementById("lista").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+});
+
+
+/* ---------- mosaicos de categoría ---------- */
+const ICONOS = {
+  "Trámites":"📋","Citas":"📅","Vehículos":"🚗","Escritos":"✍️","Escolar":"🎒",
+  "Fotos":"📸","Diseño":"🎨","Archivos":"💾","Copias e impresiones":"🖨️",
+  "Redes sociales":"📱","Playeras y stickers":"👕","Papelería y bodega":"✏️",
+  "Cómics y anime":"🎴","Libros y lectura":"📚","Regalos personalizados":"🎁"
+};
+(function(){
+  const cont=document.getElementById("mosaicos"); if(!cont) return;
+  MENUS.forEach((g,i)=>{
+    const b=document.createElement("button");
+    b.className="mos"+(g.m==="Playeras"?" ama":(i%4===0?" azul":""));
+    b.innerHTML='<span class="em">'+g.ico+'</span><span class="nm">'+esc(g.m)+'</span>';
+    b.onclick=()=>{
+      menuAct=g.m; filtro="Todo"; searchMode=false; promoMode=false; q.value="";
+      document.querySelectorAll(".menubar .mb").forEach(x=>
+        x.classList.toggle("on", x.textContent.indexOf(g.m)>=0));
+      pintarChips(); pintar();
+      document.getElementById("lista").scrollIntoView({behavior:"smooth",block:"start"});
+    };
+    cont.appendChild(b);
+  });
+})();
+
+
+/* ================================================================
+   VENTANA DE PROMOCIÓN
+   Para apagarla:  activa: false
+   Para cambiarla: edita los textos de abajo.
+   frecuencia:  "siempre"  sale cada vez que entran
+                "diaria"   una vez al día por persona
+                "unica"    una sola vez por persona
+   imagen: pon la ruta de una foto (ej. "promo-navidad.jpg")
+           o déjala vacía para que no aparezca ninguna.
+   ================================================================ */
+const PROMO = {
+  activa: false,
+  frecuencia: "diaria",
+  tapa: "Ciber Feher · Héroes cotidianos",
+  titulo: "Aquí sí te lo resolvemos",
+  texto: "Trámites, copias, papelería, lectura, cómics, anime y regalos en un mismo lugar.",
+  boton: "Ver servicios",
+  enlace: "#",
+  imagen: "",
+  segundos: 1.2
+};
+
+(function(){
+  if(!PROMO.activa) return;
+  const caja=document.getElementById("promo");
+  const clave="promo-"+PROMO.titulo.slice(0,20);
+  let visto=null;
+  try{ visto=localStorage.getItem(clave); }catch(e){}
+  const hoy=new Date().toDateString();
+  if(PROMO.frecuencia==="unica" && visto) return;
+  if(PROMO.frecuencia==="diaria" && visto===hoy) return;
+
+  document.getElementById("promoTapa").textContent=PROMO.tapa;
+  document.getElementById("promoTit").textContent=PROMO.titulo;
+  document.getElementById("promoTxt").textContent=PROMO.texto;
+  const b=document.getElementById("promoBtn");
+  b.textContent=PROMO.boton; b.href=PROMO.enlace;
+  if(PROMO.imagen){
+    const im=document.getElementById("promoImg");
+    im.src=PROMO.imagen; im.style.display="block";
+  }
+  function cerrar(){
+    caja.classList.remove("on");
+    try{ localStorage.setItem(clave, PROMO.frecuencia==="diaria"?hoy:"1"); }catch(e){}
+  }
+  document.getElementById("promoX").onclick=cerrar;
+  document.getElementById("promoNo").onclick=cerrar;
+  caja.onclick=e=>{ if(e.target===caja) cerrar(); };
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape") cerrar(); });
+  b.onclick=()=>{ try{ localStorage.setItem(clave, PROMO.frecuencia==="diaria"?hoy:"1"); }catch(e){} };
+  setTimeout(()=>caja.classList.add("on"), (PROMO.segundos||1)*1000);
+})();
+
+</script>
+
+<script>
+(()=>{
+ const app=document.getElementById('adminApp'), open=document.getElementById('abrirAdmin');
+ const $=id=>document.getElementById(id); let editKey=null;
+ const clone=()=>JSON.parse(JSON.stringify(DATA));
+ const persist=()=>{try{localStorage.setItem('feher_catalogo_v1',JSON.stringify(DATA));return true}catch(e){alert('No fue posible guardar. Revisa el espacio disponible del navegador.');return false}};
+ function stats(){const all=DATA.flatMap(x=>x.items);$('statProductos').textContent=all.length;$('statCategorias').textContent=DATA.length;const priced=all.filter(x=>Number(x.p)>0);$('statPrecio').textContent=priced.length?'$'+Math.round(priced.reduce((a,x)=>a+Number(x.p),0)/priced.length).toLocaleString('es-MX'):'—';const cats=[...new Set(DATA.map(x=>x.cat))];$('listaCategorias').innerHTML=cats.map(c=>'<option value="'+esc(c)+'"></option>').join('')}
+ function draw(){stats();const term=$('buscarAdmin').value.trim().toLowerCase();let html='';DATA.forEach(sec=>sec.items.forEach((it,i)=>{if(term&&!(it.n+' '+it.d+' '+sec.cat).toLowerCase().includes(term))return;html+='<div class="adminProduct"><div><strong>'+esc(it.n)+'</strong><small>'+esc(sec.cat)+' · '+(it.p?'$'+Number(it.p).toLocaleString('es-MX'):'Cotizar')+(it.antes?' · antes $'+it.antes:'')+'</small></div><div class="adminActions"><button data-edit="'+encodeURIComponent(sec.cat)+'|'+i+'">Editar</button><button class="del" data-del="'+encodeURIComponent(sec.cat)+'|'+i+'">Eliminar</button></div></div>'}));$('adminLista').innerHTML=html||'<p style="color:#667085">No hay resultados.</p>'}
+ function reset(){editKey=null;$('formProducto').reset();$('pPrecio').value=0;$('formTitulo').textContent='Agregar producto o servicio';$('guardarProducto').textContent='Guardar producto';$('cancelarEdicion').style.display='none'}
+ function show(){app.classList.add('open');draw();window.scrollTo(0,0)}
+ open?.addEventListener('click',show);$('cerrarAdmin').onclick=()=>app.classList.remove('open');$('buscarAdmin').addEventListener('input',draw);$('cancelarEdicion').onclick=reset;
+ $('formProducto').addEventListener('submit',e=>{e.preventDefault();const n=$('pNombre').value.trim(),cat=$('pCategoria').value.trim();if(!n||!cat)return;const obj={n,p:Number($('pPrecio').value)||0,d:$('pDescripcion').value.trim(),ent:$('pEntrega').value};const antes=Number($('pAntes').value);if(antes>obj.p&&obj.p>0)obj.antes=antes;const badge=$('pBadge').value.trim();if(badge)obj.badge=badge;
+  if(editKey){const [oldCat,idx]=editKey;const section=DATA.find(x=>x.cat===oldCat);if(section){const old=section.items[Number(idx)];section.items.splice(Number(idx),1);if(!section.items.length)DATA=DATA.filter(x=>x!==section)} }
+  let section=DATA.find(x=>x.cat===cat);if(!section){section={cat,items:[]};DATA.push(section)}section.items.push(obj);if(persist()){reset();draw();pintar();pintarChips();alert('Catálogo guardado en este navegador.')} });
+ $('adminLista').addEventListener('click',e=>{const eb=e.target.closest('[data-edit]'),db=e.target.closest('[data-del]');if(eb){const [cat,idx]=decodeURIComponent(eb.dataset.edit).split('|');const it=DATA.find(x=>x.cat===cat)?.items[Number(idx)];if(!it)return;editKey=[cat,idx];$('pNombre').value=it.n;$('pCategoria').value=cat;$('pPrecio').value=it.p??0;$('pAntes').value=it.antes??'';$('pDescripcion').value=it.d??'';$('pEntrega').value=it.ent||'digital';$('pBadge').value=it.badge??'';$('formTitulo').textContent='Editar producto o servicio';$('guardarProducto').textContent='Guardar cambios';$('cancelarEdicion').style.display='inline-block';window.scrollTo({top:0,behavior:'smooth'});return}if(db){const [cat,idx]=decodeURIComponent(db.dataset.del).split('|');const sec=DATA.find(x=>x.cat===cat);const it=sec?.items[Number(idx)];if(!it||!confirm('¿Eliminar "'+it.n+'" del catálogo?'))return;sec.items.splice(Number(idx),1);if(!sec.items.length)DATA=DATA.filter(x=>x!==sec);if(persist()){draw();pintar();pintarChips()}}});
+ $('exportarCatalogo').onclick=()=>{const blob=new Blob([JSON.stringify(DATA,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ciber-feher-catalogo.json';a.click();URL.revokeObjectURL(a.href)};
+ $('importarCatalogo').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const parsed=JSON.parse(await f.text());if(!Array.isArray(parsed)||!parsed.every(x=>x.cat&&Array.isArray(x.items)))throw Error('Formato incorrecto');if(!confirm('Esto reemplazará el catálogo actual. ¿Continuar?'))return;DATA=parsed;if(persist()){reset();draw();pintar();pintarChips();alert('Catálogo importado.')} }catch(err){alert('No se pudo importar: '+err.message)}e.target.value=''};
+})();
+
+/* ---------- accesos del escaparate inspirado en la imagen de referencia ---------- */
+function cfElegirMenu(nombre){
+  const target=String(nombre).trim().toLocaleLowerCase('es-MX');
+  const b=[...document.querySelectorAll('.menubar .mb')].find(x=>x.textContent.trim().toLocaleLowerCase('es-MX').includes(target));
+  if(b){b.click();return;}
+  const inicio=document.querySelector('.menubar .mb'); if(inicio)inicio.click();
+}
+document.querySelectorAll('[data-cf-menu]').forEach(el=>el.addEventListener('click',()=>cfElegirMenu(el.dataset.cfMenu)));
+document.querySelectorAll('[data-cf-promos]').forEach(el=>el.addEventListener('click',()=>{
+  menuAct=null;searchMode=false;promoMode=true;q.value="";filtro="Todo";pintar();
+  document.getElementById('cf-promos')?.scrollIntoView({behavior:'smooth',block:'center'});
+}));
+document.getElementById('navSearch')?.addEventListener('click',()=>{
+  menuAct=null;searchMode=true;promoMode=false;q.value="";filtro="Todo";pintarChips();pintar();
+  document.getElementById('busqueda')?.scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>document.getElementById('q')?.focus(),250);
+});
+document.getElementById('navCart')?.addEventListener('click',()=>document.getElementById('verBolsa')?.click());
+document.getElementById('cfCartCount')?.classList.add('ready');
+
+</script>
+
+<script>
+/* ===== Mejoras Ciber Feher ===== */
+(function(){
+  var fmt=function(n){return "$"+Math.round(n).toLocaleString("es-MX");};
+
+  /* --- Botón de administración: solo para el dueño (entrar una vez con #admin) --- */
+  try{
+    if(location.hash==="#admin"){localStorage.setItem("feher_dueno","1");}
+    if(location.hash==="#salir-admin"){localStorage.removeItem("feher_dueno");}
+    if(localStorage.getItem("feher_dueno")==="1")document.body.classList.add("cf-owner");
+  }catch(e){ if(location.hash==="#admin")document.body.classList.add("cf-owner"); }
+
+  /* --- Horario y estado abierto/cerrado (hora de Veracruz) --- */
+  var H={0:[660,1230],1:[420,1290],2:[420,1290],3:[420,1290],4:[420,1290],5:[420,1290],6:[540,1020]};
+  var dias=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  function hora(m){var h=Math.floor(m/60),mi=m%60,ap=h>=12?"pm":"am";h=h%12||12;return h+":"+(mi<10?"0":"")+mi+" "+ap;}
+  function ahoraVeracruz(){
+    try{
+      var p=new Intl.DateTimeFormat("en-US",{timeZone:"America/Mexico_City",weekday:"short",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date());
+      var o={};p.forEach(function(x){o[x.type]=x.value;});
+      return {d:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(o.weekday),m:(+o.hour)*60+(+o.minute)};
+    }catch(e){var n=new Date();return {d:n.getDay(),m:n.getHours()*60+n.getMinutes()};}
+  }
+  var st=document.getElementById("cfxStatus"),tx=document.getElementById("cfxStatusTxt");
+  if(st){
+    var a=ahoraVeracruz(),t=H[a.d];
+    if(a.m>=t[0]&&a.m<t[1]){st.className="cfx-status abierto";tx.textContent="Abierto ahora · cerramos a las "+hora(t[1]);}
+    else{
+      var nd=a.m<t[0]?a.d:(a.d+1)%7;
+      st.className="cfx-status cerrado";
+      tx.textContent="Cerrado · abrimos "+(nd===a.d?"hoy":(nd===(a.d+1)%7?"mañana":"el "+dias[nd]))+" a las "+hora(H[nd][0]);
+    }
+    document.querySelectorAll("#cfxHours tr").forEach(function(r){if(r.dataset.days.split(",").indexOf(String(a.d))>-1)r.classList.add("hoy");});
+  }
+
+  /* --- Calculadora de playeras: misma lista de precios que el Taller --- */
+  var ESC=[1,2,5,10,25,50];
+  var PRENDAS=[
+    {id:"caballero",nombre:"Playera unisex",corto:"Unisex",t:[250,200,185,175,160,150]},
+    {id:"dama",nombre:"Playera dama",corto:"Dama",t:[260,210,195,185,170,158]},
+    {id:"sudadera",nombre:"Sudadera estampada",corto:"Sudadera",t:[450,450,450,450,450,450]}
+  ];
+  var tb=document.getElementById("cfxTabla"),seg=document.getElementById("cfxPrenda");
+  if(!tb||!seg)return;
+  tb.innerHTML=ESC.map(function(m,i){
+    var r=ESC[i+1]?(ESC[i+1]-1===m?String(m):m+" a "+(ESC[i+1]-1)):m+" o más";
+    return "<tr><td>"+r+(i===0?" pieza":" piezas")+"</td>"+PRENDAS.map(function(p){return "<td"+(i===ESC.length-1&&p.t[0]!==p.t[i]?" class='best'":"")+">"+fmt(p.t[i])+"</td>";}).join("")+"</tr>";
+  }).join("");
+  var sel=PRENDAS[0];
+  seg.innerHTML=PRENDAS.map(function(p,i){return '<button type="button" data-i="'+i+'" aria-pressed="'+(i===0)+'">'+p.corto+'</button>';}).join("");
+  var q=document.getElementById("cfxQty"),esp=document.getElementById("cfxEspalda");
+  function idx(n){var k=0;for(var i=0;i<ESC.length;i++)if(n>=ESC[i])k=i;return k;}
+  function unit(p,n){return p.t[idx(n)];}
+  function calc(){
+    var n=Math.max(1,Math.min(500,parseInt(q.value,10)||1));
+    var u=unit(sel,n),tot=u*n,ah=(sel.t[0]-u)*n;
+    document.getElementById("cfxUnit").textContent=fmt(u);
+    document.getElementById("cfxTotal").textContent=fmt(tot)+(esp.checked?" + espalda":"");
+    document.getElementById("cfxAhorroRow").hidden=ah<=0;
+    document.getElementById("cfxAhorro").textContent=fmt(ah);
+    var tip="";
+    var k=idx(n);
+    if(k<ESC.length-1&&sel.t[k+1]<sel.t[k]){var f=ESC[k+1]-n;tip="Con "+f+" pieza"+(f===1?"":"s")+" más llegas a "+ESC[k+1]+" y cada una baja a "+fmt(sel.t[k+1])+".";}
+    else if(sel.t[k]<sel.t[0])tip="Ya tienes el mejor precio de mayoreo.";
+    if(esp.checked)tip=(tip?tip+" ":"")+"El diseño en la espalda te lo cotizamos por WhatsApp.";
+    document.getElementById("cfxTip").textContent=tip;
+    var msg="Hola, Ciber Feher. Quiero cotizar "+n+" "+(n===1?"pieza":"piezas")+" de "+sel.nombre.toLowerCase()+" con diseño al frente"+(esp.checked?" y en la espalda":"")+". La calculadora me da "+fmt(u)+" por pieza, total "+fmt(tot)+".";
+    document.getElementById("cfxWa").href="https://wa.me/5212299775178?text="+encodeURIComponent(msg);
+  }
+  seg.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    sel=PRENDAS[+b.dataset.i];
+    seg.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b);});
+    calc();
+  });
+  document.getElementById("cfxMenos").addEventListener("click",function(){q.value=Math.max(1,(parseInt(q.value,10)||1)-1);calc();});
+  document.getElementById("cfxMas").addEventListener("click",function(){q.value=Math.min(500,(parseInt(q.value,10)||1)+1);calc();});
+  q.addEventListener("input",calc);esp.addEventListener("change",calc);
+  calc();
+})();
+
+/* --- Abrir el Taller de Playeras (página propia) en lugar del diseñador viejo --- */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-design-open],[data-disena]");
+  if(!b)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  location.href="taller.html";
+},true);
+
+</script>
+</body>
+</html>
