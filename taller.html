@@ -224,6 +224,23 @@
       </div>
       <button class="btn wa full" id="bWa">Pedir por WhatsApp</button>
       <button class="btn full" id="bPng" style="margin-top:9px">Descargar mi diseño</button>
+      <div id="impBox" hidden style="margin-top:14px;padding:12px;border:2px dashed #1B4FA8;border-radius:12px;background:#f3f7ff">
+        <b style="display:block;margin-bottom:8px">🖨️ Archivo para imprimir <small style="font-weight:600;color:#5b6b8c">(solo Ciber Feher)</small></b>
+        <label style="display:block;font-size:13px;font-weight:700;margin:6px 0 3px" for="impModo">Semitonos</label>
+        <select id="impModo" style="width:100%">
+          <option value="dtf">Solo en sombras y degradados (DTF)</option>
+          <option value="vintage">Vintage (todo en puntos)</option>
+          <option value="no">Sin semitonos</option>
+        </select>
+        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impLpi">Tamaño del punto</label>
+        <select id="impLpi" style="width:100%">
+          <option value="45">Fino (45 lpi)</option>
+          <option value="35" selected>Medio (35 lpi)</option>
+          <option value="25">Grueso (25 lpi)</option>
+        </select>
+        <button class="btn azul full" id="bImp" style="margin-top:10px">Descargar PNG para imprimir</button>
+        <p class="mini" id="impInfo" style="margin-top:6px">Tamaño real del diseño en la playera, 300 DPI, fondo transparente.</p>
+      </div>
       <p class="mini" id="tablaPrecios"></p>
     </div>
   </div>
@@ -795,6 +812,114 @@ function guardarVista(){
   return true;
 }
 document.getElementById("bPng").onclick=()=>{ elegir(null); guardarVista(); };
+
+/* ============================================================
+   ARCHIVO PARA IMPRIMIR (solo Ciber Feher)
+   Se ve solo si abres el taller con #admin al final:
+   ciberfeher.mx/taller.html#admin
+   Genera un PNG transparente, a tamaño real y 300 DPI, con
+   semitonos opcionales para DTF.
+   ============================================================ */
+const DPI_IMP=300;
+const impBox=document.getElementById("impBox");
+function modoAdmin(){ impBox.hidden = location.hash!=="#admin"; }
+window.addEventListener("hashchange",modoAdmin); modoAdmin();
+
+function dibujarCapas(x){
+  capas.forEach(l=>{
+    x.save();
+    x.translate(l.x,l.y);x.rotate(l.rot*Math.PI/180);x.scale(l.esc,l.esc);
+    if(l.tipo==="image"&&l.img&&l.img.complete) x.drawImage(l.img,-l.w/2,-l.h/2,l.w,l.h);
+    else if(l.tipo==="text"){
+      x.font=`900 ${l.fs}px ${l.font}`;
+      x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";
+      const e=l.estilo||"plano", bd=l.borde||"#ffffff";
+      if(e==="relieve"||e==="doble"){ x.fillStyle=bd; x.fillText(l.txt,3.5,3.5); }
+      if(e==="contorno"||e==="doble"){ x.strokeStyle=bd; x.lineWidth=7; x.strokeText(l.txt,0,0); }
+      x.fillStyle=l.col; x.fillText(l.txt,0,0);
+    }
+    x.restore();
+  });
+}
+function recortar(cv){
+  const x=cv.getContext("2d"),W=cv.width,H=cv.height,d=x.getImageData(0,0,W,H).data;
+  let x1=W,y1=H,x2=-1,y2=-1;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){ if(d[(j*W+i)*4+3]>8){ if(i<x1)x1=i; if(i>x2)x2=i; if(j<y1)y1=j; if(j>y2)y2=j; } }
+  if(x2<0) return null;
+  const o=document.createElement("canvas");o.width=x2-x1+1;o.height=y2-y1+1;
+  o.getContext("2d").drawImage(cv,-x1,-y1);
+  return o;
+}
+/* Semitono de transparencia: cada celda de la trama (girada 22.5°)
+   lleva un punto cuyo tamaño depende de cuánto "pesa" ese pixel.
+   dtf     → solo lo semitransparente se vuelve puntos; lo sólido queda igual.
+   vintage → todo se vuelve puntos; lo claro queda con puntos más chicos. */
+function semitono(cv,modo,lpi){
+  if(modo==="no") return;
+  const x=cv.getContext("2d"),W=cv.width,H=cv.height;
+  const im=x.getImageData(0,0,W,H),p=im.data;
+  const cel=DPI_IMP/lpi,ang=22.5*Math.PI/180,c=Math.cos(ang)/cel,s=Math.sin(ang)/cel;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+    const k=(j*W+i)*4,a=p[k+3]; if(!a) continue;
+    let cov;
+    if(modo==="dtf"){ if(a>=245){p[k+3]=255;continue;} cov=a/255; }
+    else { const lum=(.2126*p[k]+.7152*p[k+1]+.0722*p[k+2])/255; cov=(a/255)*(1-.6*lum); }
+    const u=i*c+j*s, v=j*c-i*s;
+    const fu=u-Math.floor(u)-.5, fv=v-Math.floor(v)-.5;
+    p[k+3]= (fu*fu+fv*fv) <= cov/Math.PI ? 255 : 0;
+  }
+  x.putImageData(im,0,0);
+}
+/* Marca el PNG con 300 DPI para que abra a tamaño real en tu programa de impresión */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function conDPI(buf,dpi){
+  const src=new Uint8Array(buf),ppm=Math.round(dpi/0.0254);
+  const ch=new Uint8Array(21),dv=new DataView(ch.buffer);
+  dv.setUint32(0,9);ch.set([112,72,89,115],4);dv.setUint32(8,ppm);dv.setUint32(12,ppm);ch[16]=1;
+  dv.setUint32(17,crc32(ch.subarray(4,17)));
+  const out=new Uint8Array(src.length+21);
+  out.set(src.subarray(0,33),0);out.set(ch,33);out.set(src.subarray(33),54);
+  return new Blob([out],{type:"image/png"});
+}
+function archivoImprimir(){
+  const cajas=capas.map(cajaMundo).filter(Boolean);
+  if(!cajas.length){alert("Primero pon un diseño en la playera.");return;}
+  const b={x1:Math.min(...cajas.map(c=>c.x1)),y1:Math.min(...cajas.map(c=>c.y1)),
+           x2:Math.max(...cajas.map(c=>c.x2)),y2:Math.max(...cajas.map(c=>c.y2))};
+  const M=MODELOS[modelo],k=DPI_IMP/M.ppi,pad=4;
+  let W=Math.ceil((b.x2-b.x1+pad*2)*k),H=Math.ceil((b.y2-b.y1+pad*2)*k);
+  if(W*H>60e6){alert("El diseño es demasiado grande para generarlo aquí. Hazlo más chico.");return;}
+  const info=document.getElementById("impInfo"),btn=document.getElementById("bImp");
+  info.textContent="Generando archivo…";btn.disabled=true;
+  setTimeout(()=>{
+    try{
+      const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+      const x=cv.getContext("2d");
+      x.imageSmoothingQuality="high";
+      x.scale(k,k);x.translate(pad-b.x1,pad-b.y1);
+      dibujarCapas(x);
+      const t=recortar(cv);
+      if(!t){alert("No se encontró nada que imprimir.");return;}
+      semitono(t,document.getElementById("impModo").value,+document.getElementById("impLpi").value);
+      const cmW=(t.width/DPI_IMP*2.54).toFixed(1),cmH=(t.height/DPI_IMP*2.54).toFixed(1);
+      t.toBlob(bl=>{
+        bl.arrayBuffer().then(buf=>{
+          const a=document.createElement("a");
+          a.download=`imprimir-ciber-feher-${cmW}x${cmH}cm-300dpi.png`;
+          a.href=URL.createObjectURL(conDPI(buf,DPI_IMP));
+          document.body.appendChild(a);a.click();a.remove();
+          setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+          info.textContent=`Listo: ${cmW} × ${cmH} cm a 300 DPI (${t.width} × ${t.height} px), fondo transparente.`;
+          btn.disabled=false;
+        });
+      },"image/png");
+    }catch(err){
+      info.textContent="No se pudo generar el archivo. Intenta con otra imagen.";btn.disabled=false;
+    }
+  },30);
+}
+document.getElementById("bImp").onclick=()=>{ elegir(null); archivoImprimir(); };
 
 document.getElementById("rModelo").textContent=MODELOS.caballero.nombre;
 renderColores();renderTallas();pintarPrenda();precio();ayuda();
