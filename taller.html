@@ -234,7 +234,21 @@
           <div class="s" id="rNota"></div>
         </div>
       </div>
+      <label style="display:block;font-size:13px;font-weight:700;margin:4px 0 4px" for="pagoSel">Forma de pago</label>
+      <select id="pagoSel" style="width:100%;margin-bottom:9px">
+        <option>Transferencia a Mercado Pago</option>
+        <option>Tarjeta (link de pago de Mercado Pago)</option>
+        <option>Efectivo en tienda</option>
+      </select>
       <button class="btn wa full" id="bWa">Pedir por WhatsApp</button>
+      <dialog id="dlgWa" style="border:0;border-radius:18px;padding:22px;max-width:380px;width:92%;box-shadow:0 10px 40px rgba(0,0,0,.3)">
+        <h3 style="margin:0 0 6px;font-size:18px">📲 Manda tu pedido en 2 pasos</h3>
+        <p style="margin:0 0 14px;font-size:13.5px;color:#4a5878">Así nos llega tu pedido y tu imagen para dejarla perfecta.</p>
+        <button class="btn wa full" id="wa1">1️⃣ Mandar mi pedido (texto)</button>
+        <button class="btn full" id="wa2" style="margin-top:10px;font-size:15px;padding:14px">2️⃣ Mandar mis imágenes</button>
+        <p id="waNota" style="font-size:12.5px;color:#4a5878;margin:10px 0 0"></p>
+        <button class="btn chico" id="waCerrar" style="margin-top:12px">Cerrar</button>
+      </dialog>
       <button class="btn full" id="bPng" style="margin-top:9px">Descargar mi diseño</button>
       <div id="impBox" hidden style="margin-top:14px;padding:12px;border:2px dashed #1B4FA8;border-radius:12px;background:#f3f7ff">
         <b style="display:block;margin-bottom:8px">🖨️ Archivo para imprimir <small style="font-weight:600;color:#5b6b8c">(solo Ciber Feher)</small></b>
@@ -798,26 +812,73 @@ function precio(){
     +(RECARGO_TALLA.XXL?"<br>Talla XXL · +$"+RECARGO_TALLA.XXL:"");
 }
 
-document.getElementById("bWa").onclick=()=>{
-  if(!capas.length && !confirm("Todavía no pones ningún diseño. ¿Mandar el pedido así?")) return;
+/* ---------- pedido por WhatsApp: texto + imágenes ---------- */
+function textoPedido(){
   const L=["Hola, quiero pedir playeras personalizadas:",""];
   L.push("• Modelo: "+MODELOS[modelo].nombre+" ("+MODELOS[modelo].sub.replace("Modelo ","")+")");
   L.push("• Color: "+color.name);
   L.push("• Talla: "+talla);
   L.push("• Cantidad: "+cant);
-  const im=capas.filter(c=>c.tipo==="image").length;
-  const tx=capas.filter(c=>c.tipo==="text");
-  if(im) L.push("• Diseño: "+im+" imagen(es) — se la mando enseguida");
-  if(tx.length) L.push("• Texto: "+tx.map(c=>'"'+c.txt+'"').join(", "));
+  const im=capas.filter(c=>c.tipo==="image");
+  const mias=im.filter(c=>!c.listo), tienda=im.filter(c=>c.listo);
+  if(mias.length) L.push("• Mi imagen: "+mias.length+" (se la mando enseguida)"+(mias.some(c=>c.fondo&&c.fondo!=="orig")?" · quitar fondo":""));
+  if(tienda.length) L.push("• Diseño de la tienda: "+tienda.map(c=>{const b=document.querySelector('.listo[data-src="'+(c.srcOrig||c.src)+'"]');return b?b.textContent.trim():"diseño de la tienda";}).join(", "));
+  capas.filter(c=>c.tipo==="text").forEach(c=>{
+    L.push('• Texto: "'+c.txt+'" (letra '+String(c.font).split(",")[0].replace(/["']/g,"")+", color "+c.col+(c.estilo&&c.estilo!=="plano"?", estilo "+c.estilo:"")+")");
+  });
   L.push("");
   L.push(PRECIOS_DEFINIDOS
     ? "Total: $"+(unitario(cant,talla,modelo)*cant).toLocaleString("es-MX")+" MXN"
     : "¿Me pasan precio, por favor?");
+  L.push("• Forma de pago: "+document.getElementById("pagoSel").value);
   L.push("");
-  L.push("(Les mando la vista previa de mi playera en la siguiente imagen.)");
-  elegir(null); const ok=guardarVista();
-  window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(L.join("\n")),"_blank");
-  if(ok) document.getElementById("ayuda").textContent="Se guardó la vista previa en tus descargas. Adjúntala en el chat de WhatsApp.";
+  L.push("Enseguida les mando la vista previa de mi playera y mi imagen original.");
+  return L.join("\n");
+}
+function dataURLaFile(url,nombre){
+  const [cab,b64]=url.split(","), tipo=(cab.match(/:(.*?);/)||[])[1]||"image/png";
+  const bin=atob(b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+  const ext=tipo.split("/")[1].replace("jpeg","jpg").replace("svg+xml","svg");
+  return new File([u],nombre+"."+ext,{type:tipo});
+}
+function archivosPedido(){
+  const fs=[];
+  elegir(null);
+  const v=vistaPNG(); if(v) fs.push(dataURLaFile(v,"vista-previa-mi-playera"));
+  capas.filter(c=>c.tipo==="image"&&!c.listo).forEach((c,i)=>{
+    const src=c.srcOrig||c.src;
+    if(/^data:/.test(src)) fs.push(dataURLaFile(src,"mi-imagen-original-"+(i+1)));
+  });
+  return fs;
+}
+const dlgWa=document.getElementById("dlgWa");
+document.getElementById("bWa").onclick=()=>{
+  if(!capas.length && !confirm("Todavía no pones ningún diseño. ¿Mandar el pedido así?")) return;
+  document.getElementById("waNota").textContent="";
+  if(dlgWa.showModal) dlgWa.showModal(); else document.getElementById("wa1").click();
+};
+document.getElementById("waCerrar").onclick=()=>dlgWa.close();
+document.getElementById("wa1").onclick=()=>{
+  window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(textoPedido()),"_blank");
+  document.getElementById("waNota").textContent="✅ Listo. Ahora regresa aquí y toca el paso 2️⃣ para mandar tus imágenes.";
+};
+document.getElementById("wa2").onclick=async()=>{
+  const nota=document.getElementById("waNota");
+  const fs=archivosPedido();
+  if(!fs.length){ nota.textContent="No hay imágenes que mandar."; return; }
+  if(navigator.canShare&&navigator.canShare({files:fs})){
+    try{
+      await navigator.share({files:fs,title:"Mi playera Ciber Feher",text:"Mi diseño para la playera"});
+      nota.textContent="✅ ¡Gracias! En WhatsApp elige el chat de Ciber Feher para enviarlas.";
+      return;
+    }catch(err){ if(err&&err.name==="AbortError"){ nota.textContent="Se canceló. Vuelve a tocar el paso 2️⃣ y elige WhatsApp → Ciber Feher."; return; } }
+  }
+  // computadora: se descargan y se adjuntan en WhatsApp Web
+  fs.forEach((f,i)=>setTimeout(()=>{
+    const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  },i*400));
+  nota.textContent="✅ Se descargaron "+fs.length+" imagen(es) en tu carpeta de Descargas. En el chat de WhatsApp toca el clip 📎 y adjúntalas.";
 };
 
 function vistaPNG(){
