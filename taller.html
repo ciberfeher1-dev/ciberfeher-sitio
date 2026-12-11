@@ -209,7 +209,7 @@
         <input type="color" id="bordeColor" value="#ffffff" title="Color del contorno o la sombra">
       </div>
       <button class="btn azul full" id="bTexto" style="margin-top:9px">Agregar texto</button>
-      <p class="nota">Arrastra el diseño para moverlo. Jala el punto azul de la esquina para agrandarlo o girarlo. En celular también funciona con dos dedos.</p>
+      <p class="nota">Para cambiar un texto que ya pusiste, tócalo en la playera y cambia aquí la letra, el color o el estilo: se ve al instante. Arrastra el diseño para moverlo. Jala el punto azul de la esquina para agrandarlo o girarlo. En celular también funciona con dos dedos.</p>
     </div>
 
     <div class="panel">
@@ -493,6 +493,7 @@ function elegir(l){
   if(l&&l.fuerza!=null) document.getElementById("fondoFuerza").value=l.fuerza;
   document.getElementById("fondoBruma").value=(l&&l.bruma)||0;
   if(l&&l.colorFondo) document.getElementById("fondoMuestra").style.background=l.colorFondo;
+  controlesTexto(l);
   marco(); ayuda();
 }
 function ayuda(){
@@ -539,39 +540,34 @@ function cajaMundo(l){
   return {x1:Math.min(...xs),y1:Math.min(...ys),x2:Math.max(...xs),y2:Math.max(...ys)};
 }
 
+/* dibuja (o vuelve a dibujar) las letras de una capa de texto */
+function armarTexto(l){
+  const g=l.g; while(g.firstChild) g.removeChild(g.firstChild);
+  const base=a=>{const n=el("text",Object.assign({x:0,y:0,"text-anchor":"middle",
+    "dominant-baseline":"central","font-family":l.font,"font-size":l.fs,"font-weight":"900"},a));
+    n.textContent=l.txt; return n;};
+  // sombra 3D: copia desplazada por detrás
+  if(l.estilo==="relieve"||l.estilo==="doble")
+    g.appendChild(base({fill:l.borde,transform:"translate(3.5 3.5)"}));
+  // contorno: trazo grueso por detrás para que no coma la letra
+  if(l.estilo==="contorno"||l.estilo==="doble")
+    g.appendChild(base({fill:"none",stroke:l.borde,"stroke-width":7,
+      "stroke-linejoin":"round","paint-order":"stroke"}));
+  g.appendChild(base({fill:l.col}));
+  // área invisible para poder agarrar el texto desde cualquier punto
+  try{
+    const b=g.getBBox();
+    g.insertBefore(el("rect",{x:b.x-8,y:b.y-8,width:b.width+16,height:b.height+16,
+      fill:"transparent","pointer-events":"all"}),g.firstChild);
+  }catch(e){}
+}
 function capaTexto(txt,font,col,estilo,borde){
   const p=area(),fs=40;
   estilo=estilo||"plano"; borde=borde||"#ffffff";
   const g=el("g",{"data-capa":++uid,style:"cursor:grab"});
-
-  const base=a=>{const n=el("text",Object.assign({x:0,y:0,"text-anchor":"middle",
-    "dominant-baseline":"central","font-family":font,"font-size":fs,"font-weight":"900"},a));
-    n.textContent=txt; return n;};
-
-  // sombra 3D: copia desplazada por detrás
-  if(estilo==="relieve"||estilo==="doble"){
-    const sb=base({fill:borde,transform:"translate(3.5 3.5)"});
-    g.appendChild(sb);
-  }
-  // contorno: trazo grueso por detrás para que no coma la letra
-  if(estilo==="contorno"||estilo==="doble"){
-    const ct=base({fill:"none",stroke:borde,"stroke-width":7,
-      "stroke-linejoin":"round","paint-order":"stroke"});
-    g.appendChild(ct);
-  }
-  g.appendChild(base({fill:col}));
-
   const l={tipo:"text",txt,font,fs,col,estilo,borde,x:p.x+p.w/2,y:p.y+p.h/2,esc:1,rot:0,g};
-  gCapas.appendChild(g);capas.push(l);aplicar(l);
-
-  // área invisible para poder agarrar el texto desde cualquier punto,
-  // no solo justo encima del trazo de la letra
-  try{
-    const b=g.getBBox();
-    const hit=el("rect",{x:b.x-8,y:b.y-8,width:b.width+16,height:b.height+16,
-      fill:"transparent","pointer-events":"all"});
-    g.insertBefore(hit,g.firstChild);
-  }catch(e){}
+  gCapas.appendChild(g);capas.push(l);
+  armarTexto(l);aplicar(l);
 
   // que quepa de ancho
   try{const b=g.getBBox(); if(b.width>p.w*.9){ l.esc=p.w*.9/b.width; }}catch(e){}
@@ -712,7 +708,39 @@ function leer(f){
 ["dragleave","drop"].forEach(ev=>zona.addEventListener(ev,e=>{e.preventDefault();zona.classList.remove("over");}));
 zona.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)leer(f);});
 
+/* si hay un texto seleccionado, los cambios se ven en vivo */
+const tIds=["txtIn","fontSel","txtColor","estiloSel","bordeColor"];
+function textoEnVivo(){
+  if(!sel||sel.tipo!=="text") return;
+  const v=document.getElementById("txtIn").value.trim();
+  if(v) sel.txt=v;
+  sel.font=document.getElementById("fontSel").value;
+  sel.col=document.getElementById("txtColor").value;
+  sel.estilo=document.getElementById("estiloSel").value;
+  sel.borde=document.getElementById("bordeColor").value;
+  armarTexto(sel); aplicar(sel); marco();
+}
+tIds.forEach(id=>{const n=document.getElementById(id);
+  n.addEventListener("input",textoEnVivo); n.addEventListener("change",textoEnVivo);});
+function controlesTexto(l){
+  const bt=document.getElementById("bTexto");
+  if(l&&l.tipo==="text"){
+    document.getElementById("txtIn").value=l.txt;
+    document.getElementById("fontSel").value=l.font;
+    document.getElementById("txtColor").value=l.col;
+    document.getElementById("estiloSel").value=l.estilo;
+    document.getElementById("bordeColor").value=l.borde;
+    bt.textContent="➕ Agregar otro texto";
+  }else{
+    if(bt.textContent!=="Agregar texto") document.getElementById("txtIn").value="";
+    bt.textContent="Agregar texto";
+  }
+}
 document.getElementById("bTexto").onclick=()=>{
+  if(sel&&sel.tipo==="text"){
+    elegir(null);
+    const t=document.getElementById("txtIn"); t.value=""; t.focus(); return;
+  }
   const v=document.getElementById("txtIn").value.trim();
   if(!v) return alert("Escribe primero el texto.");
   capaTexto(v,
@@ -720,10 +748,10 @@ document.getElementById("bTexto").onclick=()=>{
     document.getElementById("txtColor").value,
     document.getElementById("estiloSel").value,
     document.getElementById("bordeColor").value);
-  document.getElementById("txtIn").value="";
 };
 document.getElementById("txtIn").addEventListener("keydown",e=>{
-  if(e.key==="Enter") document.getElementById("bTexto").click();
+  if(e.key!=="Enter") return;
+  if(sel&&sel.tipo==="text") e.target.blur(); else document.getElementById("bTexto").click();
 });
 document.getElementById("bCentrar").onclick=()=>{
   if(!sel)return;const p=area();sel.x=p.x+p.w/2;sel.y=p.y+p.h/2;aplicar(sel);
