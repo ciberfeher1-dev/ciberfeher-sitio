@@ -271,6 +271,8 @@
             <li>Si se ve <b>neblina gris</b> alrededor del dibujo, sube la barrita <b>"Bruma"</b> (abajo de la playera).</li>
             <li>El archivo ya sale con <b>orillas limpias</b>: sin partes semitransparentes ni puntitos sueltos, que en DTF salen feos o con contorno blanco.</li>
             <li>Sube imágenes <b>grandes</b> (de 3000 px o más). Si es chica, sale borrosa al imprimir.</li>
+            <li><b>Textos</b> de al menos 4 mm de alto y <b>líneas</b> no tan delgadas (más de medio milímetro): lo más fino no se imprime bien.</li>
+            <li>Sombras, brillos y difuminados en playera oscura: siempre con semitonos, nunca transparentes (debajo va tinta blanca).</li>
           </ul>
         </details>
       </div>
@@ -1060,16 +1062,32 @@ document.getElementById("fondoBruma").onchange=aplicarFondo;
 
 let ultimaImp=null, enPlayera=false, gHT=null;
 /* avisa si una imagen es muy chica para el tamaño en que va impresa */
-function avisoCalidad(){
+/* "La última revisión" antes de mandar al maquilador */
+function avisoCalidad(t){
   const M=MODELOS[modelo], av=document.getElementById("impAviso");
+  const ok=[],mal=[];
+  // 1) resolución de las imágenes
   let peor=999;
   capas.forEach(l=>{
     if(l.tipo!=="image"||!l.img||/\.svg/i.test(l.srcOrig||l.src)) return;
     const pulg=(l.w*l.esc)/M.ppi; if(pulg<=0) return;
     const dpi=(l.img.naturalWidth||l.img.width)/pulg; if(dpi<peor) peor=dpi;
   });
-  if(peor<150){ av.hidden=false; av.textContent=`⚠️ La imagen es chica para ese tamaño (≈${Math.round(peor)} DPI). Puede salir borrosa: pide una imagen más grande o ponla más chica.`; }
-  else av.hidden=true;
+  if(peor<150) mal.push(`La imagen es chica para ese tamaño (≈${Math.round(peor)} DPI): puede salir borrosa. Pide una más grande o ponla más chica.`);
+  else ok.push(peor<999?`Imagen con buena resolución (≈${Math.round(Math.min(peor,300))} DPI).`:"Diseño de la tienda (siempre nítido).");
+  // 2) textos muy chiquitos
+  const chico=capas.filter(l=>l.tipo==="text").map(l=>(l.fs||40)*.72*l.esc/M.ppi*25.4).filter(mm=>mm<4);
+  if(chico.length) mal.push(`Hay texto muy chiquito (≈${chico[0].toFixed(1)} mm de alto). Menos de 4 mm se ve borroso o se pierde: hazlo más grande.`);
+  else if(capas.some(l=>l.tipo==="text")) ok.push("Texto con buen tamaño para leerse.");
+  // 3) tamaño
+  if(t){
+    const cmW=t.width/DPI_IMP*2.54, cmH=t.height/DPI_IMP*2.54;
+    if(cmW>30||cmH>40) mal.push(`El diseño mide ${cmW.toFixed(1)} × ${cmH.toFixed(1)} cm: es más grande que el frente normal de una playera (30 × 40 cm).`);
+    else ok.push(`Medida real: ${cmW.toFixed(1)} × ${cmH.toFixed(1)} cm a 300 DPI.`);
+  }
+  ok.push("Fondo transparente y orillas limpias (sin partes semitransparentes).");
+  av.hidden=false;
+  av.innerHTML="<b style='color:#1f2a44'>Última revisión:</b><br>"+mal.map(x=>"<span style='color:#b45309'>⚠️ "+x+"</span>").concat(ok.map(x=>"<span style='color:#166534'>✅ "+x+"</span>")).join("<br>");
 }
 function ponerEnPlayera(t){
   if(!gHT){ gHT=el("g",{"pointer-events":"none"}); gCapas.parentNode.insertBefore(gHT,gCapas.nextSibling); }
@@ -1105,7 +1123,7 @@ function generarImpresion(listo){
       semitono(t,opcionesImp());
       t._mundo={x:b.x1-pad+t._x1/k, y:b.y1-pad+t._y1/k, w:t.width/k, h:t.height/k};
       ultimaImp=t;
-      avisoCalidad();
+      avisoCalidad(t);
       mostrarPrevia(t);
       if(enPlayera) ponerEnPlayera(t);
       listo(t);
