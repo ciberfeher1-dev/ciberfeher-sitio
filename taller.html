@@ -152,6 +152,13 @@
         <option value="negro">Quitar negro</option>
         <option value="blanco">Quitar blanco</option>
       </select>
+      <select id="desvSel" disabled title="Desvanece la imagen para que se funda con la playera" style="flex:0 0 auto;padding:7px 9px;font-size:12.5px;font-weight:600">
+        <option value="no">Sin degradado</option>
+        <option value="orillas">Degradado en orillas</option>
+        <option value="abajo">Degradado hacia abajo</option>
+        <option value="arriba">Degradado hacia arriba</option>
+        <option value="lados">Degradado a los lados</option>
+      </select>
       <label id="fuerzaBox" hidden style="align-items:center;gap:6px;font-size:12.5px;font-weight:600">
         <span id="fondoMuestra" style="width:16px;height:16px;border-radius:50%;border:1.5px solid #c9d6ef;display:inline-block"></span>
         Fuerza <input type="range" id="fondoFuerza" min="0" max="100" value="40" style="width:100px">
@@ -532,6 +539,7 @@ function elegir(l){
   const fs=document.getElementById("fondoSel");
   fs.disabled=!(l&&l.tipo==="image"); fs.value=(l&&l.fondo)||"orig";
   document.getElementById("fuerzaBox").hidden = fs.disabled || fs.value==="orig";
+  const ds=document.getElementById("desvSel"); ds.disabled=fs.disabled; ds.value=(l&&l.desv)||"no";
   if(l&&l.fuerza!=null) document.getElementById("fondoFuerza").value=l.fuerza;
   document.getElementById("fondoBruma").value=(l&&l.bruma)||0;
   if(l&&l.colorFondo) document.getElementById("fondoMuestra").style.background=l.colorFondo;
@@ -977,7 +985,7 @@ function textoPedido(junto){
   L.push("• Cantidad: "+cant);
   const im=capas.filter(c=>c.tipo==="image");
   const mias=im.filter(c=>!c.listo), tienda=im.filter(c=>c.listo);
-  if(mias.length) L.push("• Mi imagen: "+mias.length+(junto?" (va adjunta)":" (se la mando enseguida)")+(mias.some(c=>c.fondo&&c.fondo!=="orig")?" · quitar fondo":""));
+  if(mias.length) L.push("• Mi imagen: "+mias.length+(junto?" (va adjunta)":" (se la mando enseguida)")+(mias.some(c=>c.fondo&&c.fondo!=="orig")?" · quitar fondo":"")+(mias.some(c=>c.desv&&c.desv!=="no")?" · con degradado ("+mias.filter(c=>c.desv&&c.desv!=="no").map(c=>c.desv==="orillas"?"en orillas":c.desv==="lados"?"a los lados":"hacia "+c.desv).join(", ")+")":""));
   if(tienda.length) L.push("• Diseño de la tienda: "+tienda.map(c=>{const b=document.querySelector('.listo[data-src="'+(c.srcOrig||c.src)+'"]');return b?b.textContent.trim():"diseño de la tienda";}).join(", "));
   capas.filter(c=>c.tipo==="text").forEach(c=>{
     L.push('• Texto: "'+c.txt+'" (letra '+String(c.font).split(",")[0].replace(/["']/g,"")+", color "+c.col+(c.estilo&&c.estilo!=="plano"?", efecto "+(ESTILOS[c.estilo]||c.estilo)+" con "+c.borde:"")+(c.forma&&c.forma!=="recto"?", en arco hacia "+c.forma:"")+")");
@@ -1267,7 +1275,8 @@ function colorDominante(p){
   if(!n[m]) return [0,0,0];
   return [sr[m]/n[m],sg[m]/n[m],sb[m]/n[m]];
 }
-function sinFondo(img,tipo,fuerza,l,bruma){
+function sinFondo(img,tipo,fuerza,l,bruma){ return sinFondoCv(img,tipo,fuerza,l,bruma).toDataURL("image/png"); }
+function sinFondoCv(img,tipo,fuerza,l,bruma){
   const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;
   const x=cv.getContext("2d");x.drawImage(img,0,0,W,H);
@@ -1294,20 +1303,50 @@ function sinFondo(img,tipo,fuerza,l,bruma){
     p[k+3]=Math.round(a*al);
   }
   x.putImageData(im,0,0);
-  return cv.toDataURL("image/png");
+  return cv;
+}
+/* degradado: la imagen se va desvaneciendo para fundirse con la tela */
+function desvanecer(cv,d){
+  const W=cv.width,H=cv.height,x=cv.getContext("2d");
+  x.save(); x.globalCompositeOperation="destination-in";
+  let g;
+  if(d==="orillas"){
+    x.translate(W/2,H/2); x.scale(W/2,H/2);
+    g=x.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,"#000"); g.addColorStop(.5,"#000"); g.addColorStop(1,"rgba(0,0,0,0)");
+    x.fillStyle=g; x.fillRect(-1,-1,2,2);
+  }else if(d==="lados"){
+    g=x.createLinearGradient(0,0,W,0);
+    g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(.3,"#000"); g.addColorStop(.7,"#000"); g.addColorStop(1,"rgba(0,0,0,0)");
+    x.fillStyle=g; x.fillRect(0,0,W,H);
+  }else{
+    g = d==="abajo" ? x.createLinearGradient(0,0,0,H) : x.createLinearGradient(0,H,0,0);
+    g.addColorStop(0,"#000"); g.addColorStop(.4,"#000"); g.addColorStop(1,"rgba(0,0,0,0)");
+    x.fillStyle=g; x.fillRect(0,0,W,H);
+  }
+  x.restore(); return cv;
 }
 function aplicarFondo(){
   const l=sel; if(!l||l.tipo!=="image") return;
   const v=document.getElementById("fondoSel").value, fz=+document.getElementById("fondoFuerza").value, br=+document.getElementById("fondoBruma").value;
   if(!l.imgOrig){ l.imgOrig=l.img; l.srcOrig=l.src; }
   document.getElementById("fuerzaBox").hidden = v==="orig";
-  const poner=(src,img)=>{ l.src=src; l.img=img; l.fondo=v; l.fuerza=fz; l.bruma=br; l.g.querySelector("image").setAttribute("href",src); };
-  if(v==="orig"){ poner(l.srcOrig,l.imgOrig); return; }
-  let url; try{ url=sinFondo(l.imgOrig,v,fz,l,br); }catch(err){ alert("No se pudo quitar el fondo de esta imagen."); return; }
-  document.getElementById("fondoMuestra").style.background=l.colorFondo;
+  const d=document.getElementById("desvSel").value;
+  const poner=(src,img)=>{ l.src=src; l.img=img; l.fondo=v; l.fuerza=fz; l.bruma=br; l.desv=d; l.g.querySelector("image").setAttribute("href",src); };
+  if(v==="orig"&&d==="no"){ poner(l.srcOrig,l.imgOrig); return; }
+  let url; try{
+    let cv;
+    if(v==="orig"){ const o=l.imgOrig,W=o.naturalWidth||o.width,H=o.naturalHeight||o.height;
+      cv=document.createElement("canvas"); cv.width=W; cv.height=H; cv.getContext("2d").drawImage(o,0,0,W,H); }
+    else cv=sinFondoCv(l.imgOrig,v,fz,l,br);
+    if(d!=="no") desvanecer(cv,d);
+    url=cv.toDataURL("image/png");
+  }catch(err){ alert("No se pudo cambiar esta imagen."); return; }
+  if(v!=="orig") document.getElementById("fondoMuestra").style.background=l.colorFondo;
   const im=new Image(); im.onload=()=>poner(url,im); im.src=url;
 }
 document.getElementById("fondoSel").onchange=aplicarFondo;
+document.getElementById("desvSel").onchange=aplicarFondo;
 document.getElementById("fondoFuerza").onchange=aplicarFondo;
 document.getElementById("fondoBruma").onchange=aplicarFondo;
 
