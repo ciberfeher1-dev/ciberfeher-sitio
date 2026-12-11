@@ -141,6 +141,7 @@
     </div>
     <div class="pie">
       <div class="txt" id="ayuda">Sube una imagen o escribe un texto para empezar.</div>
+      <button class="btn chico" id="pGrande" disabled title="Lo más grande que cabe en la plancha: 35 × 35 cm">Grande 35 cm</button>
       <button class="btn chico" id="pFrente" disabled title="11 in de ancho, 3 in bajo el cuello">Frente completo</button>
       <button class="btn chico" id="pPecho" disabled title="9 in de ancho, 2.75 in bajo el cuello">Centro de pecho</button>
       <button class="btn chico" id="pBolsillo" disabled title="3.5 in de ancho, lado izquierdo">Bolsillo</button>
@@ -384,10 +385,10 @@ const MODELOS = {
      centro = eje vertical de la prenda
      Ajusta estos tres si cambias las fotos. */
   caballero:{ nombre:"Caballero", sub:"Modelo 4502 · corte recto",
-    tallas:["CH","M","G","XG","XXL"], print:{x:228,y:205,w:264,h:264},
+    tallas:["CH","M","G","XG","XXL"], print:{x:208,y:196,w:303,h:303},
     ppi:22, cuello:150, centro:360 },
   dama:{ nombre:"Dama", sub:"Modelo 4513 · corte silueta",
-    tallas:["CH","M","G","XG"], print:{x:250,y:191,w:220,h:220},
+    tallas:["CH","M","G","XG"], print:{x:208,y:178,w:303,h:303},
     ppi:22, cuello:136, centro:360 }
 };
 
@@ -535,7 +536,7 @@ function marco(){
 function elegir(l){
   if(l&&typeof enPlayera!=="undefined"&&enPlayera) quitarDePlayera();
   sel=l;
-  ["bCentrar","bQuitar","pFrente","pPecho","pBolsillo"].forEach(id=>document.getElementById(id).disabled=!l);
+  ["bCentrar","bQuitar","pGrande","pFrente","pPecho","pBolsillo"].forEach(id=>document.getElementById(id).disabled=!l);
   const fs=document.getElementById("fondoSel");
   fs.disabled=!(l&&l.tipo==="image"); fs.value=(l&&l.fondo)||"orig";
   document.getElementById("fuerzaBox").hidden = fs.disabled || fs.value==="orig";
@@ -912,6 +913,8 @@ function colocar(anchoIn, altoIn, bajaIn, corrimientoIn, capa){
   aplicar(sl);
 }
 document.getElementById("pFrente").onclick   =()=>colocar(11, 11,  3,    0);
+/* plancha de Ciber Feher: 35 × 35 cm (13.78 in) */
+document.getElementById("pGrande").onclick   =()=>colocar(13.78, 13.78, 2.2, 0);
 document.getElementById("pPecho").onclick    =()=>colocar(9,  4.5, 2.75, 0);
 document.getElementById("pBolsillo").onclick =()=>colocar(3.5,3.5, 2.75, -3.75);
 document.getElementById("bQuitar").onclick=()=>{
@@ -1372,7 +1375,7 @@ function avisoCalidad(t){
   // 3) tamaño
   if(t){
     const cmW=t.width/DPI_IMP*2.54, cmH=t.height/DPI_IMP*2.54;
-    if(cmW>30||cmH>40) mal.push(`El diseño mide ${cmW.toFixed(1)} × ${cmH.toFixed(1)} cm: es más grande que el frente normal de una playera (30 × 40 cm).`);
+    if(cmW>35.2||cmH>35.2) mal.push(`El diseño mide ${cmW.toFixed(1)} × ${cmH.toFixed(1)} cm: no cabe en la plancha (35 × 35 cm). Hazlo un poco más chico.`);
     else ok.push(`Medida real: ${cmW.toFixed(1)} × ${cmH.toFixed(1)} cm a 300 DPI.`);
   }
   ok.push("Fondo transparente y orillas limpias (sin partes semitransparentes).");
