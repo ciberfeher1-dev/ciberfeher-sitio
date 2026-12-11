@@ -242,10 +242,18 @@
       </select>
       <button class="btn wa full" id="bWa">Pedir por WhatsApp</button>
       <dialog id="dlgWa" style="border:0;border-radius:18px;padding:22px;max-width:380px;width:92%;box-shadow:0 10px 40px rgba(0,0,0,.3)">
-        <h3 style="margin:0 0 6px;font-size:18px">📲 Manda tu pedido en 2 pasos</h3>
-        <p style="margin:0 0 14px;font-size:13.5px;color:#4a5878">Así nos llega tu pedido y tu imagen para dejarla perfecta.</p>
-        <button class="btn wa full" id="wa1">1️⃣ Mandar mi pedido (texto)</button>
-        <button class="btn full" id="wa2" style="margin-top:10px;font-size:15px;padding:14px">2️⃣ Mandar mis imágenes</button>
+        <div id="waUno" hidden>
+          <h3 style="margin:0 0 6px;font-size:18px">📲 Manda tu pedido</h3>
+          <p style="margin:0 0 14px;font-size:13.5px;color:#4a5878">Toca el botón, elige <b>WhatsApp</b> y luego el chat de <b>Ciber Feher</b>. Se envía tu pedido con tu imagen en un solo mensaje.</p>
+          <button class="btn wa full" id="waTodo">📲 Enviar pedido con mi imagen</button>
+          <p style="margin:12px 0 0;font-size:12.5px"><a href="#" id="waVer2">¿No te funcionó? Mándalo en 2 pasos</a></p>
+        </div>
+        <div id="waDos">
+          <h3 style="margin:0 0 6px;font-size:18px">📲 Manda tu pedido en 2 pasos</h3>
+          <p style="margin:0 0 14px;font-size:13.5px;color:#4a5878">Así nos llega tu pedido y tu imagen para dejarla perfecta.</p>
+          <button class="btn wa full" id="wa1">1️⃣ Mandar mi pedido (texto)</button>
+          <button class="btn full" id="wa2" style="margin-top:10px;font-size:15px;padding:14px">2️⃣ Mandar mis imágenes</button>
+        </div>
         <p id="waNota" style="font-size:12.5px;color:#4a5878;margin:10px 0 0"></p>
         <button class="btn chico" id="waCerrar" style="margin-top:12px">Cerrar</button>
       </dialog>
@@ -813,7 +821,7 @@ function precio(){
 }
 
 /* ---------- pedido por WhatsApp: texto + imágenes ---------- */
-function textoPedido(){
+function textoPedido(junto){
   const L=["Hola, quiero pedir playeras personalizadas:",""];
   L.push("• Modelo: "+MODELOS[modelo].nombre+" ("+MODELOS[modelo].sub.replace("Modelo ","")+")");
   L.push("• Color: "+color.name);
@@ -821,7 +829,7 @@ function textoPedido(){
   L.push("• Cantidad: "+cant);
   const im=capas.filter(c=>c.tipo==="image");
   const mias=im.filter(c=>!c.listo), tienda=im.filter(c=>c.listo);
-  if(mias.length) L.push("• Mi imagen: "+mias.length+" (se la mando enseguida)"+(mias.some(c=>c.fondo&&c.fondo!=="orig")?" · quitar fondo":""));
+  if(mias.length) L.push("• Mi imagen: "+mias.length+(junto?" (va adjunta)":" (se la mando enseguida)")+(mias.some(c=>c.fondo&&c.fondo!=="orig")?" · quitar fondo":""));
   if(tienda.length) L.push("• Diseño de la tienda: "+tienda.map(c=>{const b=document.querySelector('.listo[data-src="'+(c.srcOrig||c.src)+'"]');return b?b.textContent.trim():"diseño de la tienda";}).join(", "));
   capas.filter(c=>c.tipo==="text").forEach(c=>{
     L.push('• Texto: "'+c.txt+'" (letra '+String(c.font).split(",")[0].replace(/["']/g,"")+", color "+c.col+(c.estilo&&c.estilo!=="plano"?", estilo "+c.estilo:"")+")");
@@ -832,7 +840,7 @@ function textoPedido(){
     : "¿Me pasan precio, por favor?");
   L.push("• Forma de pago: "+document.getElementById("pagoSel").value);
   L.push("");
-  L.push("Enseguida les mando la vista previa de mi playera y mi imagen original.");
+  L.push(junto?"Adjunto la ficha de mi pedido y mi imagen original.":"Enseguida les mando la vista previa de mi playera y mi imagen original.");
   return L.join("\n");
 }
 function dataURLaFile(url,nombre){
@@ -841,21 +849,65 @@ function dataURLaFile(url,nombre){
   const ext=tipo.split("/")[1].replace("jpeg","jpg").replace("svg+xml","svg");
   return new File([u],nombre+"."+ext,{type:tipo});
 }
-function archivosPedido(){
+/* ficha: vista previa + datos del pedido en una sola imagen */
+function fichaPedido(){
+  return new Promise(ok=>{
+    const v=vistaPNG(); if(!v){ ok(null); return; }
+    const im=new Image();
+    im.onload=()=>{
+      const lineas=textoPedido(true).split("\n").filter(t=>t&&!/^Hola|^Enseguida/.test(t));
+      const W=im.width, pad=50, lh=46, H=im.height+pad*2+70+lineas.length*lh;
+      const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+      const x=cv.getContext("2d");
+      x.fillStyle="#fff"; x.fillRect(0,0,W,H);
+      x.drawImage(im,0,0);
+      x.fillStyle="#1B4FA8"; x.fillRect(0,im.height,W,H-im.height);
+      x.fillStyle="#fff"; x.font="900 44px system-ui,Segoe UI,Arial";
+      const f=new Date(), fecha=f.toLocaleDateString("es-MX")+" "+f.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
+      x.fillText("PEDIDO CIBER FEHER",pad,im.height+pad+30);
+      x.font="600 28px system-ui,Segoe UI,Arial"; x.textAlign="right"; x.fillText(fecha,W-pad,im.height+pad+30); x.textAlign="left";
+      x.font="600 34px system-ui,Segoe UI,Arial";
+      lineas.forEach((t,n)=>{
+        let s=t; while(x.measureText(s).width>W-pad*2&&s.length>4) s=s.slice(0,-2);
+        if(s!==t) s=s.slice(0,-1)+"…";
+        x.fillStyle=/^Total/.test(t)?"#FFD23F":"#fff";
+        x.fillText(s,pad,im.height+pad+90+n*lh);
+      });
+      ok(cv.toDataURL("image/png"));
+    };
+    im.onerror=()=>ok(v);
+    im.src=v;
+  });
+}
+async function archivosPedido(){
   const fs=[];
   elegir(null);
-  const v=vistaPNG(); if(v) fs.push(dataURLaFile(v,"vista-previa-mi-playera"));
+  const v=await fichaPedido(); if(v) fs.push(dataURLaFile(v,"pedido-mi-playera"));
   capas.filter(c=>c.tipo==="image"&&!c.listo).forEach((c,i)=>{
     const src=c.srcOrig||c.src;
     if(/^data:/.test(src)) fs.push(dataURLaFile(src,"mi-imagen-original-"+(i+1)));
   });
   return fs;
 }
+let listos=null;   // archivos preparados al abrir (el celular pide compartir al instante del toque)
 const dlgWa=document.getElementById("dlgWa");
 document.getElementById("bWa").onclick=()=>{
   if(!capas.length && !confirm("Todavía no pones ningún diseño. ¿Mandar el pedido así?")) return;
   document.getElementById("waNota").textContent="";
+  // en celular: un solo envío con imagen y texto; en computadora: 2 pasos
+  const movil=!!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.png",{type:"image/png"})]}))&&matchMedia("(pointer:coarse)").matches;
+  document.getElementById("waUno").hidden=!movil; document.getElementById("waDos").hidden=movil;
+  listos=null; const bt=document.getElementById("waTodo");
+  if(movil){ bt.disabled=true; bt.textContent="Preparando tu pedido…"; archivosPedido().then(fs=>{ listos=fs; bt.disabled=false; bt.textContent="📲 Enviar pedido con mi imagen"; }); }
   if(dlgWa.showModal) dlgWa.showModal(); else document.getElementById("wa1").click();
+};
+document.getElementById("waVer2").onclick=e=>{ e.preventDefault(); document.getElementById("waUno").hidden=true; document.getElementById("waDos").hidden=false; };
+document.getElementById("waTodo").onclick=()=>{
+  const nota=document.getElementById("waNota");
+  if(!listos||!listos.length){ nota.textContent="Aún se está preparando, intenta de nuevo."; return; }
+  navigator.share({files:listos,text:textoPedido(true)})
+    .then(()=>{ nota.textContent="✅ ¡Gracias! Si no elegiste el chat de Ciber Feher, vuelve a intentarlo. Te respondemos pronto."; })
+    .catch(err=>{ nota.textContent= err&&err.name==="AbortError" ? "Se canceló. Vuelve a tocar el botón y elige WhatsApp → Ciber Feher." : "No se pudo compartir. Usa la opción de 2 pasos."; });
 };
 document.getElementById("waCerrar").onclick=()=>dlgWa.close();
 document.getElementById("wa1").onclick=()=>{
@@ -864,7 +916,7 @@ document.getElementById("wa1").onclick=()=>{
 };
 document.getElementById("wa2").onclick=async()=>{
   const nota=document.getElementById("waNota");
-  const fs=archivosPedido();
+  const fs=listos&&listos.length?listos:await archivosPedido();
   if(!fs.length){ nota.textContent="No hay imágenes que mandar."; return; }
   if(navigator.canShare&&navigator.canShare({files:fs})){
     try{
