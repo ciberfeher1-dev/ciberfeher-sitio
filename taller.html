@@ -235,11 +235,21 @@
         <select id="estiloSel">
           <option value="plano">Letra lisa</option>
           <option value="contorno">Con contorno</option>
-          <option value="relieve">Con sombra 3D</option>
-          <option value="doble">Contorno + sombra</option>
+          <option value="relieve">Letra 3D</option>
+          <option value="doble">Contorno + 3D</option>
+          <option value="neon">Neón (brillo)</option>
+          <option value="degradado">Degradado (2 colores)</option>
         </select>
-        <input type="color" id="bordeColor" value="#ffffff" title="Color del contorno o la sombra">
+        <input type="color" id="bordeColor" value="#ffffff" title="Segundo color: contorno, 3D, brillo o degradado">
       </div>
+      <div class="fila">
+        <select id="formaSel" title="Forma del texto">
+          <option value="recto">Texto recto</option>
+          <option value="arriba">Arco hacia arriba ⌒</option>
+          <option value="abajo">Arco hacia abajo ◡</option>
+        </select>
+      </div>
+      <small class="nota" style="display:block;margin-top:2px">🎨 El cuadrito de la derecha es el <b>segundo color</b> (contorno, 3D, brillo o degradado). Escógelo diferente al color de la playera para que se note.</small>
       <button class="btn azul full" id="bTexto" style="margin-top:9px">Agregar texto</button>
       <p class="nota">Para cambiar un texto que ya pusiste, tócalo en la playera y cambia aquí la letra, el color o el estilo: se ve al instante. Arrastra el diseño para moverlo. Jala el punto azul de la esquina para agrandarlo o girarlo. En celular también funciona con dos dedos.</p>
     </div>
@@ -572,20 +582,59 @@ function cajaMundo(l){
   return {x1:Math.min(...xs),y1:Math.min(...ys),x2:Math.max(...xs),y2:Math.max(...ys)};
 }
 
-/* dibuja (o vuelve a dibujar) las letras de una capa de texto */
+/* ---- texto: forma (recto/arco) y efectos, igual en pantalla y en el PNG ---- */
+const ESTILOS={plano:"lisa",contorno:"con contorno",relieve:"3D",doble:"contorno + 3D",neon:"neón",degradado:"degradado"};
+let _mide=null;
+function letrasTexto(l){
+  const forma=l.forma||"recto";
+  if(forma==="recto") return [{t:l.txt,x:0,y:0,r:0}];
+  _mide=_mide||document.createElement("canvas").getContext("2d");
+  _mide.font=`${l.peso||900} ${l.fs}px ${l.font}`;
+  const cs=[...l.txt], ws=cs.map(c=>_mide.measureText(c).width);
+  const W=ws.reduce((a,b)=>a+b,0)||1, A=Math.min(2.4,.35+cs.length*.11), R=W/A;
+  const sg=forma==="arriba"?1:-1;
+  let s=-W/2; const out=cs.map((c,i)=>{const m=s+ws[i]/2; s+=ws[i]; const th=m/R;
+    return {t:c,x:R*Math.sin(th),y:sg*R*(1-Math.cos(th)),r:sg*th*180/Math.PI};});
+  const my=(Math.min(...out.map(o=>o.y))+Math.max(...out.map(o=>o.y)))/2;
+  out.forEach(o=>o.y-=my); return out;
+}
+/* capas de pintura, de atrás hacia adelante */
+function pinturasTexto(l){
+  const e=l.estilo||"plano", c=l.col, b=l.borde||"#ffffff", P=[];
+  if(e==="relieve"||e==="doble") for(let k=7;k>=1;k--) P.push({fill:b,dx:k*.85,dy:k*.85});
+  if(e==="contorno"||e==="doble") P.push({stroke:b,w:7});
+  if(e==="neon"){ P.push({fill:b,blur:7}); P.push({fill:b,blur:3}); }
+  P.push(e==="degradado"?{grad:[c,b]}:{fill:c});
+  return P;
+}
 function armarTexto(l){
   const g=l.g; while(g.firstChild) g.removeChild(g.firstChild);
-  const base=a=>{const n=el("text",Object.assign({x:0,y:0,"text-anchor":"middle",
-    "dominant-baseline":"central","font-family":l.font,"font-size":l.fs,"font-weight":String(l.peso||900)},a));
-    n.textContent=l.txt; return n;};
-  // sombra 3D: copia desplazada por detrás
-  if(l.estilo==="relieve"||l.estilo==="doble")
-    g.appendChild(base({fill:l.borde,transform:"translate(3.5 3.5)"}));
-  // contorno: trazo grueso por detrás para que no coma la letra
-  if(l.estilo==="contorno"||l.estilo==="doble")
-    g.appendChild(base({fill:"none",stroke:l.borde,"stroke-width":7,
-      "stroke-linejoin":"round","paint-order":"stroke"}));
-  g.appendChild(base({fill:l.col}));
+  const id="t"+(g.getAttribute("data-capa")||Math.random().toString(36).slice(2));
+  const defs=el("defs",{}); g.appendChild(defs);
+  const letras=letrasTexto(l);
+  pinturasTexto(l).forEach((p,i)=>{
+    const a={};
+    if(p.stroke){a.fill="none";a.stroke=p.stroke;a["stroke-width"]=p.w;a["stroke-linejoin"]="round";}
+    else if(p.grad){
+      const gr=el("linearGradient",{id:id+"g",gradientUnits:"userSpaceOnUse",x1:0,y1:-l.fs*.45,x2:0,y2:l.fs*.45});
+      gr.appendChild(el("stop",{offset:"0","stop-color":p.grad[0]}));
+      gr.appendChild(el("stop",{offset:"1","stop-color":p.grad[1]}));
+      defs.appendChild(gr); a.fill=`url(#${id}g)`;
+    } else a.fill=p.fill;
+    if(p.blur){
+      const f=el("filter",{id:id+"f"+i,x:"-50%",y:"-50%",width:"200%",height:"200%"});
+      f.appendChild(el("feGaussianBlur",{stdDeviation:p.blur}));
+      defs.appendChild(f); a.filter=`url(#${id}f${i})`;
+    }
+    const capa=el("g",{transform:`translate(${p.dx||0} ${p.dy||0})`});
+    letras.forEach(o=>{
+      const n=el("text",Object.assign({x:0,y:0,"text-anchor":"middle","dominant-baseline":"central",
+        "font-family":l.font,"font-size":l.fs,"font-weight":String(l.peso||900),
+        transform:`translate(${o.x} ${o.y}) rotate(${o.r})`},a));
+      n.textContent=o.t; capa.appendChild(n);
+    });
+    g.appendChild(capa);
+  });
   // área invisible para poder agarrar el texto desde cualquier punto
   try{
     const b=g.getBBox();
@@ -593,11 +642,31 @@ function armarTexto(l){
       fill:"transparent","pointer-events":"all"}),g.firstChild);
   }catch(e){}
 }
-function capaTexto(txt,font,col,estilo,borde,peso){
+/* lo mismo, pero pintado en un canvas (vista previa, ficha y archivo para imprimir) */
+function textoEnCanvas(x,l){
+  x.font=`${l.peso||900} ${l.fs}px ${l.font}`;
+  x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";
+  const m=x.getTransform(), esc=Math.hypot(m.a,m.b)||1, letras=letrasTexto(l);
+  pinturasTexto(l).forEach(p=>{
+    letras.forEach(o=>{
+      x.save(); x.translate((p.dx||0)+o.x,(p.dy||0)+o.y); x.rotate(o.r*Math.PI/180);
+      if(p.blur){ x.shadowColor=p.fill; x.shadowBlur=p.blur*2*esc; }
+      if(p.stroke){ x.strokeStyle=p.stroke; x.lineWidth=p.w; x.strokeText(o.t,0,0); }
+      else{
+        if(p.grad){ const gr=x.createLinearGradient(0,-l.fs*.45,0,l.fs*.45);
+          gr.addColorStop(0,p.grad[0]); gr.addColorStop(1,p.grad[1]); x.fillStyle=gr; }
+        else x.fillStyle=p.fill;
+        x.fillText(o.t,0,0);
+      }
+      x.restore();
+    });
+  });
+}
+function capaTexto(txt,font,col,estilo,borde,peso,forma){
   const p=area(),fs=40;
   estilo=estilo||"plano"; borde=borde||"#ffffff";
   const g=el("g",{"data-capa":++uid,style:"cursor:grab"});
-  const l={tipo:"text",txt,font,peso:peso||900,fs,col,estilo,borde,x:p.x+p.w/2,y:p.y+p.h/2,esc:1,rot:0,g};
+  const l={tipo:"text",txt,font,peso:peso||900,forma:forma||"recto",fs,col,estilo,borde,x:p.x+p.w/2,y:p.y+p.h/2,esc:1,rot:0,g};
   gCapas.appendChild(g);capas.push(l);
   armarTexto(l);aplicar(l);
 
@@ -741,7 +810,7 @@ function leer(f){
 zona.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)leer(f);});
 
 /* si hay un texto seleccionado, los cambios se ven en vivo */
-const tIds=["txtIn","fontSel","txtColor","estiloSel","bordeColor"];
+const tIds=["txtIn","fontSel","txtColor","estiloSel","bordeColor","formaSel"];
 function pesoFuente(){
   const o=document.getElementById("fontSel").selectedOptions[0];
   return o?+o.dataset.peso||400:400;
@@ -764,6 +833,7 @@ function textoEnVivo(){
   sel.col=document.getElementById("txtColor").value;
   sel.estilo=document.getElementById("estiloSel").value;
   sel.borde=document.getElementById("bordeColor").value;
+  sel.forma=document.getElementById("formaSel").value;
   armarTexto(sel); aplicar(sel); marco();
 }
 tIds.forEach(id=>{const n=document.getElementById(id);
@@ -776,6 +846,7 @@ function controlesTexto(l){
     document.getElementById("txtColor").value=l.col;
     document.getElementById("estiloSel").value=l.estilo;
     document.getElementById("bordeColor").value=l.borde;
+    document.getElementById("formaSel").value=l.forma||"recto";
     bt.textContent="➕ Agregar otro texto";
   }else{
     if(bt.textContent!=="Agregar texto") document.getElementById("txtIn").value="";
@@ -794,7 +865,8 @@ document.getElementById("bTexto").onclick=()=>{
     document.getElementById("txtColor").value,
     document.getElementById("estiloSel").value,
     document.getElementById("bordeColor").value,
-    pesoFuente());
+    pesoFuente(),
+    document.getElementById("formaSel").value);
   cargarFuente();
 };
 document.getElementById("txtIn").addEventListener("keydown",e=>{
@@ -908,7 +980,7 @@ function textoPedido(junto){
   if(mias.length) L.push("• Mi imagen: "+mias.length+(junto?" (va adjunta)":" (se la mando enseguida)")+(mias.some(c=>c.fondo&&c.fondo!=="orig")?" · quitar fondo":""));
   if(tienda.length) L.push("• Diseño de la tienda: "+tienda.map(c=>{const b=document.querySelector('.listo[data-src="'+(c.srcOrig||c.src)+'"]');return b?b.textContent.trim():"diseño de la tienda";}).join(", "));
   capas.filter(c=>c.tipo==="text").forEach(c=>{
-    L.push('• Texto: "'+c.txt+'" (letra '+String(c.font).split(",")[0].replace(/["']/g,"")+", color "+c.col+(c.estilo&&c.estilo!=="plano"?", estilo "+c.estilo:"")+")");
+    L.push('• Texto: "'+c.txt+'" (letra '+String(c.font).split(",")[0].replace(/["']/g,"")+", color "+c.col+(c.estilo&&c.estilo!=="plano"?", efecto "+(ESTILOS[c.estilo]||c.estilo)+" con "+c.borde:"")+(c.forma&&c.forma!=="recto"?", en arco hacia "+c.forma:"")+")");
   });
   L.push("");
   L.push(PRECIOS_DEFINIDOS
@@ -1031,13 +1103,7 @@ function vistaPNG(){
     x.translate(l.x,l.y);x.rotate(l.rot*Math.PI/180);x.scale(l.esc,l.esc);
     if(l.tipo==="image"&&l.img&&l.img.complete) x.drawImage(l.img,-l.w/2,-l.h/2,l.w,l.h);
     else if(l.tipo==="text"){
-      x.font=`${l.peso||900} ${l.fs}px ${l.font}`;
-      x.textAlign="center";x.textBaseline="middle";
-      x.lineJoin="round";
-      const e=l.estilo||"plano", bd=l.borde||"#ffffff";
-      if(e==="relieve"||e==="doble"){ x.fillStyle=bd; x.fillText(l.txt,3.5,3.5); }
-      if(e==="contorno"||e==="doble"){ x.strokeStyle=bd; x.lineWidth=7; x.strokeText(l.txt,0,0); }
-      x.fillStyle=l.col; x.fillText(l.txt,0,0);
+      textoEnCanvas(x,l);
     }
     x.restore();
   });
@@ -1080,12 +1146,7 @@ function dibujarCapas(x){
     x.translate(l.x,l.y);x.rotate(l.rot*Math.PI/180);x.scale(l.esc,l.esc);
     if(l.tipo==="image"&&l.img&&l.img.complete) x.drawImage(l.img,-l.w/2,-l.h/2,l.w,l.h);
     else if(l.tipo==="text"){
-      x.font=`${l.peso||900} ${l.fs}px ${l.font}`;
-      x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";
-      const e=l.estilo||"plano", bd=l.borde||"#ffffff";
-      if(e==="relieve"||e==="doble"){ x.fillStyle=bd; x.fillText(l.txt,3.5,3.5); }
-      if(e==="contorno"||e==="doble"){ x.strokeStyle=bd; x.lineWidth=7; x.strokeText(l.txt,0,0); }
-      x.fillStyle=l.col; x.fillText(l.txt,0,0);
+      textoEnCanvas(x,l);
     }
     x.restore();
   });
