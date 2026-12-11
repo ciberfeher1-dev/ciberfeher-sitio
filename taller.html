@@ -237,19 +237,45 @@
       <button class="btn full" id="bPng" style="margin-top:9px">Descargar mi diseño</button>
       <div id="impBox" hidden style="margin-top:14px;padding:12px;border:2px dashed #1B4FA8;border-radius:12px;background:#f3f7ff">
         <b style="display:block;margin-bottom:8px">🖨️ Archivo para imprimir <small style="font-weight:600;color:#5b6b8c">(solo Ciber Feher)</small></b>
-        <label style="display:block;font-size:13px;font-weight:700;margin:6px 0 3px" for="impModo">Semitonos</label>
+        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impModo">Semitonos</label>
         <select id="impModo" style="width:100%">
-          <option value="dtf">Solo en sombras y degradados (DTF)</option>
+          <option value="dtf">DTF: solo en sombras y degradados</option>
           <option value="vintage">Vintage (todo en puntos)</option>
+          <option value="luz">Lo claro se imprime (playera oscura)</option>
+          <option value="sombra">Lo oscuro se imprime (playera clara)</option>
           <option value="no">Sin semitonos</option>
         </select>
-        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impLpi">Tamaño del punto</label>
-        <select id="impLpi" style="width:100%">
-          <option value="45">Fino (45 lpi)</option>
-          <option value="35" selected>Medio (35 lpi)</option>
-          <option value="25">Grueso (25 lpi)</option>
+        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impTrama">Forma de la trama</label>
+        <select id="impTrama" style="width:100%">
+          <option value="redondo">● Puntos redondos</option>
+          <option value="cuadrado">■ Puntos cuadrados</option>
+          <option value="rombo">◆ Rombos</option>
+          <option value="hex">⬢ Puntos en panal (hexagonal)</option>
+          <option value="linea">☰ Líneas</option>
+          <option value="anillo">◎ Anillos</option>
+          <option value="grano">░ Grano (tipo arena)</option>
         </select>
-        <button class="btn full" id="bPrev" style="margin-top:10px">👁️ Ver semitonos</button>
+        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impLpi">Tamaño del punto: <span id="vLpi"></span></label>
+        <input type="range" id="impLpi" min="10" max="65" value="35" style="width:100%">
+        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impAng">Ángulo: <span id="vAng"></span></label>
+        <input type="range" id="impAng" min="0" max="90" step="0.5" value="22.5" style="width:100%">
+        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impBri">Brillo: <span id="vBri"></span></label>
+        <input type="range" id="impBri" min="-50" max="50" value="0" style="width:100%">
+        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impCon">Contraste: <span id="vCon"></span></label>
+        <input type="range" id="impCon" min="-50" max="100" value="0" style="width:100%">
+        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impTinta">Color de la tinta</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="impTinta" style="flex:1">
+            <option value="orig">Colores originales</option>
+            <option value="uno">Un solo color</option>
+          </select>
+          <input type="color" id="impColor" value="#ffffff" title="Color de la tinta" style="width:44px;height:38px;border:1.5px solid #c9d6ef;border-radius:10px;padding:2px">
+        </div>
+        <button class="btn chico" id="impReset" style="margin-top:8px">Valores normales</button>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn" id="bPrev" style="flex:1">👁️ Ver aquí</button>
+          <button class="btn" id="bEnPlayera" style="flex:1">👕 Ver en la playera</button>
+        </div>
         <button class="btn azul full" id="bImp" style="margin-top:8px">Descargar PNG para imprimir</button>
         <div id="prevBox" hidden style="margin-top:8px;max-height:380px;overflow:auto;border-radius:10px;border:1px solid #c9d6ef">
           <img id="impPrev" alt="Vista previa del archivo para imprimir" title="Toca para acercar o alejar" style="display:block;width:100%;cursor:zoom-in">
@@ -441,6 +467,7 @@ function marco(){
   g.appendChild(q); gUI.appendChild(g);
 }
 function elegir(l){
+  if(l&&typeof enPlayera!=="undefined"&&enPlayera) quitarDePlayera();
   sel=l;
   ["bCentrar","bQuitar","pFrente","pPecho","pBolsillo"].forEach(id=>document.getElementById(id).disabled=!l);
   const fs=document.getElementById("fondoSel");
@@ -716,7 +743,7 @@ document.getElementById("pBolsillo").onclick =()=>colocar(3.5,3.5, 2.75, -3.75);
 document.getElementById("bQuitar").onclick=()=>{
   if(!sel)return;sel.g.remove();capas=capas.filter(c=>c!==sel);elegir(null);
 };
-document.getElementById("bTodo").onclick=()=>{gCapas.innerHTML="";capas=[];elegir(null);};
+document.getElementById("bTodo").onclick=()=>{quitarDePlayera();gCapas.innerHTML="";capas=[];elegir(null);};
 
 /* ---------- vista limpia (sin marcas del editor) ---------- */
 let vistaLimpia=false;
@@ -885,26 +912,84 @@ function recortar(cv){
   if(x2<0) return null;
   const o=document.createElement("canvas");o.width=x2-x1+1;o.height=y2-y1+1;
   o.getContext("2d").drawImage(cv,-x1,-y1);
+  o._x1=x1; o._y1=y1;
   return o;
 }
 /* Semitono de transparencia: cada celda de la trama (girada 22.5°)
    lleva un punto cuyo tamaño depende de cuánto "pesa" ese pixel.
    dtf     → solo lo semitransparente se vuelve puntos; lo sólido queda igual.
    vintage → todo se vuelve puntos; lo claro queda con puntos más chicos. */
-function semitono(cv,modo,lpi){
-  if(modo==="no") return;
+function opcionesImp(){
+  const v=id=>document.getElementById(id).value;
+  return {modo:v("impModo"),trama:v("impTrama"),lpi:+v("impLpi"),ang:+v("impAng"),
+          bri:+v("impBri")/100,con:+v("impCon")/100,tinta:v("impTinta"),color:v("impColor")};
+}
+function semitono(cv,o){
   const x=cv.getContext("2d"),W=cv.width,H=cv.height;
   const im=x.getImageData(0,0,W,H),p=im.data;
-  const cel=DPI_IMP/lpi,ang=22.5*Math.PI/180,c=Math.cos(ang)/cel,s=Math.sin(ang)/cel;
-  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
-    const k=(j*W+i)*4,a=p[k+3]; if(!a) continue;
-    let cov;
-    if(modo==="dtf"){ if(a>=245){p[k+3]=255;continue;} cov=a/255; }
-    else { const lum=(.2126*p[k]+.7152*p[k+1]+.0722*p[k+2])/255; cov=(a/255)*(1-.6*lum); }
-    const u=i*c+j*s, v=j*c-i*s;
-    const fu=u-Math.floor(u)-.5, fv=v-Math.floor(v)-.5;
-    p[k+3]= (fu*fu+fv*fv) <= cov/Math.PI ? 255 : 0;
+  const tin = o.tinta==="uno" ? [1,3,5].map(n=>parseInt(o.color.substr(n,2),16)) : null;
+  const ajusta=c=>{ c=(c-.5)*(1+o.con)+.5+o.bri; return c<0?0:c>1?1:c; };
+  // 1) cuánta tinta lleva cada pixel (0 a 1)
+  const cov=new Float32Array(W*H);
+  for(let n=0,k=0;n<W*H;n++,k+=4){
+    const a=p[k+3]/255; if(!a) continue;
+    const lum=(.2126*p[k]+.7152*p[k+1]+.0722*p[k+2])/255;
+    let c;
+    if(o.modo==="dtf"||o.modo==="no") c=a;
+    else if(o.modo==="vintage") c=a*(1-.6*lum);
+    else if(o.modo==="luz") c=a*lum;
+    else c=a*(1-lum);
+    cov[n]= o.modo==="dtf"&&a>=.96 ? 1 : ajusta(c);
   }
+  // 2) trama: cada pixel se imprime completo o no se imprime
+  if(o.modo!=="no"){
+    const cel=DPI_IMP/o.lpi, ang=o.ang*Math.PI/180, cs=Math.cos(ang)/cel, sn=Math.sin(ang)/cel;
+    const solido=o.modo==="dtf";
+    if(o.trama==="grano"){
+      // difusión de error sobre granos del tamaño del punto
+      const g=Math.max(1,Math.round(cel/3)), gw=Math.ceil(W/g), gh=Math.ceil(H/g);
+      const e=new Float32Array(gw*gh), cnt=new Uint16Array(gw*gh);
+      for(let j=0;j<H;j++)for(let i=0;i<W;i++){const q=((j/g)|0)*gw+((i/g)|0); e[q]+=cov[j*W+i]; cnt[q]++;}
+      for(let q=0;q<e.length;q++) e[q]=cnt[q]?e[q]/cnt[q]:0;
+      const on=new Uint8Array(gw*gh);
+      for(let y=0;y<gh;y++)for(let X=0;X<gw;X++){
+        const q=y*gw+X, val=e[q], b=val>=.5?1:0, er=val-b; on[q]=b;
+        if(X+1<gw) e[q+1]+=er*7/16;
+        if(y+1<gh){ if(X>0) e[q+gw-1]+=er*3/16; e[q+gw]+=er*5/16; if(X+1<gw) e[q+gw+1]+=er/16; }
+      }
+      for(let j=0;j<H;j++)for(let i=0;i<W;i++){const n=j*W+i; if(!p[n*4+3]) continue;
+        if(solido&&cov[n]>=1) continue; p[n*4+3]=on[((j/g)|0)*gw+((i/g)|0)]?255:0;}
+    } else {
+      const H3=Math.sqrt(3)/2, cx=W/2, cy=H/2;
+      for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+        const n=j*W+i,k=n*4; if(!p[k+3]) continue;
+        const c=cov[n]; if(c>=.995){p[k+3]=255;continue;} if(c<=.005){p[k+3]=0;continue;}
+        const u=i*cs+j*sn, v=j*cs-i*sn;
+        let t;
+        if(o.trama==="anillo"){ const r=Math.hypot(i-cx,j-cy)/cel; t=Math.abs(r-Math.floor(r)-.5)*2; }
+        else if(o.trama==="linea"){ t=Math.abs(v-Math.floor(v)-.5)*2; }
+        else if(o.trama==="hex"){
+          let best=9;
+          const r0=Math.round(v/H3);
+          for(let r=r0-1;r<=r0+1;r++){
+            const off=(r&1)?.5:0, cu=Math.round(u-off)+off, du=u-cu, dv=v-r*H3, d=du*du+dv*dv;
+            if(d<best) best=d;
+          }
+          t=Math.PI*best/H3;
+        } else {
+          const fu=u-Math.floor(u)-.5, fv=v-Math.floor(v)-.5;
+          if(o.trama==="cuadrado"){ const m=Math.max(Math.abs(fu),Math.abs(fv))*2; t=m*m; }
+          else if(o.trama==="rombo"){ const m=Math.abs(fu)+Math.abs(fv); t=2*m*m; }
+          else t=Math.PI*(fu*fu+fv*fv);
+        }
+        p[k+3]= t<c ? 255 : 0;
+      }
+    }
+  } else {
+    // sin semitonos: solo aplica brillo/contraste a la transparencia si se movieron
+    if(o.bri||o.con) for(let n=0;n<W*H;n++) if(p[n*4+3]) p[n*4+3]=Math.round(cov[n]*255);
+  }
+  if(tin) for(let k=0;k<p.length;k+=4){ if(p[k+3]){p[k]=tin[0];p[k+1]=tin[1];p[k+2]=tin[2];} }
   x.putImageData(im,0,0);
 }
 /* Marca el PNG con 300 DPI para que abra a tamaño real en tu programa de impresión */
@@ -970,6 +1055,18 @@ function aplicarFondo(){
 document.getElementById("fondoSel").onchange=aplicarFondo;
 document.getElementById("fondoFuerza").onchange=aplicarFondo;
 
+let ultimaImp=null, enPlayera=false, gHT=null;
+function ponerEnPlayera(t){
+  if(!gHT){ gHT=el("g",{"pointer-events":"none"}); gCapas.parentNode.insertBefore(gHT,gCapas.nextSibling); }
+  gHT.innerHTML="";
+  const m=t._mundo;
+  gHT.appendChild(el("image",{href:t.toDataURL("image/png"),x:m.x,y:m.y,width:m.w,height:m.h,preserveAspectRatio:"none"}));
+  gCapas.style.opacity="0";
+}
+function quitarDePlayera(){
+  enPlayera=false; if(gHT) gHT.innerHTML=""; gCapas.style.opacity="";
+  const b=document.getElementById("bEnPlayera"); if(b){ b.textContent="👕 Ver en la playera"; b.classList.remove("azul"); }
+}
 /* genera el archivo para imprimir y se lo pasa a listo(canvas) */
 function generarImpresion(listo){
   const cajas=capas.map(cajaMundo).filter(Boolean);
@@ -990,8 +1087,11 @@ function generarImpresion(listo){
       dibujarCapas(x);
       const t=recortar(cv);
       if(!t){alert("No se encontró nada que imprimir.");return;}
-      semitono(t,document.getElementById("impModo").value,+document.getElementById("impLpi").value);
+      semitono(t,opcionesImp());
+      t._mundo={x:b.x1-pad+t._x1/k, y:b.y1-pad+t._y1/k, w:t.width/k, h:t.height/k};
+      ultimaImp=t;
       mostrarPrevia(t);
+      if(enPlayera) ponerEnPlayera(t);
       listo(t);
     }catch(err){
       info.textContent="No se pudo generar el archivo. Intenta con otra imagen.";
@@ -1030,9 +1130,34 @@ function archivoImprimir(){
 }
 document.getElementById("bImp").onclick=()=>{ elegir(null); archivoImprimir(); };
 document.getElementById("bPrev").onclick=()=>{ elegir(null); generarImpresion(()=>{}); };
-["impModo","impLpi"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{
-  if(!document.getElementById("prevBox").hidden) generarImpresion(()=>{});
-}));
+document.getElementById("bEnPlayera").onclick=e=>{
+  if(enPlayera){ quitarDePlayera(); return; }
+  elegir(null); enPlayera=true; e.target.textContent="✏️ Volver a editar"; e.target.classList.add("azul");
+  generarImpresion(()=>{});
+};
+const IMP_NORMAL={impModo:"dtf",impTrama:"redondo",impLpi:35,impAng:22.5,impBri:0,impCon:0,impTinta:"orig",impColor:"#ffffff"};
+function etiquetasImp(){
+  const v=id=>document.getElementById(id).value;
+  document.getElementById("vLpi").textContent=v("impLpi")+" lpi"+(+v("impLpi")<=25?" (grueso)":+v("impLpi")>=45?" (fino)":"");
+  document.getElementById("vAng").textContent=v("impAng")+"°";
+  document.getElementById("vBri").textContent=v("impBri");
+  document.getElementById("vCon").textContent=v("impCon");
+}
+let tRe=null;
+Object.keys(IMP_NORMAL).forEach(id=>{
+  const e=document.getElementById(id);
+  e.addEventListener("input",etiquetasImp);
+  e.addEventListener("change",()=>{
+    etiquetasImp();
+    if(!document.getElementById("prevBox").hidden||enPlayera){ clearTimeout(tRe); tRe=setTimeout(()=>generarImpresion(()=>{}),150); }
+  });
+});
+document.getElementById("impReset").onclick=()=>{
+  Object.entries(IMP_NORMAL).forEach(([id,v])=>document.getElementById(id).value=v);
+  etiquetasImp();
+  if(!document.getElementById("prevBox").hidden||enPlayera) generarImpresion(()=>{});
+};
+etiquetasImp();
 
 document.getElementById("rModelo").textContent=MODELOS.caballero.nombre;
 renderColores();renderTallas();pintarPrenda();precio();ayuda();
