@@ -151,7 +151,8 @@
       </select>
       <label id="fuerzaBox" hidden style="align-items:center;gap:6px;font-size:12.5px;font-weight:600">
         <span id="fondoMuestra" style="width:16px;height:16px;border-radius:50%;border:1.5px solid #c9d6ef;display:inline-block"></span>
-        Fuerza <input type="range" id="fondoFuerza" min="0" max="100" value="40" style="width:110px">
+        Fuerza <input type="range" id="fondoFuerza" min="0" max="100" value="40" style="width:100px">
+        Bruma <input type="range" id="fondoBruma" min="0" max="100" value="0" style="width:100px" title="Quita la neblina gris o blanquecina">
       </label>
       <button class="btn chico" id="bTodo">De nuevo</button>
       <button class="btn chico azul" id="bVista">Ver como queda</button>
@@ -242,7 +243,7 @@
           <option value="dtf">Normal: puntos solo en orillas y degradados</option>
           <option value="oscura">Playera oscura: quita el negro con puntos</option>
           <option value="vintage">Vintage: todo en puntos (look gastado)</option>
-          <option value="no">Sin semitonos</option>
+          <option value="no">Sin semitonos (orillas limpias)</option>
         </select>
         <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impLpi">Tamaño del punto</label>
         <select id="impLpi" style="width:100%">
@@ -267,6 +268,8 @@
             <li><b>Playera clara</b> o imagen ya sin fondo: usa <b>"Normal"</b>.</li>
             <li>Deja el punto en <b>Medio</b>. <b>Grueso</b> da un look retro; <b>Fino</b> se nota menos.</li>
             <li>Antes de descargar, revisa con <b>"Ver en la playera"</b>.</li>
+            <li>Si se ve <b>neblina gris</b> alrededor del dibujo, sube la barrita <b>"Bruma"</b> (abajo de la playera).</li>
+            <li>El archivo ya sale con <b>orillas limpias</b>: sin partes semitransparentes ni puntitos sueltos, que en DTF salen feos o con contorno blanco.</li>
             <li>Sube imágenes <b>grandes</b> (de 3000 px o más). Si es chica, sale borrosa al imprimir.</li>
           </ul>
         </details>
@@ -463,6 +466,7 @@ function elegir(l){
   fs.disabled=!(l&&l.tipo==="image"); fs.value=(l&&l.fondo)||"orig";
   document.getElementById("fuerzaBox").hidden = fs.disabled || fs.value==="orig";
   if(l&&l.fuerza!=null) document.getElementById("fondoFuerza").value=l.fuerza;
+  document.getElementById("fondoBruma").value=(l&&l.bruma)||0;
   if(l&&l.colorFondo) document.getElementById("fondoMuestra").style.background=l.colorFondo;
   marco(); ayuda();
 }
@@ -952,7 +956,8 @@ function semitono(cv,o){
       const H3=Math.sqrt(3)/2, cx=W/2, cy=H/2;
       for(let j=0;j<H;j++)for(let i=0;i<W;i++){
         const n=j*W+i,k=n*4; if(!p[k+3]) continue;
-        const c=cov[n]; if(c>=.995){p[k+3]=255;continue;} if(c<=.005){p[k+3]=0;continue;}
+        // orillas limpias para DTF: sin puntitos sueltos ni hoyitos que no imprimen bien
+        const c=cov[n]; if(c>=.9){p[k+3]=255;continue;} if(c<=.1){p[k+3]=0;continue;}
         const u=i*cs+j*sn, v=j*cs-i*sn;
         let t;
         if(o.trama==="anillo"){ const r=Math.hypot(i-cx,j-cy)/cel; t=Math.abs(r-Math.floor(r)-.5)*2; }
@@ -975,8 +980,8 @@ function semitono(cv,o){
       }
     }
   } else {
-    // sin semitonos: solo aplica brillo/contraste a la transparencia si se movieron
-    if(o.bri||o.con) for(let n=0;n<W*H;n++) if(p[n*4+3]) p[n*4+3]=Math.round(cov[n]*255);
+    // sin semitonos: orilla dura (DTF no imprime bien lo semitransparente)
+    for(let n=0;n<W*H;n++) if(p[n*4+3]) p[n*4+3]= cov[n]>=.5 ? 255 : 0;
   }
   if(tin) for(let k=0;k<p.length;k+=4){ if(p[k+3]){p[k]=tin[0];p[k+1]=tin[1];p[k+2]=tin[2];} }
   x.putImageData(im,0,0);
@@ -1009,7 +1014,7 @@ function colorDominante(p){
   if(!n[m]) return [0,0,0];
   return [sr[m]/n[m],sg[m]/n[m],sb[m]/n[m]];
 }
-function sinFondo(img,tipo,fuerza,l){
+function sinFondo(img,tipo,fuerza,l,bruma){
   const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;
   const x=cv.getContext("2d");x.drawImage(img,0,0,W,H);
@@ -1018,8 +1023,16 @@ function sinFondo(img,tipo,fuerza,l){
   if(l) l.colorFondo=`rgb(${B.map(Math.round).join(",")})`;
   const f=(fuerza==null?40:fuerza)/100;
   const u=.03+f*.4, hi=u+.3;   // u: se borra todo; hi: queda sólido
+  const kb=(bruma||0)/100;
   for(let k=0;k<p.length;k+=4){
-    const a=p[k+3]; if(!a) continue;
+    let a=p[k+3]; if(!a) continue;
+    if(kb){
+      // bruma = tonos grises o blanquecinos sin color, que no son brillos
+      const mx=Math.max(p[k],p[k+1],p[k+2]), mn=Math.min(p[k],p[k+1],p[k+2]);
+      const sat= mx? (mx-mn)/mx : 0, lum=(.2126*p[k]+.7152*p[k+1]+.0722*p[k+2])/255;
+      const gris=Math.max(0,Math.min(1,1-sat/.22)), noBrillo=Math.max(0,Math.min(1,(.72-lum)/.2));
+      a=a*(1-kb*gris*noBrillo); if(a<3){p[k+3]=0;continue;}
+    }
     const dr=p[k]-B[0],dg=p[k+1]-B[1],db=p[k+2]-B[2];
     const m=Math.sqrt(dr*dr+dg*dg+db*db)/255;   // qué tan distinto es del color de fondo
     const al=Math.min(1,(m-u)/(hi-u));
@@ -1032,17 +1045,18 @@ function sinFondo(img,tipo,fuerza,l){
 }
 function aplicarFondo(){
   const l=sel; if(!l||l.tipo!=="image") return;
-  const v=document.getElementById("fondoSel").value, fz=+document.getElementById("fondoFuerza").value;
+  const v=document.getElementById("fondoSel").value, fz=+document.getElementById("fondoFuerza").value, br=+document.getElementById("fondoBruma").value;
   if(!l.imgOrig){ l.imgOrig=l.img; l.srcOrig=l.src; }
   document.getElementById("fuerzaBox").hidden = v==="orig";
-  const poner=(src,img)=>{ l.src=src; l.img=img; l.fondo=v; l.fuerza=fz; l.g.querySelector("image").setAttribute("href",src); };
+  const poner=(src,img)=>{ l.src=src; l.img=img; l.fondo=v; l.fuerza=fz; l.bruma=br; l.g.querySelector("image").setAttribute("href",src); };
   if(v==="orig"){ poner(l.srcOrig,l.imgOrig); return; }
-  let url; try{ url=sinFondo(l.imgOrig,v,fz,l); }catch(err){ alert("No se pudo quitar el fondo de esta imagen."); return; }
+  let url; try{ url=sinFondo(l.imgOrig,v,fz,l,br); }catch(err){ alert("No se pudo quitar el fondo de esta imagen."); return; }
   document.getElementById("fondoMuestra").style.background=l.colorFondo;
   const im=new Image(); im.onload=()=>poner(url,im); im.src=url;
 }
 document.getElementById("fondoSel").onchange=aplicarFondo;
 document.getElementById("fondoFuerza").onchange=aplicarFondo;
+document.getElementById("fondoBruma").onchange=aplicarFondo;
 
 let ultimaImp=null, enPlayera=false, gHT=null;
 /* avisa si una imagen es muy chica para el tamaño en que va impresa */
