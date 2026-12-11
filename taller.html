@@ -141,7 +141,7 @@
       <button class="btn chico" id="pPecho" disabled title="9 in de ancho, 2.75 in bajo el cuello">Centro de pecho</button>
       <button class="btn chico" id="pBolsillo" disabled title="3.5 in de ancho, lado izquierdo">Bolsillo</button>
       <button class="btn chico" id="bCentrar" disabled>Centrar</button>
-      <button class="btn chico" id="bQuitar" disabled>Quitar</button>
+      <button class="btn chico" id="bQuitar" disabled title="Borra la imagen o texto seleccionado">🗑 Quitar</button>
       <button class="btn chico" id="bTodo">De nuevo</button>
       <button class="btn chico azul" id="bVista">Ver como queda</button>
     </div>
@@ -417,7 +417,13 @@ function marco(){
   const h=el("circle",{cx:b.x+b.width+4,cy:b.y+b.height+4,r:8/sel.esc,
     fill:"#1B4FA8",stroke:"#fff","stroke-width":2.2/sel.esc,style:"cursor:nwse-resize"});
   h.dataset.handle="1";
-  g.appendChild(h); gUI.appendChild(g);
+  g.appendChild(h);
+  const q=el("g",{style:"cursor:pointer"}); q.dataset.quitar="1";
+  q.appendChild(el("circle",{cx:b.x-4,cy:b.y-4,r:10/sel.esc,fill:"#e0262b",stroke:"#fff","stroke-width":2.2/sel.esc}));
+  const d=5/sel.esc, cx=b.x-4, cy=b.y-4;
+  q.appendChild(el("path",{d:`M${cx-d} ${cy-d}L${cx+d} ${cy+d}M${cx+d} ${cy-d}L${cx-d} ${cy+d}`,stroke:"#fff","stroke-width":2.4/sel.esc,"stroke-linecap":"round"}));
+  q.querySelectorAll("*").forEach(n=>n.dataset.quitar="1");
+  g.appendChild(q); gUI.appendChild(g);
 }
 function elegir(l){
   sel=l;
@@ -528,6 +534,9 @@ function capaTexto(txt,font,col,estilo,borde){
 let modo=null,l0=null,punteros=new Map();
 svg.addEventListener("pointerdown",e=>{
   punteros.set(e.pointerId,e);
+  if(e.target.dataset && e.target.dataset.quitar && sel){
+    e.preventDefault(); punteros.delete(e.pointerId); document.getElementById("bQuitar").click(); return;
+  }
   if(e.target.dataset && e.target.dataset.handle && sel){
     const p=pt(e); modo="handle";
     l0={esc:sel.esc,rot:sel.rot,ang:Math.atan2(p.y-sel.y,p.x-sel.x),
