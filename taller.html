@@ -239,39 +239,17 @@
         <b style="display:block;margin-bottom:8px">🖨️ Archivo para imprimir <small style="font-weight:600;color:#5b6b8c">(solo Ciber Feher)</small></b>
         <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impModo">Semitonos</label>
         <select id="impModo" style="width:100%">
-          <option value="dtf">DTF: solo en sombras y degradados</option>
-          <option value="vintage">Vintage (todo en puntos)</option>
-          <option value="luz">Lo claro se imprime (playera oscura)</option>
-          <option value="sombra">Lo oscuro se imprime (playera clara)</option>
+          <option value="dtf">Normal: puntos solo en orillas y degradados</option>
+          <option value="oscura">Playera oscura: quita el negro con puntos</option>
+          <option value="vintage">Vintage: todo en puntos (look gastado)</option>
           <option value="no">Sin semitonos</option>
         </select>
-        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impTrama">Forma de la trama</label>
-        <select id="impTrama" style="width:100%">
-          <option value="redondo">● Puntos redondos</option>
-          <option value="cuadrado">■ Puntos cuadrados</option>
-          <option value="rombo">◆ Rombos</option>
-          <option value="hex">⬢ Puntos en panal (hexagonal)</option>
-          <option value="linea">☰ Líneas</option>
-          <option value="anillo">◎ Anillos</option>
-          <option value="grano">░ Grano (tipo arena)</option>
+        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impLpi">Tamaño del punto</label>
+        <select id="impLpi" style="width:100%">
+          <option value="45">Fino</option>
+          <option value="35" selected>Medio (el más usado en DTF)</option>
+          <option value="25">Grueso</option>
         </select>
-        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impLpi">Tamaño del punto: <span id="vLpi"></span></label>
-        <input type="range" id="impLpi" min="10" max="65" value="35" style="width:100%">
-        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impAng">Ángulo: <span id="vAng"></span></label>
-        <input type="range" id="impAng" min="0" max="90" step="0.5" value="22.5" style="width:100%">
-        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impBri">Brillo: <span id="vBri"></span></label>
-        <input type="range" id="impBri" min="-50" max="50" value="0" style="width:100%">
-        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impCon">Contraste: <span id="vCon"></span></label>
-        <input type="range" id="impCon" min="-50" max="100" value="0" style="width:100%">
-        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impTinta">Color de la tinta</label>
-        <div style="display:flex;gap:8px;align-items:center">
-          <select id="impTinta" style="flex:1">
-            <option value="orig">Colores originales</option>
-            <option value="uno">Un solo color</option>
-          </select>
-          <input type="color" id="impColor" value="#ffffff" title="Color de la tinta" style="width:44px;height:38px;border:1.5px solid #c9d6ef;border-radius:10px;padding:2px">
-        </div>
-        <button class="btn chico" id="impReset" style="margin-top:8px">Valores normales</button>
         <div style="display:flex;gap:8px;margin-top:10px">
           <button class="btn" id="bPrev" style="flex:1">👁️ Ver aquí</button>
           <button class="btn" id="bEnPlayera" style="flex:1">👕 Ver en la playera</button>
@@ -281,6 +259,17 @@
           <img id="impPrev" alt="Vista previa del archivo para imprimir" title="Toca para acercar o alejar" style="display:block;width:100%;cursor:zoom-in">
         </div>
         <p class="mini" id="impInfo" style="margin-top:6px">Tamaño real del diseño en la playera, 300 DPI, fondo transparente.</p>
+        <p id="impAviso" class="mini" hidden style="margin-top:6px;color:#b45309;font-weight:700"></p>
+        <details style="margin-top:8px;font-size:12.5px;color:#334">
+          <summary style="cursor:pointer;font-weight:700">💡 Consejos rápidos</summary>
+          <ul style="margin:6px 0 0 16px;padding:0;line-height:1.45">
+            <li><b>Playera negra</b> y la imagen trae fondo negro o sombras oscuras: usa <b>"Playera oscura"</b>.</li>
+            <li><b>Playera clara</b> o imagen ya sin fondo: usa <b>"Normal"</b>.</li>
+            <li>Deja el punto en <b>Medio</b>. <b>Grueso</b> da un look retro; <b>Fino</b> se nota menos.</li>
+            <li>Antes de descargar, revisa con <b>"Ver en la playera"</b>.</li>
+            <li>Sube imágenes <b>grandes</b> (de 3000 px o más). Si es chica, sale borrosa al imprimir.</li>
+          </ul>
+        </details>
       </div>
       <p class="mini" id="tablaPrecios"></p>
     </div>
@@ -921,8 +910,7 @@ function recortar(cv){
    vintage → todo se vuelve puntos; lo claro queda con puntos más chicos. */
 function opcionesImp(){
   const v=id=>document.getElementById(id).value;
-  return {modo:v("impModo"),trama:v("impTrama"),lpi:+v("impLpi"),ang:+v("impAng"),
-          bri:+v("impBri")/100,con:+v("impCon")/100,tinta:v("impTinta"),color:v("impColor")};
+  return {modo:v("impModo"),trama:"redondo",lpi:+v("impLpi"),ang:22.5,bri:0,con:0,tinta:"orig",color:"#ffffff"};
 }
 function semitono(cv,o){
   const x=cv.getContext("2d"),W=cv.width,H=cv.height;
@@ -936,6 +924,7 @@ function semitono(cv,o){
     const lum=(.2126*p[k]+.7152*p[k+1]+.0722*p[k+2])/255;
     let c;
     if(o.modo==="dtf"||o.modo==="no") c=a;
+    else if(o.modo==="oscura"){ const L=(lum*255-16)/(100-16); c=a*(L<0?0:L>1?1:L); }
     else if(o.modo==="vintage") c=a*(1-.6*lum);
     else if(o.modo==="luz") c=a*lum;
     else c=a*(1-lum);
@@ -1056,6 +1045,18 @@ document.getElementById("fondoSel").onchange=aplicarFondo;
 document.getElementById("fondoFuerza").onchange=aplicarFondo;
 
 let ultimaImp=null, enPlayera=false, gHT=null;
+/* avisa si una imagen es muy chica para el tamaño en que va impresa */
+function avisoCalidad(){
+  const M=MODELOS[modelo], av=document.getElementById("impAviso");
+  let peor=999;
+  capas.forEach(l=>{
+    if(l.tipo!=="image"||!l.img||/\.svg/i.test(l.srcOrig||l.src)) return;
+    const pulg=(l.w*l.esc)/M.ppi; if(pulg<=0) return;
+    const dpi=(l.img.naturalWidth||l.img.width)/pulg; if(dpi<peor) peor=dpi;
+  });
+  if(peor<150){ av.hidden=false; av.textContent=`⚠️ La imagen es chica para ese tamaño (≈${Math.round(peor)} DPI). Puede salir borrosa: pide una imagen más grande o ponla más chica.`; }
+  else av.hidden=true;
+}
 function ponerEnPlayera(t){
   if(!gHT){ gHT=el("g",{"pointer-events":"none"}); gCapas.parentNode.insertBefore(gHT,gCapas.nextSibling); }
   gHT.innerHTML="";
@@ -1090,6 +1091,7 @@ function generarImpresion(listo){
       semitono(t,opcionesImp());
       t._mundo={x:b.x1-pad+t._x1/k, y:b.y1-pad+t._y1/k, w:t.width/k, h:t.height/k};
       ultimaImp=t;
+      avisoCalidad();
       mostrarPrevia(t);
       if(enPlayera) ponerEnPlayera(t);
       listo(t);
@@ -1135,29 +1137,10 @@ document.getElementById("bEnPlayera").onclick=e=>{
   elegir(null); enPlayera=true; e.target.textContent="✏️ Volver a editar"; e.target.classList.add("azul");
   generarImpresion(()=>{});
 };
-const IMP_NORMAL={impModo:"dtf",impTrama:"redondo",impLpi:35,impAng:22.5,impBri:0,impCon:0,impTinta:"orig",impColor:"#ffffff"};
-function etiquetasImp(){
-  const v=id=>document.getElementById(id).value;
-  document.getElementById("vLpi").textContent=v("impLpi")+" lpi"+(+v("impLpi")<=25?" (grueso)":+v("impLpi")>=45?" (fino)":"");
-  document.getElementById("vAng").textContent=v("impAng")+"°";
-  document.getElementById("vBri").textContent=v("impBri");
-  document.getElementById("vCon").textContent=v("impCon");
-}
 let tRe=null;
-Object.keys(IMP_NORMAL).forEach(id=>{
-  const e=document.getElementById(id);
-  e.addEventListener("input",etiquetasImp);
-  e.addEventListener("change",()=>{
-    etiquetasImp();
-    if(!document.getElementById("prevBox").hidden||enPlayera){ clearTimeout(tRe); tRe=setTimeout(()=>generarImpresion(()=>{}),150); }
-  });
-});
-document.getElementById("impReset").onclick=()=>{
-  Object.entries(IMP_NORMAL).forEach(([id,v])=>document.getElementById(id).value=v);
-  etiquetasImp();
-  if(!document.getElementById("prevBox").hidden||enPlayera) generarImpresion(()=>{});
-};
-etiquetasImp();
+["impModo","impLpi"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{
+  if(!document.getElementById("prevBox").hidden||enPlayera){ clearTimeout(tRe); tRe=setTimeout(()=>generarImpresion(()=>{}),150); }
+}));
 
 document.getElementById("rModelo").textContent=MODELOS.caballero.nombre;
 renderColores();renderTallas();pintarPrenda();precio();ayuda();
