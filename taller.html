@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="description" content="Diseña tu playera en línea: sube tu foto o escribe tu texto, mira cómo queda y pídela por WhatsApp. Feher, centro de Veracruz.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ciberfeher.mx/taller.html">
+<meta property="og:title" content="Taller de Playeras Feher | Diseña la tuya para Navidad">
+<meta property="og:description" content="Sube tu foto o escribe tu texto, mira cómo queda y pídela por WhatsApp. Pedidos para Navidad hasta el 20 de diciembre.">
+<meta property="og:image" content="https://ciberfeher.mx/img/cf-43255385d4.jpg">
+<meta property="og:locale" content="es_MX">
 <title>Taller de Playeras Feher</title>
 <style>
   :root{
@@ -133,6 +140,7 @@
   <div class="pill">Fotos reales de la prenda · Algodón peinado 150 g · DTF full color</div>
 </header>
 
+<div class="avisoNav" data-hasta="2026-12-25" style="background:#0E1B3D;color:#fff;text-align:center;padding:9px 14px;font:700 14px/1.35 system-ui,sans-serif">🎄 Pedidos para Navidad hasta el <b style="color:#FFC93C">domingo 20 de diciembre</b>. Apartas con el 50% de anticipo.</div>
 <div class="wrap">
 
   <div class="visor">
@@ -1470,6 +1478,15 @@ let tRe=null;
 document.getElementById("rModelo").textContent=MODELOS.caballero.nombre;
 renderColores();renderTallas();pintarPrenda();precio();ayuda();
 capaImagen("img/marca/tinta-azul.svg","pecho",true);
+</script>
+<script>
+/* Aviso de temporada y texto precargado desde la página principal (?texto=...) */
+(function(){
+  try{var hoy=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City"}).format(new Date());
+    document.querySelectorAll("[data-hasta]").forEach(function(el){if(hoy>el.getAttribute("data-hasta"))el.remove();});}catch(e){}
+  try{var tx=new URLSearchParams(location.search).get("texto");var inp=document.getElementById("txtIn");
+    if(tx&&inp){inp.value=tx.slice(0,40);}}catch(e){}
+})();
 </script>
 </body>
 </html>
