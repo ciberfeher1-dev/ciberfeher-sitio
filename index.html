@@ -852,15 +852,26 @@ body:not(.cf-home-mode) #cf-playeras{display:none}
       <h3>Precio por pieza</h3>
       <div class="cfx-tabla">
         <table>
-          <thead><tr><th>Piezas</th><th>Unisex</th><th>Dama</th><th>Sudadera</th></tr></thead>
+          <thead><tr><th>Piezas</th><th>Unisex</th><th>Dama</th><th>Infantil</th><th>Sudadera</th></tr></thead>
           <tbody id="cfxTabla"></tbody>
         </table>
       </div>
       <ul class="cfx-notas">
-        <li>Algodón peinado 150 g. Tallas CH a XXL.</li>
+        <li>Adulto: algodón peinado 150 g, tallas CH a XXL. Infantil unisex: algodón 165 g, de 3 a 5 años.</li>
         <li>El precio incluye un diseño al frente. Espalda o manga se cotiza aparte.</li>
         <li>Para negocio o equipo: desde 25 piezas el precio baja todavía más.</li>
       </ul>
+      <details class="cfx-medidas" style="margin-top:10px;font-size:14px">
+        <summary style="cursor:pointer;font-weight:700">Medidas de la playera infantil</summary>
+        <table style="width:100%;border-collapse:collapse;margin-top:8px;text-align:center">
+          <thead><tr><th>Edad</th><th>Talla</th><th>Ancho</th><th>Largo</th></tr></thead>
+          <tbody>
+            <tr><td>3 años</td><td>XXS</td><td>36 cm</td><td>46 cm</td></tr>
+            <tr><td>4-5 años</td><td>XS</td><td>38 cm</td><td>48 cm</td></tr>
+          </tbody>
+        </table>
+        <p style="margin:6px 0 0;font-size:13px">Ancho de axila a axila; largo del hombro al borde. La edad es aproximada: si dudas, mide una playera que ya le quede.</p>
+      </details>
     </div>
     <div class="cfx-card cfx-calc">
       <h3>Calcula tu pedido</h3>
@@ -972,7 +983,7 @@ body:not(.cf-home-mode) #cf-playeras{display:none}
           <option value="#FFFFFF">Blanco</option><option value="#111827">Negro</option><option value="#173B79">Azul marino</option><option value="#D92D20">Rojo</option><option value="#FFD33D">Amarillo</option><option value="#16834A">Verde</option>
         </select>
         <div class="designer-two">
-          <div><label for="playeraSize">4. Talla</label><select id="playeraSize"><option>CH</option><option selected>M</option><option>G</option><option>XL</option><option>XXL</option></select></div>
+          <div><label for="playeraSize">4. Talla</label><select id="playeraSize"></select></div>
           <div><label for="playeraQty">Cantidad</label><input id="playeraQty" type="number" min="1" max="20" value="1"></div>
         </div>
         <div class="designer-price"><span>Precio por pieza</span><b id="designerPrice">$250 c/u</b></div>
@@ -1250,6 +1261,7 @@ let DATA = [
 {cat:"Playeras y stickers", items:[
   {n:"Playera personalizada — diséñala tú", p:250, d:"Algodón peinado 150 g. Sube tu foto o escribe tu texto y mira cómo queda antes de pedirla. 2 piezas a $200 c/u, 5 a $185, 10 o más a $175.", badge:"Diseña en línea", link:"#disenador"},
   {n:"Playera dama personalizada", p:260, d:"Corte silueta, algodón peinado 150 g. 2 piezas a $210 c/u, 5 a $195, 10 o más a $185.", link:"#disenador"},
+  {n:"Playera infantil unisex personalizada", p:200, d:"Para niñas y niños de 3 a 5 años. Algodón 165 g. $200 por pieza.", link:"#disenador"},
   {n:"Playeras para negocio o equipo", p:175, d:"Precio por pieza a partir de 10. Con tu logo. Espalda o manga se cotiza aparte."},
   {n:"Sudadera estampada", p:450, d:"Con tu diseño. Tallas de niño y adulto."},
   {n:"Taza personalizada", p:150, d:"Con foto, nombre o logo. Buen regalo."},
@@ -1592,6 +1604,8 @@ const playeraByName=(name)=>{
   return {item:{n:"Playera personalizada",p:250},cat:"Playeras y stickers"};
 };
 let activeShirtProduct=playeraByName();
+const TALLAS_ADULTO=["CH","M","G","XL","XXL"], TALLAS_NINO=["3 años","4-5 años"];
+ponerTallasPlayera();
 function wrapPlayeraText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
   const words=String(text||"").trim().split(/\s+/).filter(Boolean);let line="",lines=[];
   for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}
@@ -1619,12 +1633,16 @@ function dibujarPlayera(){
   if(phrase){const dark=["#111827","#173B79","#16834A"].includes(color);ctx.fillStyle=dark?"#fff":"#14234a";ctx.textAlign="center";ctx.font="800 24px Arial";wrapPlayeraText(ctx,phrase,360,560,188,30,2);}
   ctx.textAlign="center";ctx.fillStyle=color.toLowerCase()==="#111827"?"#fff":"#20304d";ctx.globalAlpha=.55;ctx.font="700 12px Arial";ctx.fillText("CIBER FEHER",360,700);ctx.globalAlpha=1;
 }
+function tipoPlayera(){const n=activeShirtProduct?.item?.n||"";return /infantil|niño/i.test(n)?"nino":(/dama/i.test(n)?"dama":"caballero");}
+function ponerTallasPlayera(){
+  const sel=document.getElementById("playeraSize"), ts=tipoPlayera()==="nino"?TALLAS_NINO:TALLAS_ADULTO;
+  sel.innerHTML=ts.map((t,i)=>"<option"+(i===1?" selected":"")+">"+t+"</option>").join("");
+}
 function precioPlayeraActual(){
   const qty=Math.max(1,Math.min(20,Number(document.getElementById("playeraQty").value)||1));
-  const base=Number(activeShirtProduct?.item?.p)||250;
-  const dama=/dama/i.test(activeShirtProduct?.item?.n||"");
-  const unit=qty>=10?(dama?185:175):(qty>=2?(dama?210:200):base);
-  const tier=qty>=10?"Tarifa por volumen: 10 piezas o más":(qty>=2?"Tarifa por paquete: de 2 a 9 piezas":"Precio de una pieza");
+  const TAR={caballero:[250,200,185,175],dama:[260,210,195,185],nino:[200,200,200,200]}[tipoPlayera()];
+  const unit=qty>=10?TAR[3]:(qty>=5?TAR[2]:(qty>=2?TAR[1]:TAR[0]));
+  const tier=tipoPlayera()==="nino"?"Precio por pieza":qty>=10?"Tarifa por volumen: 10 piezas o más":(qty>=2?"Tarifa por paquete: de 2 a 9 piezas":"Precio de una pieza");
   return {qty,unit,tier};
 }
 function actualizarPrecioPlayera(){
@@ -1634,6 +1652,7 @@ function actualizarPrecioPlayera(){
 }
 function abrirDisenador(nombre){
   activeShirtProduct=playeraByName(nombre);
+  ponerTallasPlayera();
   if(nombre && /dama/i.test(nombre)) document.getElementById("playeraText").value="";
   actualizarPrecioPlayera();
   designerModal.classList.add("open");designerModal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";dibujarPlayera();
@@ -1960,6 +1979,7 @@ document.getElementById('cfCartCount')?.classList.add('ready');
   var PRENDAS=[
     {id:"caballero",nombre:"Playera unisex",corto:"Unisex",t:[250,200,185,175,160,150]},
     {id:"dama",nombre:"Playera dama",corto:"Dama",t:[260,210,195,185,170,158]},
+    {id:"nino",nombre:"Playera infantil unisex",corto:"Infantil",t:[200,200,200,200,200,200]},
     {id:"sudadera",nombre:"Sudadera estampada",corto:"Sudadera",t:[450,450,450,450,450,450]}
   ];
   var tb=document.getElementById("cfxTabla"),seg=document.getElementById("cfxPrenda");

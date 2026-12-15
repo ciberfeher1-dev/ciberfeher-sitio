@@ -122,6 +122,10 @@
   .tallas{display:grid;gap:7px}
   .tallas .btn{padding:11px 0;text-align:center;font-size:13px}
   .tallas .btn.on{background:var(--azul);border-color:var(--azul);color:#fff}
+  .tallas .btn small{display:block;font-size:10.5px;font-weight:400;opacity:.75}
+  #medNino{margin-top:10px;font-size:12.5px}
+  #medNino table{width:100%;border-collapse:collapse;margin-top:6px}
+  #medNino th,#medNino td{border:1px solid var(--linea);padding:4px 5px;text-align:center}
 
   .cant{display:flex;align-items:center;border:1.5px solid var(--linea);border-radius:12px;
     overflow:hidden;width:fit-content;margin-top:10px;background:#fff}
@@ -303,6 +307,17 @@
     <div class="panel">
       <div class="paso"><div class="num">4</div><h2>Talla y cantidad</h2></div>
       <div class="tallas" id="tallas"></div>
+      <div id="medNino" hidden>
+        <b>Medidas de la playera infantil unisex</b> (en cm, puede variar ±2.5 cm)
+        <table>
+          <thead><tr><th>Edad</th><th>Talla</th><th>Ancho</th><th>Largo</th></tr></thead>
+          <tbody>
+            <tr><td>3 años</td><td>XXS</td><td>36</td><td>46</td></tr>
+            <tr><td>4-5 años</td><td>XS</td><td>38</td><td>48</td></tr>
+          </tbody>
+        </table>
+        <small class="nota" style="display:block;margin-top:4px">Ancho: de axila a axila. Largo: del hombro al borde de abajo. La edad es aproximada: si dudas, mide una playera que ya le quede.</small>
+      </div>
       <div class="cant">
         <button id="menos">−</button>
         <input type="number" id="qty" value="1" min="1" max="999">
@@ -448,7 +463,8 @@ const PRECIOS = {
   caballero:[{min:1,precio:250},{min:2,precio:200},{min:5,precio:185},
              {min:10,precio:175},{min:25,precio:160},{min:50,precio:150}],
   dama:     [{min:1,precio:260},{min:2,precio:210},{min:5,precio:195},
-             {min:10,precio:185},{min:25,precio:170},{min:50,precio:158}]
+             {min:10,precio:185},{min:25,precio:170},{min:50,precio:158}],
+  nino:     [{min:1,precio:200}]  /* precio fijo; sin descuento por volumen por ahora */
 };
 const RECARGO_TALLA = { "XG":0, "XXL":15 };
 
@@ -464,8 +480,18 @@ const MODELOS = {
     ppi:22, cuello:88, centro:360, sube:0 },
   dama:{ nombre:"Dama", sub:"Modelo 4513 · corte silueta",
     tallas:["CH","M","G","XG"], print:{x:208,y:125,w:303,h:303},
-    ppi:22, cuello:92, centro:360, sube:.5 }
+    ppi:22, cuello:92, centro:360, sube:.5 },
+  /* niño: usa las fotos de caballero. La playera real es ~75% del tamaño,
+     así que cada pulgada ocupa más pixeles (ppi) y las posiciones rápidas
+     se hacen 75% del tamaño (escala). */
+  nino:{ nombre:"Infantil", sub:"Unisex · de 3 a 5 años",
+    tallas:["3","4-5"],
+    letra:{"3":"XXS","4-5":"XS"},
+    print:{x:208,y:132,w:303,h:303},
+    ppi:29.3, cuello:88, centro:360, sube:0, escala:.75, fotos:"caballero" }
 };
+/* talla como se lee en el pedido */
+const tallaTexto = ()=>{ const M=MODELOS[modelo]; return M.letra ? talla+" años ("+M.letra[talla]+")" : talla; };
 
 /* 4) COLORES.
       Todos se pintan sobre la MISMA foto real, recoloreada conservando
@@ -575,7 +601,7 @@ function pintarPrenda(){
   ajustarMezcla();
   document.getElementById("nombreColor").innerHTML="Color elegido: <b>"+color.name+"</b>";
   document.getElementById("rColor").textContent=color.name;
-  const url=foto(color.foto && color.foto[modelo]);
+  const url=foto(color.foto && color.foto[MODELOS[modelo].fotos||modelo]);
   if(url){ mostrarFoto(url); return; }
   imgEl.style.display="none"; teeA.style.display=""; teeB.style.display="";
   teeA.setAttribute("fill",color.hex); fotoImg=null; pintarGuia();
@@ -854,7 +880,7 @@ Object.keys(MODELOS).forEach((k,i)=>{
 const cWrap=document.getElementById("colores");
 function renderColores(){
   cWrap.innerHTML="";
-  const disp=COLORES.filter(c=>foto(c.foto && c.foto[modelo]));
+  const disp=COLORES.filter(c=>foto(c.foto && c.foto[MODELOS[modelo].fotos||modelo]));
   if(disp.indexOf(color)<0) color=disp[0];
   disp.forEach(c=>{
     const b=document.createElement("button");
@@ -872,12 +898,17 @@ function renderColores(){
 const tWrap=document.getElementById("tallas");
 function renderTallas(){
   tWrap.innerHTML="";
+  document.getElementById("medNino").hidden = !MODELOS[modelo].letra;
+  const pg=document.getElementById("pGrande"), cmG=Math.round(35*(MODELOS[modelo].escala||1));
+  pg.textContent="Grande "+cmG+" cm";
+  pg.title="Imagen grande tipo cómic o póster: "+cmG+" × "+cmG+" cm, empieza "+Math.round(5*(MODELOS[modelo].escala||1))+" cm bajo el cuello";
   const ts=MODELOS[modelo].tallas;
   if(!ts.includes(talla)) talla=ts[1]||ts[0];
   tWrap.style.gridTemplateColumns=`repeat(${ts.length},1fr)`;
   ts.forEach(s=>{
     const b=document.createElement("button");
-    b.className="btn"+(s===talla?" on":"");b.textContent=s;
+    b.className="btn"+(s===talla?" on":"");
+    if(MODELOS[modelo].letra){ b.innerHTML=s+"<small>años</small>"; } else b.textContent=s;
     b.onclick=()=>{talla=s;tWrap.querySelectorAll(".btn").forEach(x=>x.classList.remove("on"));
       b.classList.add("on");precio();};
     tWrap.appendChild(b);
@@ -974,6 +1005,7 @@ function colocar(anchoIn, altoIn, bajaIn, corrimientoIn, capa){
   const l = capa || sel;
   if(!l) return;
   const M=MODELOS[modelo];
+  const k=M.escala||1; anchoIn*=k; altoIn*=k; bajaIn*=k; corrimientoIn=(corrimientoIn||0)*k;
   const guardaSel=sel; sel=l;
   l.rot=0; aplicar(l);
   let b; try{ b=l.g.getBBox(); }catch(e){ sel=guardaSel; return; }
@@ -1040,7 +1072,7 @@ function unitario(q,s,m){
 }
 function precio(){
   cant=Math.max(1,+qIn.value||1);
-  document.getElementById("rTalla").textContent=talla;
+  document.getElementById("rTalla").textContent=tallaTexto();
   document.getElementById("rCant").textContent=cant+(cant===1?" pieza":" piezas");
   const tEl=document.getElementById("rTotal"),nEl=document.getElementById("rNota"),
         tabla=document.getElementById("tablaPrecios");
@@ -1053,10 +1085,10 @@ function precio(){
   const u=unitario(cant,talla,modelo);
   tEl.textContent="$"+(u*cant).toLocaleString("es-MX");
   const t=PRECIOS[modelo],sig=t.find(e=>cant<e.min);
-  nEl.textContent="$"+u+" c/u"+(sig?` · a ${sig.min} pzas baja a $${sig.precio}`:" · mejor precio aplicado");
+  nEl.textContent="$"+u+" c/u"+(sig?` · a ${sig.min} pzas baja a $${sig.precio}`:(t.length>1?" · mejor precio aplicado":""));
   tabla.innerHTML="<b>Precios por volumen</b><br>"+t.map((e,i)=>
     (t[i+1]?`${e.min}–${t[i+1].min-1}`:`${e.min}+`)+" pzas · $"+e.precio).join("<br>")
-    +(RECARGO_TALLA.XXL?"<br>Talla XXL · +$"+RECARGO_TALLA.XXL:"");
+    +(RECARGO_TALLA.XXL&&MODELOS[modelo].tallas.includes("XXL")?"<br>Talla XXL · +$"+RECARGO_TALLA.XXL:"");
 }
 
 /* ---------- pedido por WhatsApp: texto + imágenes ---------- */
@@ -1064,7 +1096,7 @@ function textoPedido(junto){
   const L=["Hola, quiero pedir playeras personalizadas:",""];
   L.push("• Modelo: "+MODELOS[modelo].nombre+" ("+MODELOS[modelo].sub.replace("Modelo ","")+")");
   L.push("• Color: "+color.name);
-  L.push("• Talla: "+talla);
+  L.push("• Talla: "+tallaTexto());
   L.push("• Cantidad: "+cant);
   const im=capas.filter(c=>c.tipo==="image");
   const mias=im.filter(c=>!c.listo), tienda=im.filter(c=>c.listo);
