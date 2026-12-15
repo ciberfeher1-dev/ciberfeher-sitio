@@ -158,10 +158,11 @@
     </div>
     <div class="pie">
       <div class="txt" id="ayuda">Sube una imagen o escribe un texto para empezar.</div>
-      <button class="btn chico" id="pGrande" disabled title="Lo más grande que cabe en la plancha: 35 × 35 cm">Grande 35 cm</button>
-      <button class="btn chico" id="pFrente" disabled title="11 in de ancho, 3 in bajo el cuello">Frente completo</button>
-      <button class="btn chico" id="pPecho" disabled title="9 in de ancho, 2.75 in bajo el cuello">Centro de pecho</button>
-      <button class="btn chico" id="pBolsillo" disabled title="3.5 in de ancho, lado izquierdo">Bolsillo</button>
+      <button class="btn chico" id="pGrande" disabled title="Imagen grande tipo cómic o póster: 35 × 35 cm, empieza 5 cm bajo el cuello">Grande 35 cm</button>
+      <button class="btn chico" id="pFrente" disabled title="Logo o personaje: 28 cm de ancho, empieza 6 cm bajo el cuello">Frente completo</button>
+      <button class="btn chico" id="pAlto" disabled title="Frase o nombre corto justo debajo del cuello: hasta 25 cm de ancho, 2.5 cm bajo el cuello">Bajo el cuello</button>
+      <button class="btn chico" id="pPecho" disabled title="Frase o logo mediano: 23 cm de ancho, 7.5 cm bajo el cuello">Centro de pecho</button>
+      <button class="btn chico" id="pBolsillo" disabled title="Logo chico de empresa o escuela: 9 cm, lado del corazón">Bolsillo</button>
       <button class="btn chico" id="bCentrar" disabled>Centrar</button>
       <button class="btn chico" id="bQuitar" disabled title="Borra la imagen o texto seleccionado">🗑 Quitar</button>
       <select id="fondoSel" disabled title="Para imágenes con fondo: quítalo para que se vea la tela" style="flex:0 0 auto;padding:7px 9px;font-size:12.5px;font-weight:600">
@@ -195,6 +196,17 @@
       <button class="btn chico azul" id="bVista">Ver como queda</button>
     </div>
     <div class="aviso" id="aviso"></div>
+    <details style="margin:8px 14px 12px;font-size:13px;color:#33415c">
+      <summary style="cursor:pointer;font-weight:700">📏 ¿Dónde va cada diseño?</summary>
+      <ul style="margin:6px 0 0;padding-left:18px;line-height:1.5">
+        <li><b>Grande 35 cm</b> — personajes, cómic, póster o fotos (tipo Marvel o Mujer Maravilla). Empieza unos <b>5 cm bajo el cuello</b>.</li>
+        <li><b>Frente completo</b> — un logo o personaje solo, redondo o cuadrado. 28 cm de ancho, <b>6 cm bajo el cuello</b>.</li>
+        <li><b>Bajo el cuello</b> — una frase o nombre corto en una línea, casi pegado al cuello (2.5 cm).</li>
+        <li><b>Centro de pecho</b> — frases de 2 o 3 renglones o logos medianos. 23 cm de ancho, 7.5 cm abajo.</li>
+        <li><b>Bolsillo</b> — logo chico de empresa, escuela o negocio, del lado del corazón. 9 cm.</li>
+      </ul>
+      <p style="margin:6px 0 0">💡 Truco: frase arriba + imagen abajo (como “IT'S A WOMAN'S WORLD”). Usa <b>Bajo el cuello</b> para el texto y <b>Frente completo</b> para la imagen. En la de <b>dama</b> todo sube un poquito solo, porque el torso es más corto.</p>
+    </details>
   </div>
 
   <div>
@@ -442,15 +454,16 @@ const RECARGO_TALLA = { "XG":0, "XXL":15 };
 /* 3) MODELOS — "print" es el área de estampado sobre la foto */
 const MODELOS = {
   /* ppi  = pixeles del lienzo por pulgada real de la prenda
-     cuello = altura (y) de la costura del cuello
+     cuello = altura (y) de la costura del cuello AL FRENTE (medida sobre la foto)
+     sube   = pulgadas que se sube todo en la de dama (torso más corto)
      centro = eje vertical de la prenda
      Ajusta estos tres si cambias las fotos. */
   caballero:{ nombre:"Caballero", sub:"Modelo 4502 · corte recto",
-    tallas:["CH","M","G","XG","XXL"], print:{x:208,y:196,w:303,h:303},
-    ppi:22, cuello:150, centro:360 },
+    tallas:["CH","M","G","XG","XXL"], print:{x:208,y:132,w:303,h:303},
+    ppi:22, cuello:88, centro:360, sube:0 },
   dama:{ nombre:"Dama", sub:"Modelo 4513 · corte silueta",
-    tallas:["CH","M","G","XG"], print:{x:208,y:178,w:303,h:303},
-    ppi:22, cuello:136, centro:360 }
+    tallas:["CH","M","G","XG"], print:{x:208,y:125,w:303,h:303},
+    ppi:22, cuello:92, centro:360, sube:.5 }
 };
 
 /* 4) COLORES.
@@ -597,7 +610,7 @@ function marco(){
 function elegir(l){
   if(l&&typeof enPlayera!=="undefined"&&enPlayera) quitarDePlayera();
   sel=l;
-  ["bCentrar","bQuitar","pGrande","pFrente","pPecho","pBolsillo"].forEach(id=>document.getElementById(id).disabled=!l);
+  ["bCentrar","bQuitar","pGrande","pFrente","pAlto","pPecho","pBolsillo"].forEach(id=>document.getElementById(id).disabled=!l);
   const fs=document.getElementById("fondoSel");
   fs.disabled=!(l&&l.tipo==="image"); fs.value=(l&&l.fondo)||"orig";
   document.getElementById("fuerzaBox").hidden = fs.disabled || fs.value==="orig";
@@ -633,7 +646,7 @@ function capaImagen(src,pos,listo){
     g.appendChild(el("image",{href:src,x:-w/2,y:-h/2,width:w,height:h,preserveAspectRatio:"none"}));
     const l={tipo:"image",listo:!!listo,src,img,w,h,x:p.x+p.w/2,y:p.y+p.h/2,esc:1,rot:0,g};
     gCapas.appendChild(g);capas.push(l);aplicar(l);
-    if(pos==="pecho") colocar(9,9,2.75,0,l); else colocar(11,11,3,0,l);
+    if(pos==="pecho") colocar(9,9,3,0,l); else colocar(11,11,2.5,0,l);
     elegir(l);
   };
   img.onerror=()=>alert("No se pudo cargar esa imagen. Intenta con otro archivo.");
@@ -970,16 +983,19 @@ function colocar(anchoIn, altoIn, bajaIn, corrimientoIn, capa){
   sel=guardaSel;
   const sl=l;
   const cx=M.centro + (corrimientoIn||0)*M.ppi;
-  const top=M.cuello + bajaIn*M.ppi;
+  const top=M.cuello + Math.max(.5,bajaIn-(M.sube||0))*M.ppi;
   sl.x = cx  - (b.x+b.width/2)*sl.esc;
   sl.y = top - b.y*sl.esc;
   aplicar(sl);
 }
-document.getElementById("pFrente").onclick   =()=>colocar(11, 11,  3,    0);
+document.getElementById("pFrente").onclick   =()=>colocar(11, 11,  2.5,  0);
 /* plancha de Ciber Feher: 35 × 35 cm (13.78 in) */
-document.getElementById("pGrande").onclick   =()=>colocar(13.78, 13.78, 2.2, 0);
-document.getElementById("pPecho").onclick    =()=>colocar(9,  4.5, 2.75, 0);
-document.getElementById("pBolsillo").onclick =()=>colocar(3.5,3.5, 2.75, -3.75);
+/* medidas en pulgadas, desde la costura del cuello al frente (la de dama sube 0.5 in sola) */
+document.getElementById("pGrande").onclick   =()=>colocar(13.78, 13.78, 2,   0);   // 35 cm, 5 cm abajo
+document.getElementById("pAlto").onclick     =()=>colocar(10,   2.5,   1,   0);   // 25 cm, 2.5 cm abajo
+document.getElementById("pPecho").onclick    =()=>colocar(9,    4.5,   3,   0);   // 23 cm, 7.5 cm abajo
+// el bolsillo va del lado del corazón de quien la usa = a la DERECHA en la foto
+document.getElementById("pBolsillo").onclick =()=>colocar(3.5,  3.5,   3,   3.75);
 document.getElementById("bQuitar").onclick=()=>{
   if(!sel)return;sel.g.remove();capas=capas.filter(c=>c!==sel);elegir(null);
 };
