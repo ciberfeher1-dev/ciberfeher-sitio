@@ -308,17 +308,15 @@
       <div class="paso"><div class="num">4</div><h2>Talla y cantidad</h2></div>
       <div class="tallas" id="tallas"></div>
       <div id="medNino" hidden>
-        <b>Medidas de la playera de niño</b> (en cm, puede variar ±2.5 cm)
+        <b>Medidas de la playera infantil unisex</b> (en cm, puede variar ±2.5 cm)
         <table>
           <thead><tr><th>Edad</th><th>Talla</th><th>Ancho</th><th>Largo</th></tr></thead>
           <tbody>
+            <tr><td>3 años</td><td>XXS</td><td>36</td><td>46</td></tr>
             <tr><td>4-5 años</td><td>XS</td><td>38</td><td>48</td></tr>
-            <tr><td>6-8 años</td><td>S</td><td>41</td><td>51</td></tr>
-            <tr><td>10-12 años</td><td>M</td><td>43</td><td>56</td></tr>
-            <tr><td>14-16 años</td><td>L</td><td>46</td><td>61</td></tr>
           </tbody>
         </table>
-        <small class="nota" style="display:block;margin-top:4px">Ancho: de axila a axila. Largo: del hombro al borde de abajo. La edad es aproximada: si dudas, mide una playera que ya le quede. Para más grandes, usa la de caballero talla CH.</small>
+        <small class="nota" style="display:block;margin-top:4px">Ancho: de axila a axila. Largo: del hombro al borde de abajo. La edad es aproximada: si dudas, mide una playera que ya le quede.</small>
       </div>
       <div class="cant">
         <button id="menos">−</button>
@@ -484,14 +482,14 @@ const MODELOS = {
   dama:{ nombre:"Dama", sub:"Modelo 4513 · corte silueta",
     tallas:["CH","M","G","XG"], print:{x:208,y:125,w:303,h:303},
     ppi:22, cuello:92, centro:360, sube:.5 },
-  /* niño: usa las fotos de caballero. La playera real es ~80% del tamaño,
+  /* niño: usa las fotos de caballero. La playera real es ~75% del tamaño,
      así que cada pulgada ocupa más pixeles (ppi) y las posiciones rápidas
-     se hacen 80% más chicas (escala). */
-  nino:{ nombre:"Niño", sub:"Modelo 4850 · tallas por edad",
-    tallas:["4-5","6-8","10-12","14-16"],
-    letra:{"4-5":"XS","6-8":"S","10-12":"M","14-16":"L"},
+     se hacen 75% del tamaño (escala). */
+  nino:{ nombre:"Infantil", sub:"Unisex · de 3 a 5 años",
+    tallas:["3","4-5"],
+    letra:{"3":"XXS","4-5":"XS"},
     print:{x:208,y:132,w:303,h:303},
-    ppi:27.5, cuello:88, centro:360, sube:0, escala:.8, fotos:"caballero" }
+    ppi:29.3, cuello:88, centro:360, sube:0, escala:.75, fotos:"caballero" }
 };
 /* talla como se lee en el pedido */
 const tallaTexto = ()=>{ const M=MODELOS[modelo]; return M.letra ? talla+" años ("+M.letra[talla]+")" : talla; };
