@@ -1606,6 +1606,7 @@ const playeraByName=(name)=>{
   return {item:{n:"Playera personalizada",p:250},cat:"Playeras y stickers"};
 };
 let activeShirtProduct=playeraByName();
+const TALLAS_ADULTO=["CH","M","G","XL","XXL"], TALLAS_NINO=["4-5 años","6-8 años","10-12 años","14-16 años"];
 ponerTallasPlayera();
 function wrapPlayeraText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
   const words=String(text||"").trim().split(/\s+/).filter(Boolean);let line="",lines=[];
@@ -1634,7 +1635,6 @@ function dibujarPlayera(){
   if(phrase){const dark=["#111827","#173B79","#16834A"].includes(color);ctx.fillStyle=dark?"#fff":"#14234a";ctx.textAlign="center";ctx.font="800 24px Arial";wrapPlayeraText(ctx,phrase,360,560,188,30,2);}
   ctx.textAlign="center";ctx.fillStyle=color.toLowerCase()==="#111827"?"#fff":"#20304d";ctx.globalAlpha=.55;ctx.font="700 12px Arial";ctx.fillText("CIBER FEHER",360,700);ctx.globalAlpha=1;
 }
-const TALLAS_ADULTO=["CH","M","G","XL","XXL"], TALLAS_NINO=["4-5 años","6-8 años","10-12 años","14-16 años"];
 function tipoPlayera(){const n=activeShirtProduct?.item?.n||"";return /niño/i.test(n)?"nino":(/dama/i.test(n)?"dama":"caballero");}
 function ponerTallasPlayera(){
   const sel=document.getElementById("playeraSize"), ts=tipoPlayera()==="nino"?TALLAS_NINO:TALLAS_ADULTO;
