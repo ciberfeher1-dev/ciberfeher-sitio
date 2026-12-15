@@ -902,6 +902,9 @@ const tWrap=document.getElementById("tallas");
 function renderTallas(){
   tWrap.innerHTML="";
   document.getElementById("medNino").hidden = !MODELOS[modelo].letra;
+  const pg=document.getElementById("pGrande"), cmG=Math.round(35*(MODELOS[modelo].escala||1));
+  pg.textContent="Grande "+cmG+" cm";
+  pg.title="Imagen grande tipo cómic o póster: "+cmG+" × "+cmG+" cm, empieza "+Math.round(5*(MODELOS[modelo].escala||1))+" cm bajo el cuello";
   const ts=MODELOS[modelo].tallas;
   if(!ts.includes(talla)) talla=ts[1]||ts[0];
   tWrap.style.gridTemplateColumns=`repeat(${ts.length},1fr)`;
@@ -1088,7 +1091,7 @@ function precio(){
   nEl.textContent="$"+u+" c/u"+(sig?` · a ${sig.min} pzas baja a $${sig.precio}`:" · mejor precio aplicado");
   tabla.innerHTML="<b>Precios por volumen</b><br>"+t.map((e,i)=>
     (t[i+1]?`${e.min}–${t[i+1].min-1}`:`${e.min}+`)+" pzas · $"+e.precio).join("<br>")
-    +(RECARGO_TALLA.XXL?"<br>Talla XXL · +$"+RECARGO_TALLA.XXL:"");
+    +(RECARGO_TALLA.XXL&&MODELOS[modelo].tallas.includes("XXL")?"<br>Talla XXL · +$"+RECARGO_TALLA.XXL:"");
 }
 
 /* ---------- pedido por WhatsApp: texto + imágenes ---------- */
