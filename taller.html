@@ -1295,7 +1295,7 @@ function fichaPedido(){
         x.fillStyle=/^Total/.test(t)?"#FFD23F":"#fff";
         x.fillText(s,pad,im.height+pad+90+n*lh);
       });
-      ok(cv.toDataURL("image/png"));
+      ok(cv.toDataURL("image/jpeg",0.9));
     };
     im.onerror=()=>ok(v);
     im.src=v;
@@ -1387,16 +1387,33 @@ function vistaPNG(ld){
   x.restore();
   try{return cv.toDataURL("image/png");}catch(err){return null;}
 }
+/* Vista previa del cliente: frente y espalda juntos en una sola imagen JPG, con la medida de cada pieza.
+   El archivo para imprimir (PNG 300 DPI por pieza) sigue solo en el modo admin. */
 function guardarVista(){
   const lds=["frente","espalda"].filter(ld=>deLado(ld).length); if(!lds.length) lds.push(lado);
-  let ok=true;
-  lds.forEach((ld,i)=>setTimeout(()=>{
-    const url=vistaPNG(ld);
-    if(!url){ if(ok) alert("No se pudo generar la imagen. Si agregaste fotos nuevas, guárdalas junto a este archivo."); ok=false; return; }
+  const urls=lds.map(ld=>vistaPNG(ld));
+  if(urls.some(u=>!u)){ alert("No se pudo generar la imagen. Si agregaste fotos nuevas, guárdalas junto a este archivo."); return false; }
+  const nom=c=>c.tipo==="text"?'Texto "'+c.txt+'"':c.listo?"Diseño de la tienda":"Mi imagen";
+  const medida=c=>{ const m=medirCapa(c); return m?m.w.toFixed(1)+" × "+m.h.toFixed(1)+" cm":""; };
+  let n=0; const ims=urls.map(u=>{ const im=new Image(); im.onload=()=>{ if(++n===ims.length) junta(); }; im.src=u; return im; });
+  function junta(){
+    const S=1080, pad=40, lh=40;
+    const filas=lds.map(ld=>deLado(ld).map(c=>nom(c)+(medida(c)?": "+medida(c):"")));
+    const H=S+pad+Math.max(1,...filas.map(f=>f.length))*lh+pad;
+    const cv=document.createElement("canvas"); cv.width=S*lds.length; cv.height=H;
+    const x=cv.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,cv.width,H);
+    ims.forEach((im,i)=>{
+      x.drawImage(im,i*S,0,S,S);
+      x.fillStyle="#1B4FA8"; x.font="800 40px system-ui,Segoe UI,Arial"; x.textAlign="left";
+      x.fillText(lds[i]==="espalda"?"ESPALDA":"FRENTE",i*S+36,64);
+      x.fillStyle="#1d2a44"; x.font="600 28px system-ui,Segoe UI,Arial";
+      filas[i].forEach((t,k)=>{ let s=t; while(x.measureText(s).width>S-pad*2&&s.length>4) s=s.slice(0,-2); x.fillText(s,i*S+pad,S+pad+k*lh+10); });
+    });
+    if(lds.length>1){ x.fillStyle="#e3e8f2"; x.fillRect(S-1,0,2,H); }
     const a=document.createElement("a");
-    a.download="mi-playera-ciber-feher-"+modelo+"-"+color.name.toLowerCase().replace(/ /g,"-")+(lds.length>1||ld==="espalda"?"-"+ld:"")+".png";
-    a.href=url;document.body.appendChild(a);a.click();a.remove();
-  },i*500));
+    a.download="mi-playera-ciber-feher-"+modelo+"-"+color.name.toLowerCase().replace(/ /g,"-")+".jpg";
+    a.href=cv.toDataURL("image/jpeg",0.9); document.body.appendChild(a); a.click(); a.remove();
+  }
   return true;
 }
 document.getElementById("bPng").onclick=()=>{ elegir(null); guardarVista(); };
