@@ -1143,6 +1143,7 @@ function reajustar(){
     t.y += (c.y2 + 12) - b.y1;
     aplicar(t);
   });
+  marco();   // el marco de selección vuelve a la pieza elegida
   if(typeof pedirMedida==="function") pedirMedida();
 }
 ["pGrande","pFrente","pAlto","pPecho","pBolsillo"].forEach(id=>document.getElementById(id).onclick=()=>lugar(id));
