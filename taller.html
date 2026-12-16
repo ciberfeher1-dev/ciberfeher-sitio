@@ -957,7 +957,41 @@ zona.onclick=()=>fileIn.click();
 fileIn.onchange=e=>{const f=e.target.files[0];if(f)leer(f);fileIn.value="";};
 function leer(f){
   if(!f.type.startsWith("image/")) return alert("Elige un archivo de imagen.");
-  const fr=new FileReader();fr.onload=ev=>{ if(!llenarHueco(ev.target.result,f.name)) capaImagen(ev.target.result); };fr.readAsDataURL(f);
+  const fr=new FileReader();fr.onload=ev=>{ quitarMargen(ev.target.result).then(src=>{ if(!llenarHueco(src,f.name)) capaImagen(src); }); };fr.readAsDataURL(f);
+}
+/* Recorte automático del margen: quita el borde transparente (o de un solo color, como un fondo blanco liso)
+   que rodea al diseño, para que el ancho y alto en cm sean los del dibujo que se ve y no los del archivo. */
+function quitarMargen(src){
+  return new Promise(ok=>{
+    const im=new Image();
+    im.onload=()=>{
+      try{
+        const W=im.naturalWidth,H=im.naturalHeight; if(!W||!H) return ok(src);
+        const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+        const x=cv.getContext("2d"); x.drawImage(im,0,0);
+        const d=x.getImageData(0,0,W,H).data;
+        const px=(i,j)=>{ const k=(j*W+i)*4; return [d[k],d[k+1],d[k+2],d[k+3]]; };
+        const esq=[px(0,0),px(W-1,0),px(0,H-1),px(W-1,H-1)];
+        let es;
+        if(esq.some(c=>c[3]<=20)) es=k=>d[k+3]<=20;   // margen transparente
+        else{
+          const c0=esq[0], dif=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]);
+          if(esq.some(c=>dif(c,c0)>36)) return ok(src);   // esquinas distintas: es una foto, no se toca
+          es=k=>d[k+3]<=20||(Math.abs(d[k]-c0[0])+Math.abs(d[k+1]-c0[1])+Math.abs(d[k+2]-c0[2])<=36);
+        }
+        let x1=W,y1=H,x2=-1,y2=-1;
+        for(let j=0;j<H;j++)for(let i=0;i<W;i++){ if(!es((j*W+i)*4)){ if(i<x1)x1=i; if(i>x2)x2=i; if(j<y1)y1=j; if(j>y2)y2=j; } }
+        if(x2<0) return ok(src);
+        const pad=2; x1=Math.max(0,x1-pad); y1=Math.max(0,y1-pad); x2=Math.min(W-1,x2+pad); y2=Math.min(H-1,y2+pad);
+        if(x1<=2&&y1<=2&&x2>=W-3&&y2>=H-3) return ok(src);   // casi sin margen
+        const o=document.createElement("canvas"); o.width=x2-x1+1; o.height=y2-y1+1;
+        o.getContext("2d").drawImage(cv,-x1,-y1);
+        ok(o.toDataURL(/jpe?g/i.test(src.slice(5,20))?"image/jpeg":"image/png",.95));
+      }catch(e){ ok(src); }
+    };
+    im.onerror=()=>ok(src);
+    im.src=src;
+  });
 }
 ["dragenter","dragover"].forEach(ev=>zona.addEventListener(ev,e=>{e.preventDefault();zona.classList.add("over");}));
 ["dragleave","drop"].forEach(ev=>zona.addEventListener(ev,e=>{e.preventDefault();zona.classList.remove("over");}));
