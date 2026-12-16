@@ -222,7 +222,7 @@
         <li><b>Bajo el cuello</b> — una frase o nombre corto en una línea, casi pegado al cuello (2.5 cm).</li>
         <li><b>Centro de pecho</b> — frases de 2 o 3 renglones o logos medianos. 23 cm de ancho, 7.5 cm abajo.</li>
         <li><b>Bolsillo</b> — logo chico de empresa, escuela o negocio, del lado del corazón. 9 cm.</li>
-        <li><b>Espalda</b> — toca <b>🔄 Espalda</b> arriba de la playera. <b>Espalda completa</b> pone tu logo de 28 cm; luego escribe un texto (como <b>STAFF</b>) y se acomoda solo debajo del logo.</li>
+        <li><b>Espalda</b> — toca <b>🔄 Espalda</b> arriba de la playera. <b>Espalda completa</b> pone tu logo de 28 cm en caballero y 25.5 cm en dama; luego escribe un texto (como <b>STAFF</b>) y se acomoda solo debajo del logo.</li>
         <li><b>📏 Ancho y alto</b> — toca una pieza y escribe la medida en cm que quieras: la playera se ajusta al instante.</li>
       </ul>
       <p style="margin:6px 0 0">💡 Truco: frase arriba + imagen abajo (como “IT'S A WOMAN'S WORLD”). Usa <b>Bajo el cuello</b> para el texto y <b>Frente completo</b> para la imagen. En la de <b>dama</b> todo sube un poquito solo, porque el torso es más corto.</p>
@@ -1103,7 +1103,8 @@ const LUGARES={
   },
   espalda:{
     pGrande:  {t:"Grande 35 cm",     d:"Espalda grande tipo póster: 35 × 35 cm, empieza 5 cm bajo el cuello", m:[13.78,13.78,2,0]},
-    pFrente:  {t:"Espalda completa", d:"Logo de espalda: 28 cm de ancho, empieza 7.5 cm bajo el cuello", m:[11,11,3,0]},
+    pFrente:  {t:"Espalda completa", d:"Logo de espalda: 28 cm de ancho, empieza 7.5 cm bajo el cuello", m:[28/2.54,28/2.54,3,0],
+               dama:{d:"Logo de espalda: 25.5 cm de ancho, empieza 7.5 cm bajo el cuello", m:[25.5/2.54,25.5/2.54,3,0]}},
     pAlto:    {t:"Nuca",             d:"Logo o texto chico en la nuca: 8 cm de ancho, 2 cm bajo el cuello", m:[3.15,2,.8,0]},
     pPecho:   {t:"Centro 23 cm",     d:"Logo mediano en la espalda: 23 cm de ancho, 7.5 cm bajo el cuello", m:[9,9,3,0]},
     pBolsillo:null
@@ -1114,12 +1115,13 @@ function rotulos(){
   Object.entries(LUGARES[lado]).forEach(([id,o])=>{
     const b=document.getElementById(id);
     b.hidden=!o; if(!o) return;
-    let t=o.t, d=o.d;
+    let t=o.t, d=(o[modelo]&&o[modelo].d)||o.d;
     if(k!==1){ t=t.replace(/\d+(?= cm)/,n=>Math.round(n*k)); d=d.replace(/\d+(\.\d+)?(?= cm)/g,n=>(Math.round(n*k*10)/10)); }
     b.textContent=t; b.title=d;
   });
 }
-function lugar(id){ const o=LUGARES[lado][id]; if(o) colocar(o.m[0],o.m[1],o.m[2],o.m[3]); }
+/* un lugar puede traer medida propia por modelo (ej. dama:{m:[...]}) */
+function lugar(id){ const o=LUGARES[lado][id]; if(!o) return; const m=(o[modelo]&&o[modelo].m)||o.m; colocar(m[0],m[1],m[2],m[3]); }
 ["pGrande","pFrente","pAlto","pPecho","pBolsillo"].forEach(id=>document.getElementById(id).onclick=()=>lugar(id));
 /* ---------- frente / espalda ---------- */
 function mostrarLado(){
