@@ -118,6 +118,12 @@
   .gFondos button{width:30px;height:30px;border-radius:50%;border:2px solid #c9d6ef;cursor:pointer}
   .gFondos button.on{border-color:#1B4FA8;box-shadow:0 0 0 2px #fff inset}
   .btn.chico{padding:8px 12px;font-size:12.5px}
+  .lados{display:flex;gap:8px;margin:0 0 10px}
+  .lados .btn{flex:1;padding:9px 10px}
+  .lados .btn.on{background:var(--azul);border-color:var(--azul);color:#fff}
+  #medBox{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;flex-wrap:wrap}
+  #medBox[hidden]{display:none}
+  #medBox input{width:66px;padding:6px 6px;font-size:13px;font-weight:700}
 
   .tallas{display:grid;gap:7px}
   .tallas .btn{padding:11px 0;text-align:center;font-size:13px}
@@ -157,6 +163,10 @@
 <div class="wrap">
 
   <div class="visor">
+    <div class="lados" id="lados">
+      <button class="btn on" data-lado="frente">👕 Frente</button>
+      <button class="btn" data-lado="espalda">🔄 Espalda</button>
+    </div>
     <div class="lienzo">
       <svg id="stage" viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
@@ -196,10 +206,14 @@
         Fuerza <input type="range" id="fondoFuerza" min="0" max="100" value="40" style="width:100px">
         Bruma <input type="range" id="fondoBruma" min="0" max="100" value="0" style="width:100px" title="Quita la neblina gris o blanquecina">
       </label>
+      <label id="medBox" hidden title="Medida real de la pieza seleccionada en la playera. Cámbiala y se ajusta la vista previa.">📏 Ancho
+        <input type="number" id="medW" min="1" max="45" step="0.5" inputmode="decimal"> cm · Alto
+        <input type="number" id="medH" min="1" max="45" step="0.5" inputmode="decimal"> cm</label>
       <button class="btn chico" id="bTodo">De nuevo</button>
       <button class="btn chico azul" id="bVista">Ver como queda</button>
     </div>
     <div class="aviso" id="aviso"></div>
+    <div id="pedidoBox" hidden style="margin:8px 14px 0;padding:10px 12px;border-radius:12px;background:#fff7e0;border:1.5px solid #f2c14e;font-size:13px;line-height:1.45;color:#3d2c00"></div>
     <details style="margin:8px 14px 12px;font-size:13px;color:#33415c">
       <summary style="cursor:pointer;font-weight:700">📏 ¿Dónde va cada diseño?</summary>
       <ul style="margin:6px 0 0;padding-left:18px;line-height:1.5">
@@ -208,6 +222,8 @@
         <li><b>Bajo el cuello</b> — una frase o nombre corto en una línea, casi pegado al cuello (2.5 cm).</li>
         <li><b>Centro de pecho</b> — frases de 2 o 3 renglones o logos medianos. 23 cm de ancho, 7.5 cm abajo.</li>
         <li><b>Bolsillo</b> — logo chico de empresa, escuela o negocio, del lado del corazón. 9 cm.</li>
+        <li><b>Espalda</b> — toca <b>🔄 Espalda</b> arriba de la playera. <b>Espalda completa</b> pone tu logo de 28 cm; luego escribe un texto (como <b>STAFF</b>) y se acomoda solo debajo del logo.</li>
+        <li><b>📏 Ancho y alto</b> — toca una pieza y escribe la medida en cm que quieras: la playera se ajusta al instante.</li>
       </ul>
       <p style="margin:6px 0 0">💡 Truco: frase arriba + imagen abajo (como “IT'S A WOMAN'S WORLD”). Usa <b>Bajo el cuello</b> para el texto y <b>Frente completo</b> para la imagen. En la de <b>dama</b> todo sube un poquito solo, porque el torso es más corto.</p>
     </details>
@@ -411,7 +427,10 @@
           <button class="btn" id="bPrev" style="flex:1">👁️ Ver aquí</button>
           <button class="btn" id="bEnPlayera" style="flex:1">👕 Ver en la playera</button>
         </div>
-        <button class="btn azul full" id="bImp" style="margin-top:8px">Descargar PNG para imprimir</button>
+        <button class="btn azul full" id="bImp" style="margin-top:8px">Descargar PNG de este lado (todo junto)</button>
+        <button class="btn full" id="bImpPieza" style="margin-top:8px">⬇️ Solo la pieza seleccionada</button>
+        <button class="btn full" id="bImpTodas" style="margin-top:8px">⬇️ Cada pieza por separado (frente y espalda)</button>
+        <p class="mini" style="margin-top:6px">Cada archivo sale a la medida exacta que ves en 📏, con fondo transparente y a 300 DPI. Si el navegador pregunta, permite descargar varios archivos.</p>
         <a class="btn full" href="hoja.html" style="display:block;text-align:center;text-decoration:none;margin-top:8px">📐 Acomodar varios diseños en hoja de 58 cm</a>
         <a class="btn full" href="guia-dtf.html" style="display:block;text-align:center;text-decoration:none;margin-top:8px">🔥 Cómo planchar DTF (guía para imprimir)</a>
         <label class="mini" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="impCian"> Fondo cian para ver restos del fondo</label>
@@ -544,6 +563,8 @@ const PRINT_DIBUJO={x:260,y:230,w:200,h:270};
 
 let modelo="caballero", color=COLORES[0], talla="M", cant=1;
 let capas=[], sel=null, uid=0, fotoImg=null;
+let lado="frente";   /* "frente" o "espalda": qué lado de la playera se está editando */
+const deLado=ld=>capas.filter(c=>(c.lado||"frente")===(ld||lado));
 let modoMezcla="multiply";
 const area = ()=> fotoImg ? MODELOS[modelo].print : PRINT_DIBUJO;
 
@@ -568,7 +589,9 @@ const guia=el("rect",{fill:"none",stroke:"#1B4FA8","stroke-width":"1.3",
   "stroke-dasharray":"7 6","vector-effect":"non-scaling-stroke",opacity:".32",rx:"4"});
 const gCapas=el("g",{style:"mix-blend-mode:multiply"});
 const gUI=el("g",{});
-svg.append(fondo,imgEl,teeA,teeB,guia,gCapas,gUI);
+const marcaLado=el("text",{x:18,y:40,fill:"#1B4FA8","font-size":"22","font-weight":"800","font-family":"system-ui,sans-serif","letter-spacing":"2",style:"display:none","pointer-events":"none"});
+marcaLado.textContent="ESPALDA";
+svg.append(fondo,imgEl,teeA,teeB,guia,gCapas,marcaLado,gUI);
 
 function pintarGuia(){
   if(typeof vistaLimpia!=="undefined" && vistaLimpia) guia.style.display="none";
@@ -612,8 +635,8 @@ function pintarPrenda(){
 
 function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
 function aplicar(l){
-  l.g.setAttribute("transform",`translate(${l.x.toFixed(2)} ${l.y.toFixed(2)}) rotate(${l.rot.toFixed(1)}) scale(${l.esc.toFixed(3)})`);
-  if(l===sel) marco();
+  l.g.setAttribute("transform",`translate(${l.x.toFixed(2)} ${l.y.toFixed(2)}) rotate(${l.rot.toFixed(1)}) scale(${l.esc.toFixed(4)})`);
+  if(l===sel){ marco(); pedirMedida(); }
 }
 function marco(){
   gUI.innerHTML="";
@@ -648,19 +671,20 @@ function elegir(l){
   document.getElementById("fondoBruma").value=(l&&l.bruma)||0;
   if(l&&l.colorFondo) document.getElementById("fondoMuestra").style.background=l.colorFondo;
   controlesTexto(l);
-  marco(); ayuda();
+  marco(); ayuda(); pedirMedida();
 }
 function ayuda(){
   const a=document.getElementById("ayuda");
-  if(!capas.length){a.textContent="Sube una imagen o escribe un texto para empezar.";return;}
+  contarLados();
+  if(!deLado().length){a.textContent=lado==="espalda"?"Espalda: sube tu logo o escribe un texto (como STAFF).":"Sube una imagen o escribe un texto para empezar.";return;}
   a.textContent= sel ? "Arrastra para mover · jala el punto azul para agrandar o girar"
                      : "Toca tu diseño para seleccionarlo";
 }
 
 document.getElementById("listos").addEventListener("click",e=>{
   const b=e.target.closest(".listo"); if(!b) return;
-  capas.filter(c=>c.listo).forEach(c=>c.g.remove());
-  capas=capas.filter(c=>!c.listo); elegir(null);
+  deLado().filter(c=>c.listo).forEach(c=>c.g.remove());
+  capas=capas.filter(c=>!(c.listo&&(c.lado||"frente")===lado)); elegir(null);
   capaImagen(b.dataset.src, b.dataset.pos, true);
 });
 function capaImagen(src,pos,listo){
@@ -671,7 +695,7 @@ function capaImagen(src,pos,listo){
     const w=img.width*r,h=img.height*r;
     const g=el("g",{"data-capa":++uid,style:"cursor:grab"});
     g.appendChild(el("image",{href:src,x:-w/2,y:-h/2,width:w,height:h,preserveAspectRatio:"none"}));
-    const l={tipo:"image",listo:!!listo,src,img,w,h,x:p.x+p.w/2,y:p.y+p.h/2,esc:1,rot:0,g};
+    const l={tipo:"image",lado,listo:!!listo,src,img,w,h,x:p.x+p.w/2,y:p.y+p.h/2,esc:1,rot:0,g};
     gCapas.appendChild(g);capas.push(l);aplicar(l);
     if(pos==="pecho") colocar(9,9,3,0,l); else colocar(11,11,2.5,0,l);
     elegir(l);
@@ -751,7 +775,7 @@ function armarTexto(l){
   try{
     const b=g.getBBox();
     g.insertBefore(el("rect",{x:b.x-8,y:b.y-8,width:b.width+16,height:b.height+16,
-      fill:"transparent","pointer-events":"all"}),g.firstChild);
+      fill:"transparent","pointer-events":"visible"}),g.firstChild);
   }catch(e){}
 }
 /* lo mismo, pero pintado en un canvas (vista previa, ficha y archivo para imprimir) */
@@ -778,7 +802,7 @@ function capaTexto(txt,font,col,estilo,borde,peso,forma){
   const p=area(),fs=40;
   estilo=estilo||"plano"; borde=borde||"#ffffff";
   const g=el("g",{"data-capa":++uid,style:"cursor:grab"});
-  const l={tipo:"text",txt,font,peso:peso||900,forma:forma||"recto",fs,col,estilo,borde,x:p.x+p.w/2,y:p.y+p.h/2,esc:1,rot:0,g};
+  const l={tipo:"text",lado,txt,font,peso:peso||900,forma:forma||"recto",fs,col,estilo,borde,x:p.x+p.w/2,y:p.y+p.h/2,esc:1,rot:0,g};
   gCapas.appendChild(g);capas.push(l);
   armarTexto(l);aplicar(l);
 
@@ -787,7 +811,7 @@ function capaTexto(txt,font,col,estilo,borde,peso,forma){
   aplicar(l);
 
   // si ya hay algo en la playera, el texto se acomoda DEBAJO, no encima
-  const otras=capas.filter(c=>c!==l).map(cajaMundo).filter(Boolean);
+  const otras=deLado().filter(c=>c!==l).map(cajaMundo).filter(Boolean);
   if(otras.length){
     const abajo=Math.max(...otras.map(c=>c.y2));
     const cx=(Math.min(...otras.map(c=>c.x1))+Math.max(...otras.map(c=>c.x2)))/2;
@@ -899,9 +923,7 @@ const tWrap=document.getElementById("tallas");
 function renderTallas(){
   tWrap.innerHTML="";
   document.getElementById("medNino").hidden = !MODELOS[modelo].letra;
-  const pg=document.getElementById("pGrande"), cmG=Math.round(35*(MODELOS[modelo].escala||1));
-  pg.textContent="Grande "+cmG+" cm";
-  pg.title="Imagen grande tipo cómic o póster: "+cmG+" × "+cmG+" cm, empieza "+Math.round(5*(MODELOS[modelo].escala||1))+" cm bajo el cuello";
+  rotulos();
   const ts=MODELOS[modelo].tallas;
   if(!ts.includes(talla)) talla=ts[1]||ts[0];
   tWrap.style.gridTemplateColumns=`repeat(${ts.length},1fr)`;
@@ -920,7 +942,7 @@ zona.onclick=()=>fileIn.click();
 fileIn.onchange=e=>{const f=e.target.files[0];if(f)leer(f);fileIn.value="";};
 function leer(f){
   if(!f.type.startsWith("image/")) return alert("Elige un archivo de imagen.");
-  const fr=new FileReader();fr.onload=ev=>capaImagen(ev.target.result);fr.readAsDataURL(f);
+  const fr=new FileReader();fr.onload=ev=>{ if(!llenarHueco(ev.target.result,f.name)) capaImagen(ev.target.result); };fr.readAsDataURL(f);
 }
 ["dragenter","dragover"].forEach(ev=>zona.addEventListener(ev,e=>{e.preventDefault();zona.classList.add("over");}));
 ["dragleave","drop"].forEach(ev=>zona.addEventListener(ev,e=>{e.preventDefault();zona.classList.remove("over");}));
@@ -1021,18 +1043,108 @@ function colocar(anchoIn, altoIn, bajaIn, corrimientoIn, capa){
   sl.y = top - b.y*sl.esc;
   aplicar(sl);
 }
-document.getElementById("pFrente").onclick   =()=>colocar(11, 11,  2.5,  0);
+/* en la espalda los mismos botones cambian de nombre y de medida (ver LUGARES) */
+const LUGARES={
+  frente:{
+    pGrande:  {t:"Grande 35 cm",     d:"Imagen grande tipo cómic o póster: 35 × 35 cm, empieza 5 cm bajo el cuello", m:[13.78,13.78,2,0]},
+    pFrente:  {t:"Frente completo",  d:"Logo o personaje: 28 cm de ancho, empieza 6 cm bajo el cuello", m:[11,11,2.5,0]},
+    pAlto:    {t:"Bajo el cuello",   d:"Frase o nombre corto justo debajo del cuello: hasta 25 cm de ancho, 2.5 cm bajo el cuello", m:[10,2.5,1,0]},
+    pPecho:   {t:"Centro de pecho",  d:"Frase o logo mediano: 23 cm de ancho, 7.5 cm bajo el cuello", m:[9,4.5,3,0]},
+    pBolsillo:{t:"Bolsillo",         d:"Logo chico de empresa o escuela: 9 cm, lado del corazón", m:[3.5,3.5,3,3.75]}
+  },
+  espalda:{
+    pGrande:  {t:"Grande 35 cm",     d:"Espalda grande tipo póster: 35 × 35 cm, empieza 5 cm bajo el cuello", m:[13.78,13.78,2,0]},
+    pFrente:  {t:"Espalda completa", d:"Logo de espalda: 28 cm de ancho, empieza 7.5 cm bajo el cuello", m:[11,11,3,0]},
+    pAlto:    {t:"Nuca",             d:"Logo o texto chico en la nuca: 8 cm de ancho, 2 cm bajo el cuello", m:[3.15,2,.8,0]},
+    pPecho:   {t:"Centro 23 cm",     d:"Logo mediano en la espalda: 23 cm de ancho, 7.5 cm bajo el cuello", m:[9,9,3,0]},
+    pBolsillo:null
+  }
+};
+function rotulos(){
+  const k=MODELOS[modelo].escala||1;
+  Object.entries(LUGARES[lado]).forEach(([id,o])=>{
+    const b=document.getElementById(id);
+    b.hidden=!o; if(!o) return;
+    let t=o.t, d=o.d;
+    if(k!==1){ t=t.replace(/\d+(?= cm)/,n=>Math.round(n*k)); d=d.replace(/\d+(\.\d+)?(?= cm)/g,n=>(Math.round(n*k*10)/10)); }
+    b.textContent=t; b.title=d;
+  });
+}
+function lugar(id){ const o=LUGARES[lado][id]; if(o) colocar(o.m[0],o.m[1],o.m[2],o.m[3]); }
+["pGrande","pFrente","pAlto","pPecho","pBolsillo"].forEach(id=>document.getElementById(id).onclick=()=>lugar(id));
+/* ---------- frente / espalda ---------- */
+function mostrarLado(){
+  capas.forEach(c=>{ c.g.style.visibility=(c.lado||"frente")===lado?"":"hidden"; });
+  marcaLado.style.display= lado==="espalda" ? "" : "none";
+}
+function contarLados(){
+  document.querySelectorAll("#lados .btn").forEach(b=>{
+    const n=deLado(b.dataset.lado).length, base=b.dataset.lado==="frente"?"👕 Frente":"🔄 Espalda";
+    b.textContent=base+(n?" ("+n+")":"");
+  });
+}
+function ponerLado(ld){
+  if(ld===lado) return;
+  if(typeof quitarDePlayera==="function") quitarDePlayera();
+  elegir(null); lado=ld;
+  document.querySelectorAll("#lados .btn").forEach(b=>b.classList.toggle("on",b.dataset.lado===ld));
+  mostrarLado(); rotulos(); ayuda();
+  const pb=document.getElementById("prevBox"); if(pb) pb.hidden=true;
+  const ia=document.getElementById("impAviso"); if(ia) ia.hidden=true;
+}
+document.querySelectorAll("#lados .btn").forEach(b=>b.onclick=()=>ponerLado(b.dataset.lado));
+
+/* ---------- medida real en cm de la pieza seleccionada ----------
+   Se mide igual que el archivo para imprimir: se dibuja la pieza sola y
+   se recorta lo transparente, así los cm coinciden con el PNG que baja. */
+function medirCapa(l){
+  const c=cajaMundo(l); if(!c) return null;
+  const M=MODELOS[modelo], pad=3, lado_=Math.max(c.x2-c.x1,c.y2-c.y1,1), k=Math.max(1,Math.min(8,1400/lado_));
+  const W=Math.ceil((c.x2-c.x1+pad*2)*k), H=Math.ceil((c.y2-c.y1+pad*2)*k);
+  try{
+    const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+    const x=cv.getContext("2d"); x.scale(k,k); x.translate(pad-c.x1,pad-c.y1);
+    dibujarCapas(x,[l]);
+    const t=recortar(cv); if(!t) return null;
+    return {w:t.width/k/M.ppi*2.54, h:t.height/k/M.ppi*2.54};
+  }catch(e){ return null; }
+}
+let tMed=null;
+function pedirMedida(){ clearTimeout(tMed); tMed=setTimeout(mostrarMedida,120); }
+function mostrarMedida(){
+  const box=document.getElementById("medBox");
+  if(!sel||(typeof vistaLimpia!=="undefined"&&vistaLimpia)){ box.hidden=true; return; }
+  const m=medirCapa(sel); if(!m){ box.hidden=true; return; }
+  box.hidden=false;
+  const w=document.getElementById("medW"), h=document.getElementById("medH");
+  if(document.activeElement!==w) w.value=m.w.toFixed(1);
+  if(document.activeElement!==h) h.value=m.h.toFixed(1);
+}
+function ajustarCm(eje){
+  if(!sel) return;
+  const inp=document.getElementById(eje==="w"?"medW":"medH"), v=parseFloat(String(inp.value).replace(",","."));
+  if(!(v>0)){ mostrarMedida(); return; }
+  for(let i=0;i<2;i++){   // segunda pasada corrige el redondeo de las letras
+    const m=medirCapa(sel); if(!m) return;
+    const act=eje==="w"?m.w:m.h; if(!act) return;
+    if(Math.abs(act-v)<.03) break;
+    sel.esc=Math.max(.02,Math.min(20,sel.esc*v/act)); aplicar(sel);
+  }
+  clearTimeout(tMed); inp.blur(); mostrarMedida();
+}
+["medW","medH"].forEach(id=>{
+  const n=document.getElementById(id);
+  n.addEventListener("change",()=>ajustarCm(id==="medW"?"w":"h"));
+  n.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); ajustarCm(id==="medW"?"w":"h"); } });
+});
 /* plancha de Ciber Feher: 35 × 35 cm (13.78 in) */
 /* medidas en pulgadas, desde la costura del cuello al frente (la de dama sube 0.5 in sola) */
-document.getElementById("pGrande").onclick   =()=>colocar(13.78, 13.78, 2,   0);   // 35 cm, 5 cm abajo
-document.getElementById("pAlto").onclick     =()=>colocar(10,   2.5,   1,   0);   // 25 cm, 2.5 cm abajo
-document.getElementById("pPecho").onclick    =()=>colocar(9,    4.5,   3,   0);   // 23 cm, 7.5 cm abajo
-// el bolsillo va del lado del corazón de quien la usa = a la DERECHA en la foto
-document.getElementById("pBolsillo").onclick =()=>colocar(3.5,  3.5,   3,   3.75);
+// el bolsillo va del lado del corazón de quien la usa = a la DERECHA en la foto (corrimiento 3.75 in)
 document.getElementById("bQuitar").onclick=()=>{
   if(!sel)return;sel.g.remove();capas=capas.filter(c=>c!==sel);elegir(null);
 };
-document.getElementById("bTodo").onclick=()=>{quitarDePlayera();gCapas.innerHTML="";capas=[];elegir(null);};
+/* "De nuevo" borra solo el lado que estás viendo */
+document.getElementById("bTodo").onclick=()=>{quitarDePlayera();deLado().forEach(c=>c.g.remove());capas=capas.filter(c=>(c.lado||"frente")!==lado);elegir(null);};
 
 /* ---------- vista limpia (sin marcas del editor) ---------- */
 let vistaLimpia=false;
@@ -1047,7 +1159,8 @@ function aplicarVista(){
     bs.forEach(id=>document.getElementById(id).disabled=true);
     bVista.textContent="Seguir editando";
     bVista.classList.remove("azul");
-    document.getElementById("ayuda").textContent="Así se va a ver tu playera.";
+    document.getElementById("ayuda").textContent="Así se va a ver tu playera"+(lado==="espalda"?" por la espalda.":".");
+    document.getElementById("medBox").hidden=true;
   }else{
     guia.style.display="";
     gUI.style.display="";
@@ -1103,13 +1216,20 @@ function textoPedido(junto){
   if(mias.length) L.push("• Mi imagen: "+mias.length+(junto?" (va adjunta)":" (se la mando enseguida)")+(mias.some(c=>c.fondo&&c.fondo!=="orig")?" · quitar fondo":"")+(mias.some(c=>c.cont&&c.cont!=="no")?" · con contorno "+mias.filter(c=>c.cont&&c.cont!=="no").map(c=>c.cont.replace("-1"," delgado").replace("-2"," grueso")).join(", "):"")+(mias.some(c=>c.desv&&c.desv!=="no")?" · con degradado ("+mias.filter(c=>c.desv&&c.desv!=="no").map(c=>c.desv==="orillas"?"en orillas":c.desv==="lados"?"a los lados":"hacia "+c.desv).join(", ")+")":""));
   if(tienda.length) L.push("• Diseño de la tienda: "+tienda.map(c=>{const b=document.querySelector('.listo[data-src="'+(c.srcOrig||c.src)+'"]');return b?b.textContent.trim():"diseño de la tienda";}).join(", "));
   capas.filter(c=>c.tipo==="text").forEach(c=>{
-    L.push('• Texto: "'+c.txt+'" (letra '+String(c.font).split(",")[0].replace(/["']/g,"")+", color "+c.col+(c.estilo&&c.estilo!=="plano"?", efecto "+(ESTILOS[c.estilo]||c.estilo)+" con "+c.borde:"")+(c.forma&&c.forma!=="recto"?", en arco hacia "+c.forma:"")+")");
+    L.push('• Texto: "'+c.txt+'" (letra '+String(c.font).split(",")[0].replace(/["']/g,"")+", color "+c.col+(c.estilo&&c.estilo!=="plano"?", efecto "+(ESTILOS[c.estilo]||c.estilo)+" con "+c.borde:"")+(c.forma&&c.forma!=="recto"?", en arco hacia "+c.forma:"")+")"+(c.lado==="espalda"?" en la espalda":""));
   });
+  const esp=deLado("espalda");
+  if(esp.length){
+    const cm=c=>{ const m=medirCapa(c); return m?` de ${m.w.toFixed(0)} × ${m.h.toFixed(0)} cm`:""; };
+    L.push("• Estampado en FRENTE y ESPALDA");
+    L.push("• Espalda: "+esp.map(c=>(c.tipo==="text"?'texto "'+c.txt+'"':c.listo?"diseño de la tienda":"mi imagen")+cm(c)).join(" + "));
+  }
   L.push("");
   L.push(PRECIOS_DEFINIDOS
     ? "Total: $"+(unitario(cant,talla,modelo)*cant).toLocaleString("es-MX")+" MXN"
     : "¿Me pasan precio, por favor?");
   L.push("• Forma de pago: "+document.getElementById("pagoSel").value);
+  if(capas.length) L.push("• Código de mi diseño (para Ciber Feher): "+enlaceDiseno());
   L.push("");
   L.push(junto?"Adjunto la ficha de mi pedido y mi imagen original.":"Enseguida les mando la vista previa de mi playera y mi imagen original.");
   return L.join("\n");
@@ -1123,10 +1243,26 @@ function dataURLaFile(url,nombre){
 /* ficha: vista previa + datos del pedido en una sola imagen */
 function fichaPedido(){
   return new Promise(ok=>{
-    const v=vistaPNG(); if(!v){ ok(null); return; }
+    const lds=["frente","espalda"].filter(ld=>deLado(ld).length); if(!lds.length) lds.push("frente");
+    if(lds.length>1){
+      const ims=lds.map(ld=>vistaPNG(ld));
+      if(ims.some(u=>!u)){ ok(null); return; }
+      let n=0; const els=ims.map(u=>{ const i=new Image(); i.onload=()=>{ if(++n===els.length) junta(); }; i.onerror=()=>ok(ims[0]); i.src=u; return i; });
+      function junta(){
+        const cv=document.createElement("canvas"); cv.width=els[0].width*2; cv.height=els[0].height;
+        const x=cv.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,cv.width,cv.height);
+        els.forEach((e,i)=>{ x.drawImage(e,i*e.width,0);
+          x.fillStyle="#1B4FA8"; x.font="800 48px system-ui,Segoe UI,Arial"; x.fillText(i?"ESPALDA":"FRENTE",i*e.width+40,80); });
+        conDatos(cv.toDataURL("image/png"));
+      }
+      return;
+    }
+    const v=vistaPNG(lds[0]); if(!v){ ok(null); return; }
+    conDatos(v);
+    function conDatos(v){
     const im=new Image();
     im.onload=()=>{
-      const lineas=textoPedido(true).split("\n").filter(t=>t&&!/^Hola|^Enseguida/.test(t));
+      const lineas=textoPedido(true).split("\n").filter(t=>t&&!/^Hola|^Enseguida|^• Código/.test(t));
       const W=im.width, pad=50, lh=46, H=im.height+pad*2+70+lineas.length*lh;
       const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
       const x=cv.getContext("2d");
@@ -1148,6 +1284,7 @@ function fichaPedido(){
     };
     im.onerror=()=>ok(v);
     im.src=v;
+    }
   });
 }
 async function archivosPedido(){
@@ -1204,7 +1341,7 @@ document.getElementById("wa2").onclick=async()=>{
   nota.textContent="✅ Se descargaron "+fs.length+" imagen(es) en tu carpeta de Descargas. En el chat de WhatsApp toca el clip 📎 y adjúntalas.";
 };
 
-function vistaPNG(){
+function vistaPNG(ld){
   const F=2,W=720*F,H=720*F;
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;
   const x=cv.getContext("2d");
@@ -1221,7 +1358,7 @@ function vistaPNG(){
     x.restore();
   }
   x.save();x.scale(F,F);x.globalCompositeOperation=modoMezcla;
-  capas.forEach(l=>{
+  deLado(ld).forEach(l=>{
     x.save();
     x.translate(l.x,l.y);x.rotate(l.rot*Math.PI/180);x.scale(l.esc,l.esc);
     if(l.tipo==="image"&&l.img&&l.img.complete) x.drawImage(l.img,-l.w/2,-l.h/2,l.w,l.h);
@@ -1234,11 +1371,15 @@ function vistaPNG(){
   try{return cv.toDataURL("image/png");}catch(err){return null;}
 }
 function guardarVista(){
-  const url=vistaPNG();
-  if(!url){alert("No se pudo generar la imagen. Si agregaste fotos nuevas, guárdalas junto a este archivo.");return false;}
-  const a=document.createElement("a");
-  a.download="mi-playera-ciber-feher-"+modelo+"-"+color.name.toLowerCase().replace(/ /g,"-")+".png";
-  a.href=url;document.body.appendChild(a);a.click();a.remove();
+  const lds=["frente","espalda"].filter(ld=>deLado(ld).length); if(!lds.length) lds.push(lado);
+  let ok=true;
+  lds.forEach((ld,i)=>setTimeout(()=>{
+    const url=vistaPNG(ld);
+    if(!url){ if(ok) alert("No se pudo generar la imagen. Si agregaste fotos nuevas, guárdalas junto a este archivo."); ok=false; return; }
+    const a=document.createElement("a");
+    a.download="mi-playera-ciber-feher-"+modelo+"-"+color.name.toLowerCase().replace(/ /g,"-")+(lds.length>1||ld==="espalda"?"-"+ld:"")+".png";
+    a.href=url;document.body.appendChild(a);a.click();a.remove();
+  },i*500));
   return true;
 }
 document.getElementById("bPng").onclick=()=>{ elegir(null); guardarVista(); };
@@ -1263,8 +1404,8 @@ function modoAdmin(){
 }
 window.addEventListener("hashchange",modoAdmin); modoAdmin();
 
-function dibujarCapas(x){
-  capas.forEach(l=>{
+function dibujarCapas(x,lista){
+  (lista||deLado()).forEach(l=>{
     x.save();
     x.translate(l.x,l.y);x.rotate(l.rot*Math.PI/180);x.scale(l.esc,l.esc);
     if(l.tipo==="image"&&l.img&&l.img.complete) x.drawImage(l.img,-l.w/2,-l.h/2,l.w,l.h);
@@ -1449,7 +1590,7 @@ function aplicarFondo(){
   document.getElementById("fuerzaBox").hidden = v==="orig";
   document.getElementById("bGotero").hidden = v!=="gotero";
   const d=document.getElementById("desvSel").value, ct=document.getElementById("contSel").value;
-  const poner=(src,img)=>{ l.src=src; l.img=img; l.fondo=v; l.fuerza=fz; l.bruma=br; l.desv=d; l.cont=ct; l.g.querySelector("image").setAttribute("href",src); };
+  const poner=(src,img)=>{ l.src=src; l.img=img; l.fondo=v; l.fuerza=fz; l.bruma=br; l.desv=d; l.cont=ct; l.g.querySelector("image").setAttribute("href",src); pedirMedida(); };
   if(v==="orig"&&d==="no"&&ct==="no"){ poner(l.srcOrig,l.imgOrig); return; }
   let url; try{
     let cv;
@@ -1582,12 +1723,13 @@ document.getElementById("fondoBruma").onchange=aplicarFondo;
 let ultimaImp=null, enPlayera=false, gHT=null;
 /* avisa si una imagen es muy chica para el tamaño en que va impresa */
 /* "La última revisión" antes de mandar al maquilador */
-function avisoCalidad(t){
+function avisoCalidad(t,lista){
+  lista=lista||deLado();
   const M=MODELOS[modelo], av=document.getElementById("impAviso");
   const ok=[],mal=[];
   // 1) resolución de las imágenes
   let peor=999;
-  capas.forEach(l=>{
+  lista.forEach(l=>{
     if(l.tipo!=="image"||!l.img||/\.svg/i.test(l.srcOrig||l.src)) return;
     const pulg=(l.w*l.esc)/M.ppi; if(pulg<=0) return;
     const dpi=(l.img.naturalWidth||l.img.width)/pulg; if(dpi<peor) peor=dpi;
@@ -1595,9 +1737,9 @@ function avisoCalidad(t){
   if(peor<150) mal.push(`La imagen es chica para ese tamaño (≈${Math.round(peor)} DPI): puede salir borrosa. Pide una más grande o ponla más chica.`);
   else ok.push(peor<999?`Imagen con buena resolución (≈${Math.round(Math.min(peor,300))} DPI).`:"Diseño de la tienda (siempre nítido).");
   // 2) textos muy chiquitos
-  const chico=capas.filter(l=>l.tipo==="text").map(l=>(l.fs||40)*.72*l.esc/M.ppi*25.4).filter(mm=>mm<4);
+  const chico=lista.filter(l=>l.tipo==="text").map(l=>(l.fs||40)*.72*l.esc/M.ppi*25.4).filter(mm=>mm<4);
   if(chico.length) mal.push(`Hay texto muy chiquito (≈${chico[0].toFixed(1)} mm de alto). Menos de 4 mm se ve borroso o se pierde: hazlo más grande.`);
-  else if(capas.some(l=>l.tipo==="text")) ok.push("Texto con buen tamaño para leerse.");
+  else if(lista.some(l=>l.tipo==="text")) ok.push("Texto con buen tamaño para leerse.");
   // 3) tamaño
   if(t){
     const cmW=t.width/DPI_IMP*2.54, cmH=t.height/DPI_IMP*2.54;
@@ -1620,9 +1762,10 @@ function quitarDePlayera(){
   const b=document.getElementById("bEnPlayera"); if(b){ b.textContent="👕 Ver en la playera"; b.classList.remove("azul"); }
 }
 /* genera el archivo para imprimir y se lo pasa a listo(canvas) */
-function generarImpresion(listo){
-  const cajas=capas.map(cajaMundo).filter(Boolean);
-  if(!cajas.length){alert("Primero pon un diseño en la playera.");return;}
+function generarImpresion(listo,lista,pieza){
+  lista=lista||deLado();
+  const cajas=lista.map(cajaMundo).filter(Boolean);
+  if(!cajas.length){alert(lado==="espalda"&&!pieza?"Primero pon un diseño en la espalda.":"Primero pon un diseño en la playera.");return;}
   const b={x1:Math.min(...cajas.map(c=>c.x1)),y1:Math.min(...cajas.map(c=>c.y1)),
            x2:Math.max(...cajas.map(c=>c.x2)),y2:Math.max(...cajas.map(c=>c.y2))};
   const M=MODELOS[modelo],k=DPI_IMP/M.ppi,pad=4;
@@ -1636,15 +1779,15 @@ function generarImpresion(listo){
       const x=cv.getContext("2d");
       x.imageSmoothingQuality="high";
       x.scale(k,k);x.translate(pad-b.x1,pad-b.y1);
-      dibujarCapas(x);
+      dibujarCapas(x,lista);
       const t=recortar(cv);
       if(!t){alert("No se encontró nada que imprimir.");return;}
       semitono(t,opcionesImp());
       t._mundo={x:b.x1-pad+t._x1/k, y:b.y1-pad+t._y1/k, w:t.width/k, h:t.height/k};
       ultimaImp=t;
-      avisoCalidad(t);
+      avisoCalidad(t,lista);
       mostrarPrevia(t);
-      if(enPlayera) ponerEnPlayera(t);
+      if(enPlayera&&!pieza) ponerEnPlayera(t);
       listo(t);
     }catch(err){
       info.textContent="No se pudo generar el archivo. Intenta con otra imagen.";
@@ -1662,26 +1805,50 @@ document.getElementById("impPrev").onclick=e=>{
   const im=e.target,z=im.style.width!=="auto";
   im.style.width=z?"auto":"100%"; im.style.maxWidth=z?"none":""; im.style.cursor=z?"zoom-out":"zoom-in";
 };
-function archivoImprimir(){
-  const btn=document.getElementById("bImp"),info=document.getElementById("impInfo");
+/* nombre corto para el archivo de una pieza */
+function nombrePieza(l){
+  const ld=l.lado||"frente", n=deLado(ld).indexOf(l)+1;
+  if(l.tipo==="text") return ld+"-"+n+"-texto-"+(String(l.txt).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,20)||"texto");
+  return ld+"-"+n+"-"+(l.listo?"diseno-tienda":"imagen");
+}
+function archivoImprimir(lista,nombre,btnId,hecho){
+  const btn=document.getElementById(btnId||"bImp"),info=document.getElementById("impInfo");
   btn.disabled=true;
+  nombre=nombre||lado;
   generarImpresion(t=>{
       const cmW=(t.width/DPI_IMP*2.54).toFixed(1),cmH=(t.height/DPI_IMP*2.54).toFixed(1);
       t.toBlob(bl=>{
         bl.arrayBuffer().then(buf=>{
           const a=document.createElement("a");
-          a.download=`imprimir-ciber-feher-${cmW}x${cmH}cm-300dpi.png`;
+          a.download=`imprimir-ciber-feher-${nombre}-${cmW}x${cmH}cm-300dpi.png`;
           a.href=URL.createObjectURL(conDPI(buf,DPI_IMP));
           document.body.appendChild(a);a.click();a.remove();
           setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-          info.textContent=`Listo: ${cmW} × ${cmH} cm a 300 DPI (${t.width} × ${t.height} px), fondo transparente.`;
+          info.textContent=`Listo: ${nombre} · ${cmW} × ${cmH} cm a 300 DPI (${t.width} × ${t.height} px), fondo transparente.`;
           btn.disabled=false;
+          if(hecho) hecho(`${nombre}: ${cmW} × ${cmH} cm`);
         });
       },"image/png");
-  });
+  },lista,!!lista);
   setTimeout(()=>{btn.disabled=false;},4000);
 }
 document.getElementById("bImp").onclick=()=>{ elegir(null); archivoImprimir(); };
+document.getElementById("bImpPieza").onclick=()=>{
+  if(!sel){ alert("Toca primero en la playera la pieza que quieres bajar (el logo, el texto…)."); return; }
+  if(sel.falta){ alert("A esa pieza le falta la imagen del cliente. Súbela primero."); return; }
+  const l=sel; elegir(null); archivoImprimir([l],nombrePieza(l),"bImpPieza");
+};
+document.getElementById("bImpTodas").onclick=()=>{
+  const todas=["frente","espalda"].flatMap(ld=>deLado(ld)).filter(c=>!c.falta);
+  if(!todas.length){ alert("Primero pon un diseño en la playera."); return; }
+  elegir(null);
+  const hechos=[], info=document.getElementById("impInfo");
+  const sig=i=>{
+    if(i>=todas.length){ info.textContent="Listo, "+hechos.length+" archivo(s): "+hechos.join(" · ")+". Fondo transparente, 300 DPI."; return; }
+    archivoImprimir([todas[i]],nombrePieza(todas[i]),"bImpTodas",r=>{ hechos.push(r); setTimeout(()=>sig(i+1),700); });
+  };
+  sig(0);
+};
 document.getElementById("bPrev").onclick=()=>{ elegir(null); generarImpresion(()=>{}); };
 document.getElementById("bEnPlayera").onclick=e=>{
   if(enPlayera){ quitarDePlayera(); return; }
@@ -1696,9 +1863,150 @@ document.getElementById("impCian").addEventListener("change",e=>{
   if(!document.getElementById("prevBox").hidden||enPlayera){ clearTimeout(tRe); tRe=setTimeout(()=>generarImpresion(()=>{}),150); }
 }));
 
+/* ============================================================
+   CÓDIGO DE DISEÑO
+   El pedido por WhatsApp lleva un enlace con el diseño: modelo, color,
+   talla, cantidad y, por cada pieza, lado, lugar, medida, giro, texto,
+   letra, colores y ajustes de fondo. Las imágenes que sube el cliente
+   NO caben en el enlace: llegan aparte por WhatsApp. Al abrir el enlace
+   (en modo admin) se arma igual y quedan huecos "Imagen 1 del cliente":
+   subes esa imagen y cae en su lugar, a su medida.
+   ============================================================ */
+const r2=n=>Math.round(n*100)/100;
+function codigoDiseno(){
+  const mias=capas.filter(c=>c.tipo==="image"&&!c.listo);
+  const d={v:1,m:modelo,c:color.name,t:talla,q:cant,L:capas.map(c=>{
+    const o={l:c.lado==="espalda"?"e":"f",x:r2(c.x),y:r2(c.y),s:+c.esc.toFixed(4),r:r2(c.rot)};
+    if(c.tipo==="text") Object.assign(o,{k:"t",tx:c.txt,fn:c.font,pe:c.peso,fm:c.forma,fs:c.fs,co:c.col,es:c.estilo,b:c.borde});
+    else{
+      Object.assign(o,{k:c.listo?"s":"c",w:r2(c.w),h:r2(c.h)});
+      if(c.listo) o.src=c.srcOrig||c.src; else o.n=mias.indexOf(c)+1;
+      const dd=c._datos||{};
+      const fo=c.fondo||dd.fo, de=c.desv||dd.de, ct=c.cont||dd.ct;
+      if(fo&&fo!=="orig"){ o.fo=fo; o.fz=c.fuerza!=null?c.fuerza:dd.fz; o.br=c.bruma||dd.br||0;
+        const go=c.gotero||dd.go; if(fo==="gotero"&&go) o.go=go.map(Math.round); }
+      if(de&&de!=="no") o.de=de;
+      if(ct&&ct!=="no") o.ct=ct;
+    }
+    return o;})};
+  const b=new TextEncoder().encode(JSON.stringify(d)); let bin=""; b.forEach(x=>bin+=String.fromCharCode(x));
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function enlaceDiseno(){
+  const base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:"https://ciberfeher.mx/taller.html";
+  return base+"?d="+codigoDiseno();
+}
+function leerCodigo(t){
+  try{
+    t=String(t).replace(/-/g,"+").replace(/_/g,"/"); while(t.length%4) t+="=";
+    const bin=atob(t), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+    const d=JSON.parse(new TextDecoder().decode(u));
+    return d&&d.v===1&&Array.isArray(d.L)?d:null;
+  }catch(e){ return null; }
+}
+const num=(v,a,b,def)=>{ v=+v; return isFinite(v)?Math.max(a,Math.min(b,v)):def; };
+const hexOk=(v,def)=>/^#[0-9a-f]{6}$/i.test(v||"")?v:def;
+function capaTextoDatos(o,b){
+  const fuentes=[...document.getElementById("fontSel").options].map(x=>x.value);
+  const font=fuentes.includes(o.fn)?o.fn:fuentes[0];
+  const g=el("g",{"data-capa":++uid,style:"cursor:grab"});
+  const l=Object.assign({tipo:"text",txt:String(o.tx||"").slice(0,40)||"Texto",font,peso:num(o.pe,100,900,900),
+    forma:["recto","arriba","abajo"].includes(o.fm)?o.fm:"recto",fs:num(o.fs,8,200,40),col:hexOk(o.co,"#111827"),
+    estilo:ESTILOS[o.es]?o.es:"plano",borde:hexOk(o.b,"#ffffff"),g},b);
+  gCapas.appendChild(g); capas.push(l); armarTexto(l); aplicar(l);
+  if(document.fonts) document.fonts.load(`${l.peso} 40px ${font}`).then(()=>{ armarTexto(l); aplicar(l); }).catch(()=>{});
+}
+/* pieza de imagen con su lugar y medida guardados; si l ya existe (hueco), se llena */
+function capaImagenDatos(src,o,b,listo,l){
+  const w=num(o.w,1,3000,100), h=num(o.h,1,3000,100);
+  if(!l){
+    const g=el("g",{"data-capa":++uid,style:"cursor:grab"});
+    l=Object.assign({tipo:"image",listo:!!listo,src,img:null,w,h,g,_datos:o},b);
+    gCapas.appendChild(g); capas.push(l); aplicar(l);
+  }
+  if(!src) return l;
+  const img=new Image();
+  img.onload=()=>{
+    l.img=img; l.src=src; delete l.falta; delete l.imgOrig; delete l.srcOrig;
+    while(l.g.firstChild) l.g.removeChild(l.g.firstChild);
+    l.g.appendChild(el("image",{href:src,x:-w/2,y:-h/2,width:w,height:h,preserveAspectRatio:"none"}));
+    aplicar(l); mostrarLado();
+    if(o.fo||o.de||o.ct){
+      if(Array.isArray(o.go)&&o.go.length===3) l.gotero=o.go.map(v=>num(v,0,255,0));
+      const guarda=sel, ladoAntes=lado; sel=null; elegir(l);
+      const fsel=document.getElementById("fondoSel");
+      fsel.value=["auto","gotero","negro","blanco"].includes(o.fo)?o.fo:"orig";
+      if(fsel.value==="gotero"&&!l.gotero) fsel.value="orig";
+      document.getElementById("fondoFuerza").value=num(o.fz,0,100,40);
+      document.getElementById("fondoBruma").value=num(o.br,0,100,0);
+      document.getElementById("desvSel").value=["orillas","abajo","arriba","lados"].includes(o.de)?o.de:"no";
+      document.getElementById("contSel").value=["blanco-1","blanco-2","negro-1","negro-2"].includes(o.ct)?o.ct:"no";
+      aplicarFondo();
+      elegir(guarda&&guarda!==l&&ladoAntes===lado?guarda:null);
+    }
+    avisoHuecos();
+  };
+  img.onerror=()=>{ alert("No se pudo cargar esa imagen."); };
+  img.src=src;
+  return l;
+}
+/* hueco donde va una imagen del cliente que todavía no se sube */
+function hueco(o,b){
+  const l=capaImagenDatos(null,o,b,false);
+  l.falta=num(o.n,1,99,1);
+  const w=l.w,h=l.h;
+  l.g.appendChild(el("rect",{x:-w/2,y:-h/2,width:w,height:h,fill:"rgba(27,79,168,.08)",stroke:"#1B4FA8","stroke-width":"2","stroke-dasharray":"8 6","vector-effect":"non-scaling-stroke"}));
+  const t=el("text",{x:0,y:0,"text-anchor":"middle","dominant-baseline":"central","font-family":"system-ui,sans-serif","font-weight":"800",
+    "font-size":String(Math.max(8,Math.min(w,h)/6)),fill:"#1B4FA8"});
+  t.textContent="Imagen "+l.falta;
+  l.g.appendChild(t);
+  return l;
+}
+function llenarHueco(src,nombre){
+  const fal=capas.filter(c=>c.falta); if(!fal.length) return false;
+  const m=/original-(\d+)/i.exec(nombre||"");
+  const l=(m&&fal.find(c=>c.falta===+m[1]))||fal.sort((a,b)=>a.falta-b.falta)[0];
+  if(l.lado&&l.lado!==lado) ponerLado(l.lado);
+  capaImagenDatos(src,l._datos||{w:l.w,h:l.h},{},false,l);
+  return true;
+}
+function avisoHuecos(){
+  const box=document.getElementById("pedidoBox"), fal=capas.filter(c=>c.falta).sort((a,b)=>a.falta-b.falta);
+  if(!box.dataset.cargado){ box.hidden=true; return; }
+  box.hidden=false;
+  box.innerHTML = fal.length
+    ? "📦 <b>Pedido cargado desde su código.</b> Falta subir "+(fal.length===1?"la imagen":"las imágenes")+" del cliente: "
+      + fal.map(c=>"<b>"+c.falta+"</b>"+(c.lado==="espalda"?" (espalda)":"")).join(", ")
+      + ". Súbela en <b>Sube tu imagen</b> (es la que te llegó por WhatsApp como <i>mi-imagen-original-"+fal[0].falta+"</i>) y cae sola en su lugar, a su medida."
+    : "📦 <b>Pedido cargado desde su código</b>, con todas sus piezas. Revisa frente y espalda y descarga el archivo para imprimir.";
+}
+function cargarDiseno(d){
+  const ks=Object.keys(MODELOS);
+  if(ks.includes(d.m)) mWrap.children[ks.indexOf(d.m)].click();
+  const cc=COLORES.find(c=>c.name===d.c);
+  if(cc&&foto(cc.foto&&cc.foto[MODELOS[modelo].fotos||modelo])){ color=cc; renderColores(); pintarPrenda(); }
+  if(MODELOS[modelo].tallas.includes(d.t)){ talla=d.t; renderTallas(); }
+  qIn.value=num(d.q,1,999,1); precio();
+  d.L.slice(0,30).forEach(o=>{
+    if(!o||typeof o!=="object") return;
+    const b={lado:o.l==="e"?"espalda":"frente",x:num(o.x,-2000,3000,360),y:num(o.y,-2000,3000,360),esc:num(o.s,.01,40,1),rot:num(o.r,-3600,3600,0)};
+    if(o.k==="t") capaTextoDatos(o,b);
+    else if(o.k==="s"&&/^img\/[\w\/.-]+$/.test(o.src||"")&&!/\.\./.test(o.src)) capaImagenDatos(o.src,o,b,true);
+    else if(o.k==="c") hueco(o,b);
+  });
+  document.getElementById("pedidoBox").dataset.cargado="1";
+  mostrarLado(); ayuda(); avisoHuecos();
+  if(deLado("frente").length===0&&deLado("espalda").length) ponerLado("espalda");
+}
+
 document.getElementById("rModelo").textContent=MODELOS.caballero.nombre;
-renderColores();renderTallas();pintarPrenda();precio();ayuda();
-capaImagen("img/marca/tinta-azul.svg","pecho",true);
+renderColores();renderTallas();pintarPrenda();precio();ayuda();mostrarLado();
+(function(){
+  let d=null;
+  try{ const q=new URLSearchParams(location.search).get("d"); if(q) d=leerCodigo(q); }catch(e){}
+  if(d) cargarDiseno(d);
+  else capaImagen("img/marca/tinta-azul.svg","pecho",true);
+})();
 </script>
 <script>
 /* Aviso de temporada y texto precargado desde la página principal (?texto=...) */
