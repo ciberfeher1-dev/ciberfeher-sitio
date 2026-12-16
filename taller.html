@@ -222,7 +222,7 @@
         <li><b>Bajo el cuello</b> — una frase o nombre corto en una línea, casi pegado al cuello (2.5 cm).</li>
         <li><b>Centro de pecho</b> — frases de 2 o 3 renglones o logos medianos. 23 cm de ancho, 7.5 cm abajo.</li>
         <li><b>Bolsillo</b> — logo chico de empresa, escuela o negocio, del lado del corazón. 9 cm.</li>
-        <li><b>Espalda</b> — toca <b>🔄 Espalda</b> arriba de la playera. <b>Espalda completa</b> pone tu logo de 28 cm en caballero y 25.5 cm en dama; luego escribe un texto (como <b>STAFF</b>) y se acomoda solo debajo del logo.</li>
+        <li><b>Espalda</b> — toca <b>🔄 Espalda</b> arriba de la playera. <b>Espalda completa</b> pone tu logo de 28 cm en caballero y 25.5 cm en dama (si cambias de modelo se ajusta solo); luego escribe un texto (como <b>STAFF</b>) y se acomoda solo debajo del logo.</li>
         <li><b>📏 Ancho y alto</b> — toca una pieza y escribe la medida en cm que quieras: la playera se ajusta al instante.</li>
       </ul>
       <p style="margin:6px 0 0">💡 Truco: frase arriba + imagen abajo (como “IT'S A WOMAN'S WORLD”). Usa <b>Bajo el cuello</b> para el texto y <b>Frente completo</b> para la imagen. En la de <b>dama</b> todo sube un poquito solo, porque el torso es más corto.</p>
@@ -829,6 +829,8 @@ function capaTexto(txt,font,col,estilo,borde,peso,forma){
   const otras=deLado().filter(c=>c!==l).map(cajaMundo).filter(Boolean);
   if(otras.length){
     const abajo=Math.max(...otras.map(c=>c.y2));
+    const deArriba=deLado().filter(c=>c!==l&&cajaMundo(c));
+    if(deArriba.length===1) l.debajoDe=deArriba[0];
     const cx=(Math.min(...otras.map(c=>c.x1))+Math.max(...otras.map(c=>c.x2)))/2;
     const b=cajaMundo(l);
     if(b){
@@ -861,7 +863,7 @@ svg.addEventListener("pointerdown",e=>{
   const l=capas.find(c=>c.g===g); if(!l) return;
   elegir(l);
   if(punteros.size>=2) pinza();
-  else { const p=pt(e); modo="mover"; l0={dx:l.x-p.x,dy:l.y-p.y}; }
+  else { const p=pt(e); modo="mover"; l0={dx:l.x-p.x,dy:l.y-p.y,px:p.x,py:p.y}; }
   svg.setPointerCapture(e.pointerId); e.preventDefault();
 });
 function pinza(){
@@ -877,6 +879,8 @@ svg.addEventListener("pointermove",e=>{
   if(punteros.has(e.pointerId)) punteros.set(e.pointerId,e);
   if(!modo||!sel) return;
   const p=pt(e);
+  // lo movió o lo cambió a mano (un toque con temblor de dedo no cuenta)
+  if(modo!=="mover"||Math.hypot(p.x-l0.px,p.y-l0.py)>3){ sel.auto=null; sel.debajoDe=null; }
   if(modo==="mover"){ sel.x=p.x+l0.dx; sel.y=p.y+l0.dy; aplicar(sel); }
   else if(modo==="handle"){
     const d=Math.hypot(p.x-sel.x,p.y-sel.y);
@@ -911,7 +915,7 @@ Object.keys(MODELOS).forEach((k,i)=>{
     mWrap.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));
     b.classList.add("on");
     document.getElementById("rModelo").textContent=MODELOS[k].nombre;
-    renderColores();renderTallas();pintarPrenda();precio();
+    renderColores();renderTallas();pintarPrenda();precio();reajustar();
   };
   mWrap.appendChild(b);
 });
@@ -1062,7 +1066,7 @@ document.getElementById("txtIn").addEventListener("keydown",e=>{
   if(sel&&sel.tipo==="text") e.target.blur(); else document.getElementById("bTexto").click();
 });
 document.getElementById("bCentrar").onclick=()=>{
-  if(!sel)return;const p=area();sel.x=p.x+p.w/2;sel.y=p.y+p.h/2;aplicar(sel);
+  if(!sel)return;const p=area();sel.auto=null;sel.debajoDe=null;sel.x=p.x+p.w/2;sel.y=p.y+p.h/2;aplicar(sel);
 };
 
 /* ---------- colocación estándar ----------
@@ -1121,7 +1125,26 @@ function rotulos(){
   });
 }
 /* un lugar puede traer medida propia por modelo (ej. dama:{m:[...]}) */
-function lugar(id){ const o=LUGARES[lado][id]; if(!o) return; const m=(o[modelo]&&o[modelo].m)||o.m; colocar(m[0],m[1],m[2],m[3]); }
+function lugar(id,capa){
+  const l=capa||sel; if(!l) return;
+  const o=LUGARES[l.lado||"frente"][id]; if(!o) return;
+  const m=(o[modelo]&&o[modelo].m)||o.m; colocar(m[0],m[1],m[2],m[3],l);
+  l.auto=id;   // puesto con botón: si cambian de modelo se vuelve a acomodar solo
+}
+/* al cambiar de modelo, lo que se puso con un botón de lugar toma la medida del
+   modelo nuevo; lo que el cliente movió, agrandó o midió a mano se respeta.
+   Un texto que se acomodó solo debajo (como STAFF) sigue pegado abajo. */
+function reajustar(){
+  capas.forEach(l=>{ if(l.auto) lugar(l.auto,l); });
+  capas.forEach(t=>{
+    const r=t.debajoDe; if(!r||!r.auto||capas.indexOf(r)<0) return;
+    const c=cajaMundo(r), b=cajaMundo(t); if(!c||!b) return;
+    t.x += (c.x1+c.x2)/2 - (b.x1+b.x2)/2;
+    t.y += (c.y2 + 12) - b.y1;
+    aplicar(t);
+  });
+  if(typeof pedirMedida==="function") pedirMedida();
+}
 ["pGrande","pFrente","pAlto","pPecho","pBolsillo"].forEach(id=>document.getElementById(id).onclick=()=>lugar(id));
 /* ---------- frente / espalda ---------- */
 function mostrarLado(){
@@ -1175,6 +1198,7 @@ function ajustarCm(eje){
   if(!sel) return;
   const inp=document.getElementById(eje==="w"?"medW":"medH"), v=parseFloat(String(inp.value).replace(",","."));
   if(!(v>0)){ mostrarMedida(); return; }
+  sel.auto=null; sel.debajoDe=null;
   for(let i=0;i<2;i++){   // segunda pasada corrige el redondeo de las letras
     const m=medirCapa(sel); if(!m) return;
     const act=eje==="w"?m.w:m.h; if(!act) return;
