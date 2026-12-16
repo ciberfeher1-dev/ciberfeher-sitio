@@ -957,7 +957,7 @@ zona.onclick=()=>fileIn.click();
 fileIn.onchange=e=>{const f=e.target.files[0];if(f)leer(f);fileIn.value="";};
 function leer(f){
   if(!f.type.startsWith("image/")) return alert("Elige un archivo de imagen.");
-  const fr=new FileReader();fr.onload=ev=>{ quitarMargen(ev.target.result).then(src=>{ if(!llenarHueco(src,f.name)) capaImagen(src); }); };fr.readAsDataURL(f);
+  const fr=new FileReader();fr.onload=ev=>{ const src0=ev.target.result; if(llenarHueco(src0,f.name)) return; quitarMargen(src0).then(src=>capaImagen(src)); };fr.readAsDataURL(f);
 }
 /* Recorte automático del margen: quita el borde transparente (o de un solo color, como un fondo blanco liso)
    que rodea al diseño, para que el ancho y alto en cm sean los del dibujo que se ve y no los del archivo. */
