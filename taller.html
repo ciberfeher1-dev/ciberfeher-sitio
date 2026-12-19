@@ -1364,9 +1364,11 @@ function costoAdmin(u){
   let area=0; capas.forEach(c=>{ const m=medirCapa(c); if(m) area+=m.w*m.h; });
   const dtf=area*v.metro/(v.anchoHoja*v.largoHoja)*(1+v.desp/100);
   const cp=(COSTO_PLAYERA[modelo]||COSTO_PLAYERA.caballero)[/blanco/i.test(color.name)?"blanca":"color"];
-  const mo=v.moCosto*v.minPza/60, costo=cp+dtf+mo+(+v.otros), g=u-costo, f=n=>"$"+n.toFixed(2);
+  let pc={cPctMen:10,cPctMay:5}; try{ Object.assign(pc,JSON.parse(localStorage.getItem("cfComision")||"{}")); }catch(e){}
+  const pct=+(cant>=6?pc.cPctMay:pc.cPctMen)||0, com=u*pct/100;
+  const mo=v.moCosto*v.minPza/60, costo=cp+dtf+mo+(+v.otros)+com, g=u-costo, f=n=>"$"+n.toFixed(2);
   box.hidden=false;
-  box.innerHTML=`<b>🔒 Solo tú lo ves</b><br>Playera ${f(cp)} + DTF ${f(dtf)} (${Math.round(area)} cm²) + mano de obra ${f(mo)} (${v.minPza} min) + otros ${f(+v.otros)}<br>`+
+  box.innerHTML=`<b>🔒 Solo tú lo ves</b><br>Playera ${f(cp)} + DTF ${f(dtf)} (${Math.round(area)} cm²) + mano de obra ${f(mo)} (${v.minPza} min) + otros ${f(+v.otros)} + comisión ${pct}% ${f(com)}<br>`+
     `<b>Costo ${f(costo)}</b> · Venta ${f(u)} · <b style="color:${g>0?"#166534":"#b91c1c"}">${g>0?"Ganas":"⚠️ Pierdes"} ${f(Math.abs(g))}</b> c/u`+(cant>1?` · en el pedido ${f(g*cant)}`:"");
 }
 

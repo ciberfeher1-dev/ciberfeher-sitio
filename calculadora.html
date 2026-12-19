@@ -182,7 +182,7 @@
   <div class="caja">
     <h2>📋 Mi lista de precios (costo contra precio)</h2>
     <table id="lista"></table>
-    <p class="nota">Costo = playera + DTF de un estampado grande (28×30 cm) por cada estampado + mano de obra de los minutos que tardas + otros gastos. El precio lo puedes cambiar: escribe y se guarda.</p>
+    <p class="nota">Costo = playera + DTF de un estampado grande (28×30 cm) por cada estampado + mano de obra de los minutos que tardas + otros gastos + comisión de la vendedora (10% menudeo, 5% mayoreo; cámbialo en 🎯). El precio lo puedes cambiar: escribe y se guarda.</p>
   </div>
 </section>
 </main>
@@ -259,9 +259,12 @@ function calcular(){
 
   const moC=v.moCosto*v.minPza/60, moV=v.moCobro*v.minPza/60;
   $("moNota").textContent=`Por playera (${v.minPza} min): pagas ${m(moC)} y cobras ${m(moV)} de mano de obra.`;
-  const costo = costoDtf + costoPlayera + moC + v.otros;
+  const costoBase = costoDtf + costoPlayera + moC + v.otros;
   const lista = cobroDtf + cobroPlayera + moV;
   const precio = r5(lista*(1-desc/100));
+  const pctCom = +$(cant>=6?"cPctMay":"cPctMen").value||0;
+  const com = precio*pctCom/100;
+  const costo = costoBase + com;
   const gan = precio - costo;
 
   $("cm2").textContent = `El DTF te cuesta $${porCm2.toFixed(4)} por cm² (${m(porCm2*100)} cada 10×10 cm) · estos estampados miden ${Math.round(area)} cm²`;
@@ -271,6 +274,7 @@ function calcular(){
     <tr><td>Playera${trae?" (la trae el cliente)":""}</td><td>${m(costoPlayera)}</td></tr>
     <tr><td>Mano de obra que pagas (${v.minPza} min a ${m(v.moCosto)} la hora)</td><td>${m(moC)}</td></tr>
     <tr><td>Otros gastos</td><td>${m(v.otros)}</td></tr>
+    <tr><td>Comisión vendedora ${pctCom}% ${cant>=6?"(mayoreo)":"(menudeo)"} <span class="nota">si llega a la meta</span></td><td>${m(com)}</td></tr>
     <tr class="tot"><td>Tu costo</td><td>${m(costo)}</td></tr>
     <tr><td colspan="2" style="padding-top:12px"><b>Lo que cobras</b></td></tr>
     <tr><td>Estampado (×${v.xDtf}${cobroDtf===v.minDtf?", mínimo":""})</td><td>${m(cobroDtf)}</td></tr>
@@ -280,7 +284,7 @@ function calcular(){
     <tr class="tot"><td>Precio (redondeado a $5)</td><td>${m(precio)}</td></tr>`;
   $("rPrecio").textContent=m(precio);
   $("rGan").textContent=m(gan); $("rGan").className = gan>0?"gan":"mal";
-  $("rMin").textContent=m(r5(costo));
+  $("rMin").textContent=m(r5(costoBase/(1-Math.min(.9,pctCom/100))));
   $("rTotal").textContent=m(precio*cant)+(cant>1?` (${cant} pzas)`:"");
   $("aviso").innerHTML = gan<=0 ? "⚠️ <b>Con este precio pierdes.</b> Baja el descuento."
     : gan < 30 ? "⚠️ Ganas muy poco: cuida que no salga ninguna mal."
@@ -387,7 +391,8 @@ function pintarLista(){
     h+=`<tr><td colspan="4" style="padding-top:10px;text-align:left"><b>${L.g}</b> <span class="nota">(playera ~${m(L.play)})</span></td></tr>`;
     L.f.forEach(([n,e,pr],fi)=>{
       const k=gi+"-"+fi, precio=guard[k]!=null?guard[k]:pr;
-      const costo=L.play+dtf1*e+v.moCosto*v.minPza/60+v.otros, g=precio-costo;
+      const pc=+$(fi<2?"cPctMen":"cPctMay").value||0;
+      const costo=L.play+dtf1*e+v.moCosto*v.minPza/60+v.otros+precio*pc/100, g=precio-costo;
       h+=`<tr><td>${n}</td><td style="text-align:right;color:#b91c1c;font-weight:700">${m(costo)}</td>
         <td style="text-align:right;white-space:nowrap">$<input type="number" data-k="${k}" value="${precio}" style="width:72px"></td>
         <td class="${g>0?"gan":"mal"}">${g>0?"":"⚠️ "}${m(g)}</td></tr>`;
@@ -410,7 +415,7 @@ function comision(){
     ? `✅ <b>Llegó a la meta</b> (${c.cPzas} de ${c.cMeta} playeras).<br>Comisión: ${m(c.cMen)} × ${c.cPctMen}% + ${m(c.cMay)} × ${c.cPctMay}% = <b class="gan" style="font-size:18px">${m(posible)}</b>`
     : `❌ <b>Todavía no llega a la meta</b>: lleva ${c.cPzas} de ${c.cMeta} playeras, le faltan <b>${falta}</b>.<br>Comisión este mes: <b class="mal">$0.00</b>`+(posible>0?` <span class="nota">(si llega, serían ${m(posible)})</span>`:"");
 }
-CCAMPOS.forEach(id=>$(id).addEventListener("input",comision));
+CCAMPOS.forEach(id=>$(id).addEventListener("input",()=>{ comision(); calcular(); pintarLista(); }));
 
 $("reset").onclick=()=>{ AJUSTES.forEach(k=>$(k).value=FABRICA[k]); calcular(); };
 ["playera","otro","cant","desc",...AJUSTES].forEach(id=>{ $(id).addEventListener("input",calcular); $(id).addEventListener("change",calcular); });
