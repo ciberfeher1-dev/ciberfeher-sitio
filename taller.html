@@ -483,7 +483,7 @@ const WHATSAPP = "5212299775178";
       "dos"    = con 2 estampados (frente y espalda)
       Mayoreo desde 6 piezas.
       Costo real (dic 2026): playera ~$51 + DTF a $200 el metro (~$33 un
-      estampado grande) + mano de obra $45 + $5 otros = ~$134 (1) / ~$168 (2).
+      estampado grande) + mano de obra $15 (20 min a $45 la hora) + $5 otros = ~$104 (1) / ~$138 (2).
       El costo exacto de cada diseño lo ves en modo admin, abajo del total. */
 const PRECIOS_DEFINIDOS = true;
 const PRECIOS = {
@@ -1359,14 +1359,14 @@ function costoAdmin(u){
   const box=document.getElementById("rAdmin"); if(!box) return;
   let on=false; try{ on=localStorage.getItem("cfAdmin")==="1"; }catch(e){}
   if(!on){ box.hidden=true; return; }
-  let v={metro:200,anchoHoja:58,largoHoja:100,desp:15,moCosto:45,otros:5};
+  let v={metro:200,anchoHoja:58,largoHoja:100,desp:15,moCosto:45,minPza:20,otros:5};
   try{ Object.assign(v,JSON.parse(localStorage.getItem("cfCalc")||"{}")); }catch(e){}
   let area=0; capas.forEach(c=>{ const m=medirCapa(c); if(m) area+=m.w*m.h; });
   const dtf=area*v.metro/(v.anchoHoja*v.largoHoja)*(1+v.desp/100);
   const cp=(COSTO_PLAYERA[modelo]||COSTO_PLAYERA.caballero)[/blanco/i.test(color.name)?"blanca":"color"];
-  const costo=cp+dtf+(+v.moCosto)+(+v.otros), g=u-costo, f=n=>"$"+n.toFixed(2);
+  const mo=v.moCosto*v.minPza/60, costo=cp+dtf+mo+(+v.otros), g=u-costo, f=n=>"$"+n.toFixed(2);
   box.hidden=false;
-  box.innerHTML=`<b>🔒 Solo tú lo ves</b><br>Playera ${f(cp)} + DTF ${f(dtf)} (${Math.round(area)} cm²) + mano de obra ${f(+v.moCosto)} + otros ${f(+v.otros)}<br>`+
+  box.innerHTML=`<b>🔒 Solo tú lo ves</b><br>Playera ${f(cp)} + DTF ${f(dtf)} (${Math.round(area)} cm²) + mano de obra ${f(mo)} (${v.minPza} min) + otros ${f(+v.otros)}<br>`+
     `<b>Costo ${f(costo)}</b> · Venta ${f(u)} · <b style="color:${g>0?"#166534":"#b91c1c"}">${g>0?"Ganas":"⚠️ Pierdes"} ${f(Math.abs(g))}</b> c/u`+(cant>1?` · en el pedido ${f(g*cant)}`:"");
 }
 

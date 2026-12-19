@@ -139,8 +139,10 @@
       <label class="f"><span>Espacio desperdiciado entre diseños (%)</span><input type="number" id="desp" value="15" min="0" step="1"></label>
       <label class="f"><span>El estampado lo cobro a (veces su costo)</span>× <input type="number" id="xDtf" value="2" min="1" step="0.1"></label>
       <label class="f"><span>Mínimo que cobro por estampado</span>$ <input type="number" id="minDtf" value="20" min="0" step="1"></label>
-      <label class="f"><span>Mano de obra que pago por playera</span>$ <input type="number" id="moCosto" value="45" min="0" step="1"></label>
-      <label class="f"><span>Mano de obra que cobro por playera</span>$ <input type="number" id="moCobro" value="80" min="0" step="1"></label>
+      <label class="f"><span>Mano de obra: lo que pago por HORA</span>$ <input type="number" id="moCosto" value="45" min="0" step="1"></label>
+      <label class="f"><span>Mano de obra: lo que cobro por HORA</span>$ <input type="number" id="moCobro" value="80" min="0" step="1"></label>
+      <label class="f"><span>Minutos para hacer una playera</span><input type="number" id="minPza" value="20" min="1" step="1"> min</label>
+      <p class="nota" id="moNota"></p>
       <label class="f"><span>Ganancia sobre la playera (%)</span><input type="number" id="xPlay" value="50" min="0" step="5"></label>
       <label class="f"><span>Otros gastos por playera (luz, bolsa, merma)</span>$ <input type="number" id="otros" value="5" min="0" step="1"></label>
       <button class="btn" id="reset" style="margin-top:6px">Volver a los números de fábrica</button>
@@ -167,7 +169,7 @@
   <div class="caja">
     <h2>📋 Mi lista de precios (costo contra precio)</h2>
     <table id="lista"></table>
-    <p class="nota">Costo = playera + DTF de un estampado grande (28×30 cm) por cada estampado + mano de obra + otros gastos. El precio lo puedes cambiar: escribe y se guarda.</p>
+    <p class="nota">Costo = playera + DTF de un estampado grande (28×30 cm) por cada estampado + mano de obra de los minutos que tardas + otros gastos. El precio lo puedes cambiar: escribe y se guarda.</p>
   </div>
 </section>
 </main>
@@ -185,8 +187,8 @@
 })();
 
 const $=id=>document.getElementById(id);
-const AJUSTES=["metro","anchoHoja","largoHoja","desp","xDtf","minDtf","moCosto","moCobro","xPlay","otros"];
-const FABRICA={metro:200,anchoHoja:58,largoHoja:100,desp:15,xDtf:2,minDtf:20,moCosto:45,moCobro:80,xPlay:50,otros:5};
+const AJUSTES=["metro","anchoHoja","largoHoja","desp","xDtf","minDtf","moCosto","moCobro","minPza","xPlay","otros"];
+const FABRICA={metro:200,anchoHoja:58,largoHoja:100,desp:15,xDtf:2,minDtf:20,moCosto:45,moCobro:80,minPza:20,xPlay:50,otros:5};
 try{ const g=JSON.parse(localStorage.getItem("cfCalc")||"{}"); AJUSTES.forEach(k=>{ if(g[k]!=null) $(k).value=g[k]; }); }catch(e){}
 
 /* medidas de los botones del taller */
@@ -242,8 +244,10 @@ function calcular(){
   const cobroDtf = (piezas.length||porHoja) ? Math.max(v.minDtf, costoDtf*v.xDtf) : 0;
   const cobroPlayera = costoPlayera*(1+v.xPlay/100);
 
-  const costo = costoDtf + costoPlayera + v.moCosto + v.otros;
-  const lista = cobroDtf + cobroPlayera + v.moCobro;
+  const moC=v.moCosto*v.minPza/60, moV=v.moCobro*v.minPza/60;
+  $("moNota").textContent=`Por playera (${v.minPza} min): pagas ${m(moC)} y cobras ${m(moV)} de mano de obra.`;
+  const costo = costoDtf + costoPlayera + moC + v.otros;
+  const lista = cobroDtf + cobroPlayera + moV;
   const precio = r5(lista*(1-desc/100));
   const gan = precio - costo;
 
@@ -252,13 +256,13 @@ function calcular(){
     <tr><td colspan="2"><b>Lo que te cuesta a ti</b></td></tr>
     <tr><td>${porHoja?`DTF (hoja de ${hL} cm ÷ ${hN})`:`DTF (${Math.round(area)} cm² + ${v.desp}% de espacio)`}</td><td>${m(costoDtf)}</td></tr>
     <tr><td>Playera${trae?" (la trae el cliente)":""}</td><td>${m(costoPlayera)}</td></tr>
-    <tr><td>Mano de obra que pagas</td><td>${m(v.moCosto)}</td></tr>
+    <tr><td>Mano de obra que pagas (${v.minPza} min a ${m(v.moCosto)} la hora)</td><td>${m(moC)}</td></tr>
     <tr><td>Otros gastos</td><td>${m(v.otros)}</td></tr>
     <tr class="tot"><td>Tu costo</td><td>${m(costo)}</td></tr>
     <tr><td colspan="2" style="padding-top:12px"><b>Lo que cobras</b></td></tr>
     <tr><td>Estampado (×${v.xDtf}${cobroDtf===v.minDtf?", mínimo":""})</td><td>${m(cobroDtf)}</td></tr>
     <tr><td>Playera (+${v.xPlay}%)</td><td>${m(cobroPlayera)}</td></tr>
-    <tr><td>Mano de obra (planchado)</td><td>${m(v.moCobro)}</td></tr>
+    <tr><td>Mano de obra (${v.minPza} min a ${m(v.moCobro)} la hora)</td><td>${m(moV)}</td></tr>
     ${desc?`<tr><td>Descuento ${desc}%</td><td>−${m(lista*desc/100)}</td></tr>`:""}
     <tr class="tot"><td>Precio (redondeado a $5)</td><td>${m(precio)}</td></tr>`;
   $("rPrecio").textContent=m(precio);
@@ -370,7 +374,7 @@ function pintarLista(){
     h+=`<tr><td colspan="4" style="padding-top:10px;text-align:left"><b>${L.g}</b> <span class="nota">(playera ~${m(L.play)})</span></td></tr>`;
     L.f.forEach(([n,e,pr],fi)=>{
       const k=gi+"-"+fi, precio=guard[k]!=null?guard[k]:pr;
-      const costo=L.play+dtf1*e+v.moCosto+v.otros, g=precio-costo;
+      const costo=L.play+dtf1*e+v.moCosto*v.minPza/60+v.otros, g=precio-costo;
       h+=`<tr><td>${n}</td><td style="text-align:right;color:#b91c1c;font-weight:700">${m(costo)}</td>
         <td style="text-align:right;white-space:nowrap">$<input type="number" data-k="${k}" value="${precio}" style="width:72px"></td>
         <td class="${g>0?"gan":"mal"}">${g>0?"":"⚠️ "}${m(g)}</td></tr>`;
