@@ -13,7 +13,7 @@
     listo(){ return !!D.url(); },
     async leer(codigo){
       if(!D.listo()) return {ok:false,error:"La conexión de dedicatorias todavía no está instalada."};
-      const r=await fetch(D.url()+"?c="+encodeURIComponent(codigo)); return r.json();
+      const r=await fetch(D.url()+"?codigo="+encodeURIComponent(codigo)); return r.json();   /* Google aparta "c" */
     },
     async precio(){
       if(!D.listo()) return 0;

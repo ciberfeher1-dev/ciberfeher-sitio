@@ -68,7 +68,7 @@ function publico_(f) {
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.precio !== undefined) return json_({ ok: true, precio: precio_() });
-  const f = busca_(p.c);
+  const f = busca_(p.codigo);   // ojo: Google aparta los nombres "c" y "sid", no se pueden usar
   if (!f) return json_({ ok: false, error: 'Ese código no existe.' });
   return json_(publico_(f));
 }
