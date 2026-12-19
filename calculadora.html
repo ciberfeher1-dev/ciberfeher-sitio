@@ -167,6 +167,19 @@
     <button class="btn azul" id="copiar" style="margin-top:6px">Copiar cotización</button>
   </div>
   <div class="caja">
+    <h2>🎯 Comisión de la vendedora (por mes)</h2>
+    <label class="f"><span>Meta del mes (playeras)</span><input type="number" id="cMeta" value="30" min="1" step="1"></label>
+    <label class="f"><span>Comisión menudeo (1 a 5 pzas)</span><input type="number" id="cPctMen" value="10" min="0" step="1"> %</label>
+    <label class="f"><span>Comisión mayoreo (6+ pzas)</span><input type="number" id="cPctMay" value="5" min="0" step="1"> %</label>
+    <hr style="border:0;border-top:1px dashed var(--linea);margin:8px 0">
+    <label class="f"><span>Playeras que vendió este mes</span><input type="number" id="cPzas" value="0" min="0" step="1"></label>
+    <label class="f"><span>Dinero cobrado en menudeo</span>$ <input type="number" id="cMen" value="0" min="0" step="10"></label>
+    <label class="f"><span>Dinero cobrado en mayoreo</span>$ <input type="number" id="cMay" value="0" min="0" step="10"></label>
+    <div id="cRes" style="margin-top:8px;border:1.5px solid var(--linea);border-radius:12px;padding:8px 10px;font-size:14px"></div>
+    <p class="nota">Solo cuentan las ventas ya pagadas completas. Si no llega a la meta, ese mes no hay comisión. Si llega, gana comisión de <b>todo</b> lo que vendió en el mes.</p>
+  </div>
+
+  <div class="caja">
     <h2>📋 Mi lista de precios (costo contra precio)</h2>
     <table id="lista"></table>
     <p class="nota">Costo = playera + DTF de un estampado grande (28×30 cm) por cada estampado + mano de obra de los minutos que tardas + otros gastos. El precio lo puedes cambiar: escribe y se guarda.</p>
@@ -385,9 +398,23 @@ function pintarLista(){
 }
 AJUSTES.forEach(id=>$(id).addEventListener("input",pintarLista));
 
+/* ---- comisión con meta ---- */
+const CCAMPOS=["cMeta","cPctMen","cPctMay","cPzas","cMen","cMay"];
+try{ const g=JSON.parse(localStorage.getItem("cfComision")||"{}"); CCAMPOS.forEach(k=>{ if(g[k]!=null) $(k).value=g[k]; }); }catch(e){}
+function comision(){
+  const c={}; CCAMPOS.forEach(k=>c[k]=+$(k).value||0);
+  try{ localStorage.setItem("cfComision",JSON.stringify(c)); }catch(e){}
+  const posible=c.cMen*c.cPctMen/100 + c.cMay*c.cPctMay/100;
+  const falta=Math.max(0,c.cMeta-c.cPzas);
+  $("cRes").innerHTML = falta===0 && c.cPzas>0
+    ? `✅ <b>Llegó a la meta</b> (${c.cPzas} de ${c.cMeta} playeras).<br>Comisión: ${m(c.cMen)} × ${c.cPctMen}% + ${m(c.cMay)} × ${c.cPctMay}% = <b class="gan" style="font-size:18px">${m(posible)}</b>`
+    : `❌ <b>Todavía no llega a la meta</b>: lleva ${c.cPzas} de ${c.cMeta} playeras, le faltan <b>${falta}</b>.<br>Comisión este mes: <b class="mal">$0.00</b>`+(posible>0?` <span class="nota">(si llega, serían ${m(posible)})</span>`:"");
+}
+CCAMPOS.forEach(id=>$(id).addEventListener("input",comision));
+
 $("reset").onclick=()=>{ AJUSTES.forEach(k=>$(k).value=FABRICA[k]); calcular(); };
 ["playera","otro","cant","desc",...AJUSTES].forEach(id=>{ $(id).addEventListener("input",calcular); $(id).addEventListener("change",calcular); });
-dibujarChips(); dibujarPiezas(); calcular(); pintarGuardados(); pintarLista();
+dibujarChips(); dibujarPiezas(); calcular(); pintarGuardados(); pintarLista(); comision();
 </script>
 </body>
 </html>
