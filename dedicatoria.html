@@ -4,128 +4,96 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Sube tu dedicatoria · Ciber Feher</title>
+<title>Tu dedicatoria · FEHER</title>
 <style>
-  :root{--azul:#1B4FA8;--amarillo:#FFD100;--linea:#d6deef;--fondo:#f4f6fb;--txt:#1f2a44;--rojo:#b91c1c;--verde:#166534}
+  :root{--azul:#1B4FA8;--txt:#1f2a44;--gris:#6b7896;--rojo:#b91c1c;--linea:#d6deef}
   *{box-sizing:border-box}
   [hidden]{display:none!important}
-  body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;background:var(--fondo);color:var(--txt);line-height:1.5}
-  header{background:var(--azul);color:#fff;text-align:center;padding:18px 16px}
-  header h1{margin:0;font-size:21px}
-  header p{margin:4px 0 0;opacity:.85;font-size:14px}
-  main{max-width:520px;margin:0 auto;padding:16px}
-  .caja{background:#fff;border:1px solid var(--linea);border-radius:18px;padding:16px;margin-bottom:14px}
-  h2{font-size:16px;margin:0 0 8px;color:var(--azul)}
-  label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
-  input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--linea);border-radius:12px;background:#fff}
-  textarea{min-height:110px;resize:vertical}
-  .cuenta{text-align:right;font-size:12px;color:#5b6b8c}
-  .reglas{font-size:13px;color:#5b6b8c;margin:4px 0 0}
-  .archivo{border:2px dashed var(--linea);border-radius:14px;padding:12px;text-align:center;cursor:pointer;display:block;font-weight:700;color:var(--azul)}
+  body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6fb;color:var(--txt);line-height:1.45}
+  main{max-width:460px;margin:0 auto;padding:20px 18px 30px;text-align:center}
+  .logo{width:46px;height:46px}
+  h1{font-size:20px;margin:8px 0 2px}
+  .chico{font-size:12.5px;color:var(--gris);margin:0 0 14px}
+  .tabs{display:flex;background:#e6ebf5;border-radius:14px;padding:4px;margin-bottom:14px}
+  .tabs button{flex:1;font:inherit;font-weight:800;font-size:15px;border:0;border-radius:11px;padding:10px;background:none;color:var(--gris);cursor:pointer}
+  .tabs button.on{background:#fff;color:var(--azul);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  textarea{width:100%;min-height:130px;font:inherit;font-size:17px;padding:12px;border:1.5px solid var(--linea);border-radius:14px;resize:vertical}
+  .cuenta{text-align:right;font-size:11.5px;color:var(--gris)}
+  .archivo{display:block;border:2px dashed var(--linea);border-radius:14px;padding:22px 12px;font-weight:800;color:var(--azul);cursor:pointer;background:#fff}
   .archivo input{display:none}
-  .prev{margin-top:10px}
-  .prev video,.prev img{width:100%;max-height:340px;border-radius:12px;background:#000;object-fit:contain}
-  .err{color:var(--rojo);font-weight:700;font-size:14px;margin:6px 0 0}
-  .ok{color:var(--verde);font-weight:700}
-  .quitar{font:inherit;font-size:13px;border:0;background:none;color:var(--rojo);text-decoration:underline;cursor:pointer;margin-top:6px}
-  .btn{display:block;width:100%;text-align:center;font:inherit;font-weight:800;font-size:17px;border-radius:14px;padding:14px;border:0;background:var(--azul);color:#fff;cursor:pointer;text-decoration:none;margin-top:12px}
+  video{width:100%;max-height:60vh;border-radius:14px;background:#000;margin-top:10px}
+  .err{color:var(--rojo);font-weight:700;font-size:13.5px;margin:8px 0 0}
+  .btn{display:block;width:100%;font:inherit;font-weight:800;font-size:16px;border-radius:14px;padding:13px;border:0;background:var(--azul);color:#fff;cursor:pointer;text-decoration:none;margin-top:14px}
   .btn:disabled{opacity:.55}
   .btn.bl{background:#fff;color:var(--azul);border:2px solid var(--azul)}
-  .limite{background:#fff8d6;border:1.5px solid var(--amarillo);border-radius:12px;padding:8px 12px;font-size:14px}
 </style>
 </head>
 <body>
-<header>
-  <h1>🎁 Sube tu dedicatoria</h1>
-  <p>Saldrá cuando escaneen el QR de la playera</p>
-</header>
 <main>
-  <div class="caja" id="cargando">Cargando…</div>
-
-  <div class="caja" id="cError" hidden>
-    <h2>😕 Algo no está bien</h2>
-    <p id="errTxt" style="margin:0"></p>
-    <a class="btn" id="errWa" target="_blank" rel="noopener">💬 Escríbenos por WhatsApp</a>
-  </div>
+  <img class="logo" src="img/marca/tinta-azul.svg" alt="FEHER">
+  <h1>🎁 Tu dedicatoria</h1>
+  <p class="chico" id="sub">Cargando…</p>
 
   <form id="forma" hidden>
-    <div class="caja">
-      <p class="limite" id="limite"></p>
-      <label for="para">¿Para quién es?</label>
-      <input type="text" id="para" maxlength="40" placeholder="Ej. Mamá">
-      <label for="de">¿De parte de quién?</label>
-      <input type="text" id="de" maxlength="40" placeholder="Ej. Juan">
-      <label for="mensaje">Tu mensaje</label>
-      <textarea id="mensaje" maxlength="300" placeholder="Ej. ¡Feliz cumpleaños! Te quiero mucho."></textarea>
-      <div class="cuenta"><span id="cuenta">0</span> / 300 letras</div>
+    <div class="tabs"><button type="button" class="on" data-m="mensaje">✍️ Mensaje</button><button type="button" data-m="video">🎥 Video</button></div>
+
+    <div id="pMensaje">
+      <textarea id="mensaje" maxlength="300" placeholder="Escribe tu mensaje…"></textarea>
+      <div class="cuenta"><span id="cuenta">0</span>/300</div>
     </div>
 
-    <div class="caja">
-      <h2>🎥 Video (opcional)</h2>
-      <p class="reglas">Solo <b>MP4 o MOV</b> · máximo <b>10 segundos</b> · máximo <b>30 MB</b>. Grábalo en calidad normal (no en 4K). Se guarda <b>6 meses</b>.</p>
-      <label class="archivo">📁 Elegir video<input type="file" id="fVideo" accept="video/mp4,video/quicktime,.mp4,.mov"></label>
-      <p class="err" id="eVideo" hidden></p>
-      <div class="prev" id="pVideo" hidden><video controls playsinline muted></video><button type="button" class="quitar" id="qVideo">Quitar video</button></div>
-      <p class="nota" id="yaVideo" hidden>✅ Ya tienes un video guardado. Si eliges otro, lo reemplaza.</p>
+    <div id="pVideo" hidden>
+      <label class="archivo"><span id="vTxt">📁 Elegir video</span><input type="file" id="fVideo" accept="video/mp4,video/quicktime,.mp4,.mov"></label>
+      <p class="chico" style="margin:6px 0 0">MP4 o MOV · máx. 10 segundos</p>
+      <video id="vPrev" controls playsinline muted hidden></video>
     </div>
 
-    <div class="caja">
-      <h2>📷 Foto (opcional)</h2>
-      <p class="reglas">Solo <b>JPG o PNG</b>. Se guarda <b>6 meses</b>.</p>
-      <label class="archivo">📁 Elegir foto<input type="file" id="fFoto" accept="image/jpeg,image/png,.jpg,.jpeg,.png"></label>
-      <p class="err" id="eFoto" hidden></p>
-      <div class="prev" id="pFoto" hidden><img alt="Tu foto"><button type="button" class="quitar" id="qFoto">Quitar foto</button></div>
-      <p class="nota" id="yaFoto" hidden>✅ Ya tienes una foto guardada. Si eliges otra, la reemplaza.</p>
-    </div>
-
-    <p class="err" id="eGeneral" hidden></p>
-    <button class="btn" id="bEnviar" type="submit">Guardar mi dedicatoria</button>
-    <p class="reglas" style="text-align:center">Puedes volver a este enlace y cambiarla hasta la fecha límite.<br>No pongas teléfonos, direcciones ni datos privados.</p>
+    <p class="err" id="err" hidden></p>
+    <button class="btn" id="bEnviar" type="submit">Guardar</button>
   </form>
 
-  <div class="caja" id="cListo" hidden>
-    <h2 class="ok">✅ ¡Tu dedicatoria quedó guardada!</h2>
-    <p>Así se verá cuando escaneen la playera:</p>
+  <div id="listo" hidden>
+    <p style="font-size:18px;font-weight:800">✅ ¡Listo!</p>
     <a class="btn" id="bVer">Ver cómo quedó</a>
-    <button class="btn bl" type="button" id="bOtraVez">Cambiar algo</button>
+    <button class="btn bl" type="button" id="bCambiar">Cambiar</button>
   </div>
+
+  <a class="btn bl" id="bWa" target="_blank" rel="noopener" hidden>💬 Ayuda por WhatsApp</a>
 </main>
 
 <script src="js/dedicatorias.js"></script>
 <script>
 const D=window.FeherDed, $=id=>document.getElementById(id);
 const codigo=(new URLSearchParams(location.search).get("c")||"").trim().toUpperCase();
-const MAX_SEG=10.5, MAX_VIDEO=30*1024*1024, MAX_FOTO=15*1024*1024;
-let video=null, foto=null, previo=null;
+const MAX_SEG=10.5, MAX_MB=30;
+let modo="mensaje", video=null;
 
-function error(t){
-  $("cargando").hidden=true; $("forma").hidden=true; $("cError").hidden=false; $("errTxt").textContent=t;
-  $("errWa").href="https://wa.me/"+D.whats+"?text="+encodeURIComponent("Hola, tengo problemas para subir mi dedicatoria"+(codigo?" (código "+codigo+")":"")+".");
-}
-function aviso(id,t){ const e=$(id); e.textContent=t||""; e.hidden=!t; }
+$("bWa").href="https://wa.me/"+D.whats+"?text="+encodeURIComponent("Hola, necesito ayuda con mi dedicatoria"+(codigo?" ("+codigo+")":"")+".");
+function err(t){ $("err").textContent=t||""; $("err").hidden=!t; }
+function fecha(f){ if(!f) return ""; const [a,m,d]=f.split("-").map(Number); return new Date(a,m-1,d).toLocaleDateString("es-MX",{day:"numeric",month:"long"}); }
+function cerrar(t){ $("sub").textContent=t; $("forma").hidden=true; $("bWa").hidden=false; }
 
-function fechaBonita(f){
-  if(!f) return "";
-  const [a,m,d]=f.split("-").map(Number);
-  return new Date(a,m-1,d).toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"});
+function ponerModo(m){
+  modo=m;
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+  $("pMensaje").hidden=m!=="mensaje"; $("pVideo").hidden=m!=="video"; err("");
 }
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>ponerModo(b.dataset.m));
+$("mensaje").oninput=()=>$("cuenta").textContent=$("mensaje").value.length;
 
 async function iniciar(){
-  if(!codigo) return error("Falta el código. Abre el enlace completo que te mandamos por WhatsApp.");
-  let r; try{ r=await D.leer(codigo); }catch(e){ r={ok:false,error:"No se pudo conectar. Revisa tu internet e intenta de nuevo."}; }
-  if(!r.ok) return error(r.error||"No encontramos ese código.");
-  if(!r.abierto) return error("La fecha para subir tu dedicatoria ya pasó ("+fechaBonita(r.limite)+"). Si necesitas un cambio, escríbenos.");
-  previo=r;
-  $("cargando").hidden=true; $("forma").hidden=false;
-  $("limite").innerHTML="📅 Tienes hasta el <b>"+D.esc(fechaBonita(r.limite))+"</b> para subirla o cambiarla.";
-  $("para").value=r.para||""; $("de").value=r.de||""; $("mensaje").value=r.mensaje||""; cuenta();
-  $("yaVideo").hidden=!(r.video&&r.video!=="expirado");
-  $("yaFoto").hidden=!(r.foto&&r.foto!=="expirado");
+  if(!codigo) return cerrar("Abre el enlace completo que te mandamos.");
+  let r; try{ r=await D.leer(codigo); }catch(e){ r={ok:false,error:"Sin conexión. Intenta de nuevo."}; }
+  if(!r.ok) return cerrar(r.error||"Código no encontrado.");
+  if(!r.abierto) return cerrar("La fecha para subirla ya pasó.");
+  $("sub").textContent="Puedes cambiarla hasta el "+fecha(r.limite);
+  $("forma").hidden=false; $("listo").hidden=true;
+  $("mensaje").value=r.mensaje||""; $("cuenta").textContent=$("mensaje").value.length;
+  const tieneVideo=r.video&&r.video!=="expirado";
+  if(tieneVideo){ $("vTxt").textContent="✅ Ya tienes video · elegir otro"; }
+  ponerModo(tieneVideo?"video":"mensaje");
 }
-function cuenta(){ $("cuenta").textContent=$("mensaje").value.length; }
-$("mensaje").addEventListener("input",cuenta);
 
-/* ---- video: formato, peso y duración ---- */
 function tipoVideo(f){
   if(f.type==="video/mp4"||f.type==="video/quicktime") return f.type;
   if(/\.mp4$/i.test(f.name)) return "video/mp4";
@@ -135,70 +103,46 @@ function tipoVideo(f){
 function duracion(url){
   return new Promise(res=>{
     const v=document.createElement("video"); v.preload="metadata"; v.muted=true;
-    v.onloadedmetadata=()=>res(v.duration); v.onerror=()=>res(NaN); v.src=url;
-    setTimeout(()=>res(NaN),15000);
+    v.onloadedmetadata=()=>res(v.duration); v.onerror=()=>res(NaN); v.src=url; setTimeout(()=>res(NaN),15000);
   });
 }
 $("fVideo").onchange=async e=>{
-  const f=e.target.files[0]; e.target.value=""; if(!f) return;
-  aviso("eVideo","");
+  const f=e.target.files[0]; e.target.value=""; if(!f) return; err("");
   const tipo=tipoVideo(f);
-  if(!tipo) return aviso("eVideo","❌ Ese archivo no es MP4 ni MOV. Elige un video grabado con tu celular.");
-  if(f.size>MAX_VIDEO) return aviso("eVideo","❌ El video pesa "+(f.size/1048576).toFixed(0)+" MB y el máximo es 30 MB. Grábalo en calidad normal (no 4K) o más corto.");
+  if(!tipo) return err("Solo MP4 o MOV.");
+  if(f.size>MAX_MB*1048576) return err("Pesa mucho (máx. 30 MB). Grábalo en calidad normal.");
   const url=URL.createObjectURL(f), seg=await duracion(url);
-  if(isNaN(seg)) { URL.revokeObjectURL(url); return aviso("eVideo","❌ No pudimos leer el video. Prueba con otro o grábalo de nuevo."); }
-  if(seg>MAX_SEG){ URL.revokeObjectURL(url); return aviso("eVideo","❌ El video dura "+Math.round(seg)+" segundos y el máximo es 10. Recórtalo o graba uno más corto."); }
+  if(isNaN(seg)){ URL.revokeObjectURL(url); return err("No se pudo leer ese video."); }
+  if(seg>MAX_SEG){ URL.revokeObjectURL(url); return err("Dura "+Math.round(seg)+" s. Máximo 10 s."); }
+  if(video) URL.revokeObjectURL(video.url);
   video={file:f,tipo,seg,url};
-  const p=$("pVideo"); p.hidden=false; p.querySelector("video").src=url;
+  $("vPrev").src=url; $("vPrev").hidden=false; $("vTxt").textContent="🎥 Cambiar video";
 };
-$("qVideo").onclick=()=>{ if(video) URL.revokeObjectURL(video.url); video=null; $("pVideo").hidden=true; $("pVideo").querySelector("video").removeAttribute("src"); };
-
-/* ---- foto: formato; se achica a 1600 px para que suba rápido ---- */
-$("fFoto").onchange=e=>{
-  const f=e.target.files[0]; e.target.value=""; if(!f) return;
-  aviso("eFoto","");
-  const ok=f.type==="image/jpeg"||f.type==="image/png"||/\.(jpe?g|png)$/i.test(f.name);
-  if(!ok) return aviso("eFoto","❌ Solo se aceptan fotos JPG o PNG.");
-  if(f.size>MAX_FOTO) return aviso("eFoto","❌ La foto pesa demasiado (máximo 15 MB).");
-  const img=new Image(), url=URL.createObjectURL(f);
-  img.onload=()=>{
-    const s=Math.min(1,1600/Math.max(img.width,img.height)), c=document.createElement("canvas");
-    c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
-    const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
-    URL.revokeObjectURL(url);
-    const dataUrl=c.toDataURL("image/jpeg",.86);
-    foto={b64:dataUrl.split(",")[1],tipo:"image/jpeg"};
-    const p=$("pFoto"); p.hidden=false; p.querySelector("img").src=dataUrl;
-  };
-  img.onerror=()=>{ URL.revokeObjectURL(url); aviso("eFoto","❌ No pudimos abrir esa foto. Prueba con otra."); };
-  img.src=url;
-};
-$("qFoto").onclick=()=>{ foto=null; $("pFoto").hidden=true; };
 
 function aBase64(file){
   return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(",")[1]); r.onerror=rej; r.readAsDataURL(file); });
 }
-
 $("forma").onsubmit=async e=>{
-  e.preventDefault(); aviso("eGeneral","");
-  const msj=$("mensaje").value.trim();
-  const yaTiene=previo&&((previo.video&&previo.video!=="expirado")||(previo.foto&&previo.foto!=="expirado"));
-  if(!msj&&!video&&!foto&&!yaTiene) return aviso("eGeneral","Escribe un mensaje o elige un video o una foto.");
-  const b=$("bEnviar"); b.disabled=true; b.textContent=video?"Subiendo video… no cierres esta página":"Guardando…";
+  e.preventDefault(); err("");
+  const datos={accion:"subir",codigo};
+  if(modo==="mensaje"){
+    const m=$("mensaje").value.trim(); if(!m) return err("Escribe tu mensaje.");
+    datos.mensaje=m; datos.quitarVideo=true; datos.quitarFoto=true;
+  }else{
+    if(!video&&!$("vTxt").textContent.startsWith("✅")) return err("Elige un video.");
+    datos.mensaje="";
+  }
+  const b=$("bEnviar"); b.disabled=true; b.textContent=video&&modo==="video"?"Subiendo… no cierres":"Guardando…";
   try{
-    const datos={accion:"subir",codigo,para:$("para").value.trim(),de:$("de").value.trim(),mensaje:msj};
-    if(video) datos.video={tipo:video.tipo,seg:video.seg,b64:await aBase64(video.file)};
-    if(foto) datos.foto=foto;
+    if(modo==="video"&&video) datos.video={tipo:video.tipo,seg:video.seg,b64:await aBase64(video.file)};
     const r=await D.enviar(datos);
     if(!r.ok) throw new Error(r.error||"No se pudo guardar.");
-    previo=r; video=null; foto=null; $("pVideo").hidden=true; $("pFoto").hidden=true;
-    $("forma").hidden=true; $("cListo").hidden=false; $("bVer").href="p.html?c="+encodeURIComponent(codigo);
-    window.scrollTo(0,0);
-  }catch(err){
-    aviso("eGeneral","❌ "+(err.message||"No se pudo guardar.")+" Intenta de nuevo; si sigue fallando, escríbenos por WhatsApp.");
-  }finally{ b.disabled=false; b.textContent="Guardar mi dedicatoria"; }
+    video=null; $("vPrev").hidden=true;
+    $("forma").hidden=true; $("listo").hidden=false; $("bVer").href="p.html?c="+encodeURIComponent(codigo);
+  }catch(x){ err((x.message||"No se pudo guardar.")+" Intenta de nuevo."); $("bWa").hidden=false; }
+  finally{ b.disabled=false; b.textContent="Guardar"; }
 };
-$("bOtraVez").onclick=()=>{ $("cListo").hidden=true; iniciar(); };
+$("bCambiar").onclick=iniciar;
 iniciar();
 </script>
 </body>

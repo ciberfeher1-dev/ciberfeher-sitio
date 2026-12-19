@@ -85,7 +85,7 @@
 
   <section class="caja" id="cNueva">
     <h2>➕ Nueva dedicatoria</h2>
-    <p class="nota">Créala cuando el cliente ya pidió (y pagó, si hay precio). Se genera un código; el cliente sube su mensaje y video con el enlace.</p>
+    <p class="nota">Créala cuando el cliente ya pidió (y pagó, si hay precio). Se genera un código; el cliente sube su mensaje o video con el enlace.</p>
     <label class="f"><span>Prenda</span>
       <select id="nPrenda">
         <option value="caballero">Playera caballero</option>
@@ -205,7 +205,7 @@ function mostrarNuevo(){
     $("nQrCaja").style.background=x.fillStyle;
   });
   const tel=$("nWa").value.replace(/\D/g,""), num=tel.length===10?"521"+tel:"";
-  const txt=`¡Hola! 🎁 Tu playera FEHER lleva una dedicatoria en el QR de la nuca.\nSube aquí tu mensaje, video (máx. 10 s) o foto:\n${D.enlaceSubir(u.codigo)}\nTienes hasta el ${u.limite}. Cuando escaneen la playera, saldrá tu dedicatoria. 💙`;
+  const txt=`¡Hola! 🎁 Tu playera FEHER lleva una dedicatoria en el QR de la nuca.\nSube aquí tu mensaje o un video de 10 s:\n${D.enlaceSubir(u.codigo)}\nTienes hasta el ${u.limite}. Cuando escaneen la playera, saldrá tu dedicatoria. 💙`;
   $("nWaBtn").href="https://wa.me/"+num+"?text="+encodeURIComponent(txt);
 }
 $("nCopiar").onclick=()=>{ if(ultimo) navigator.clipboard?.writeText(D.enlaceSubir(ultimo.codigo)); $("nCopiar").textContent="✅ Copiado"; setTimeout(()=>$("nCopiar").textContent="📋 Copiar enlace",2000); };

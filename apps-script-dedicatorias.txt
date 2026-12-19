@@ -161,8 +161,9 @@ function subir_(d) {
   if (!f) return json_({ ok: false, error: 'Ese código no existe. Revisa el enlace que te mandamos.' });
   if (vencido_(f)) return json_({ ok: false, error: 'La fecha para subir tu dedicatoria ya pasó (' + fecha_(f.limite) + ').' });
   const mensaje = String(d.mensaje || '').slice(0, 300).trim();
-  if (!mensaje && !(d.video && d.video.b64) && !(d.foto && d.foto.b64) && !f.video && !f.foto)
-    return json_({ ok: false, error: 'Escribe un mensaje o sube un video o una foto.' });
+  const tiene = id => id && id !== 'expirado';
+  if (!mensaje && !(d.video && d.video.b64) && !(d.foto && d.foto.b64) && !tiene(f.video) && !tiene(f.foto))
+    return json_({ ok: false, error: 'Escribe un mensaje o sube un video.' });
   if (d.video && d.video.b64 && Number(d.video.seg) > MAX_SEG) return json_({ ok: false, error: 'El video dura más de 10 segundos.' });
   const v = guardaArchivo_(d.video, f.codigo, 'video', MAX_VIDEO_MB, ['video/mp4', 'video/quicktime']);
   const ft = guardaArchivo_(d.foto, f.codigo, 'foto', MAX_FOTO_MB, ['image/jpeg', 'image/png']);
