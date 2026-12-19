@@ -1642,7 +1642,7 @@ function precioPlayeraActual(){
   const qty=Math.max(1,Math.min(20,Number(document.getElementById("playeraQty").value)||1));
   const TAR={caballero:[200,160],dama:[200,160],nino:[180,150]}[tipoPlayera()];
   const unit=qty>=6?TAR[1]:TAR[0];
-  const tier=qty>=6?"Precio de mayoreo: 6 piezas o más":"Precio por pieza (de 6 en adelante baja a "+mx(TAR[1])+")";
+  const tier=qty>=6?"Precio de mayoreo aplicado ✓ (6 piezas o más)":"Precio por pieza · Mayoreo: "+mx(TAR[1])+" c/u a partir de 6 piezas";
   return {qty,unit,tier};
 }
 function actualizarPrecioPlayera(){
@@ -2003,8 +2003,8 @@ document.getElementById('cfCartCount')?.classList.add('ready');
     document.getElementById("cfxAhorro").textContent=fmt(ah);
     var tip="";
     var k=idx(n);
-    if(k<ESC.length-1&&sel.t[k+1]<sel.t[k]){var f=ESC[k+1]-n;tip="Con "+f+" pieza"+(f===1?"":"s")+" más llegas a "+ESC[k+1]+" y cada una baja a "+fmt(sel.t[k+1])+".";}
-    else if(sel.t[k]<sel.t[0])tip="Ya tienes el mejor precio de mayoreo.";
+    if(k<ESC.length-1&&sel.t[k+1]<sel.t[k]){var f=ESC[k+1]-n;tip="Agrega "+f+" pieza"+(f===1?"":"s")+" más y obtén precio de mayoreo: "+fmt(sel.t[k+1])+" c/u.";}
+    else if(sel.t[k]<sel.t[0])tip="Precio de mayoreo aplicado ✓";
     if(esp.checked)tip=(tip?tip+" ":"")+(sel.sinEsp?"El diseño en la espalda de la sudadera te lo cotizamos por WhatsApp.":"Frente y espalda: +$50 por pieza.");
     document.getElementById("cfxTip").textContent=tip;
     var msg="Hola, Ciber Feher. Quiero cotizar "+n+" "+(n===1?"pieza":"piezas")+" de "+sel.nombre.toLowerCase()+" con diseño al frente"+(esp.checked?" y en la espalda":"")+". La calculadora me da "+fmt(u)+" por pieza, total "+fmt(tot)+".";

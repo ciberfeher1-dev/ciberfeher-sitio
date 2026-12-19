@@ -1348,7 +1348,7 @@ function precio(){
   const u=unitario(cant,talla,modelo);
   tEl.textContent="$"+(u*cant).toLocaleString("es-MX");
   const t=PRECIOS[modelo],sig=t.find(e=>cant<e.min);
-  nEl.textContent="$"+u+" c/u"+(numEstampados()>1?" (frente y espalda)":"")+(sig?` · desde ${sig.min} pzas baja a $${pDe(sig)}`:(t.length>1?" · precio de mayoreo":""));
+  nEl.textContent="$"+u+" c/u"+(numEstampados()>1?" (frente y espalda)":"")+(sig?` · Mayoreo: $${pDe(sig)} c/u a partir de ${sig.min} piezas`:(t.length>1?" · Precio de mayoreo aplicado ✓":""));
   tabla.innerHTML="<b>Precios</b><br>"+t.map((e,i)=>
     (t[i+1]?`${e.min}–${t[i+1].min-1}`:`${e.min}+`)+` pzas · $${e.precio} (1 estampado) · $${e.dos} (frente y espalda)`).join("<br>")
     +(RECARGO_TALLA.XXL&&MODELOS[modelo].tallas.includes("XXL")?"<br>Talla XXL · +$"+RECARGO_TALLA.XXL:"");
