@@ -482,8 +482,8 @@ const WHATSAPP = "5212299775178";
       "precio" = con 1 estampado (solo frente o solo espalda)
       "dos"    = con 2 estampados (frente y espalda)
       Mayoreo desde 6 piezas.
-      Costo real (dic 2026): playera ~$51 + DTF a $200 el metro (~$33 un
-      estampado grande) + mano de obra $15 (20 min a $45 la hora) + $5 otros = ~$104 (1) / ~$138 (2).
+      Costo real (dic 2026): playera ~$51 + DTF a $150 el metro (mayoreo de xpinta desde 3 m; normal $200)
+      (~$25 / ~$33 un estampado grande) + mano de obra $15 (20 min a $45 la hora) + $5 otros.
       El costo exacto de cada diseño lo ves en modo admin, abajo del total. */
 const PRECIOS_DEFINIDOS = true;
 const PRECIOS = {
@@ -1359,10 +1359,11 @@ function costoAdmin(u){
   const box=document.getElementById("rAdmin"); if(!box) return;
   let on=false; try{ on=localStorage.getItem("cfAdmin")==="1"; }catch(e){}
   if(!on){ box.hidden=true; return; }
-  let v={metro:200,anchoHoja:58,largoHoja:100,desp:15,moCosto:45,minPza:20,otros:5};
+  let v={metro:200,metroMay:150,anchoHoja:58,largoHoja:100,desp:15,moCosto:45,minPza:20,otros:5};
   try{ Object.assign(v,JSON.parse(localStorage.getItem("cfCalc")||"{}")); }catch(e){}
   let area=0; capas.forEach(c=>{ const m=medirCapa(c); if(m) area+=m.w*m.h; });
-  const dtf=area*v.metro/(v.anchoHoja*v.largoHoja)*(1+v.desp/100);
+  const ya=v.yaMay==null?true:!!v.yaMay, mt=ya?(+v.metroMay||150):(+v.metro||200);
+  const dtf=area*mt/(v.anchoHoja*v.largoHoja)*(1+v.desp/100);
   const cp=(COSTO_PLAYERA[modelo]||COSTO_PLAYERA.caballero)[/blanco/i.test(color.name)?"blanca":"color"];
   let pc={cPctMen:10,cPctMay:5}; try{ Object.assign(pc,JSON.parse(localStorage.getItem("cfComision")||"{}")); }catch(e){}
   const pct=+(cant>=6?pc.cPctMay:pc.cPctMen)||0, com=u*pct/100;

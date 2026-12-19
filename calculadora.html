@@ -135,7 +135,10 @@
   <div class="caja">
     <details>
       <summary>⚙️ Mis números (se guardan en esta computadora)</summary>
-      <label class="f"><span>Precio del metro de DTF</span>$ <input type="number" id="metro" value="200" min="0" step="5"></label>
+      <label class="f"><span>Metro de DTF normal (menos de 3 m)</span>$ <input type="number" id="metro" value="200" min="0" step="5"></label>
+      <label class="f"><span>Metro de DTF de mayoreo (3 m o más)</span>$ <input type="number" id="metroMay" value="150" min="0" step="5"></label>
+      <label class="f"><span>El maquilador ya me da precio de mayoreo (por lo que le he impreso antes)</span><input type="checkbox" id="yaMay" checked style="width:22px;height:22px"></label>
+      <p class="nota">Si no está marcado, se usa el precio de mayoreo solo cuando el pedido lleva 3 metros o más.</p>
       <label class="f"><span>Ancho de la hoja (cm)</span><input type="number" id="anchoHoja" value="58" min="1"></label>
       <label class="f"><span>Largo del “metro” (cm)</span><input type="number" id="largoHoja" value="100" min="1"></label>
       <label class="f"><span>Espacio desperdiciado entre diseños (%)</span><input type="number" id="desp" value="15" min="0" step="1"></label>
@@ -184,7 +187,7 @@
   <div class="caja">
     <h2>📋 Mi lista de precios (costo contra precio)</h2>
     <table id="lista"></table>
-    <p class="nota">Costo = playera + DTF de un estampado grande (28×30 cm) por cada estampado + mano de obra de los minutos que tardas + otros gastos + comisión de la vendedora (10% menudeo, 5% mayoreo; cámbialo en 🎯). El precio lo puedes cambiar: escribe y se guarda.</p>
+    <p class="nota">Costo = playera + DTF de un estampado grande (28×30 cm) por cada estampado (metro a $150 si el maquilador te da mayoreo; si no, a $200) + mano de obra de los minutos que tardas + otros gastos + comisión de la vendedora (10% menudeo, 5% mayoreo; cámbialo en 🎯). El precio lo puedes cambiar: escribe y se guarda.</p>
   </div>
 </section>
 </main>
@@ -202,9 +205,15 @@
 })();
 
 const $=id=>document.getElementById(id);
-const AJUSTES=["metro","anchoHoja","largoHoja","desp","xDtf","minDtf","moCosto","moCobro","minPza","xPlay","otros"];
-const FABRICA={metro:200,anchoHoja:58,largoHoja:100,desp:15,xDtf:2,minDtf:20,moCosto:45,moCobro:80,minPza:20,xPlay:50,otros:5};
-try{ const g=JSON.parse(localStorage.getItem("cfCalc")||"{}"); AJUSTES.forEach(k=>{ if(g[k]!=null) $(k).value=g[k]; }); }catch(e){}
+const AJUSTES=["metro","metroMay","anchoHoja","largoHoja","desp","xDtf","minDtf","moCosto","moCobro","minPza","xPlay","otros"];
+const FABRICA={metro:200,metroMay:150,anchoHoja:58,largoHoja:100,desp:15,xDtf:2,minDtf:20,moCosto:45,moCobro:80,minPza:20,xPlay:50,otros:5};
+/* Dic 2026: xpinta cobró $466 por 3.11 m (hojas de prueba) y $241 por Urban Fit + Miga de Amor juntas = $150 el metro.
+   Regla de xpinta: desde 3 metros da mayoreo a $150; y ya lo da por lo que se le ha impreso antes. */
+try{ if(localStorage.getItem("cfCalcVer")!=="metro2"){
+  const g=JSON.parse(localStorage.getItem("cfCalc")||"{}"); g.metro=200; g.metroMay=150; localStorage.setItem("cfCalc",JSON.stringify(g));
+  const t=JSON.parse(localStorage.getItem("cfTrabajos")||"[]").filter(o=>o.nombre!=="Miga de Amor"&&o.nombre!=="Urban Fit");
+  localStorage.setItem("cfTrabajos",JSON.stringify(t)); localStorage.setItem("cfCalcVer","metro2"); } }catch(e){}
+try{ const g=JSON.parse(localStorage.getItem("cfCalc")||"{}"); AJUSTES.forEach(k=>{ if(g[k]!=null) $(k).value=g[k]; }); if(g.yaMay!=null) $("yaMay").checked=!!g.yaMay; }catch(e){}
 
 /* medidas de los botones del taller */
 const PRESETS=[
@@ -243,6 +252,7 @@ const r5=n=>Math.ceil(n/5)*5;   /* redondea hacia arriba a $5 */
 
 function calcular(){
   const v={}; AJUSTES.forEach(k=>v[k]=+$(k).value||0);
+  v.yaMay=$("yaMay").checked?1:0;
   try{ localStorage.setItem("cfCalc",JSON.stringify(v)); }catch(e){}
   const selP=$("playera").value; $("otroBox").hidden = selP!=="otro";
   const costoPlayera = selP==="otro" ? (+$("otro").value||0) : +selP;
@@ -250,12 +260,17 @@ function calcular(){
   const cant=Math.max(1,Math.round(+$("cant").value||1));
   const desc=Math.min(100,Math.max(0,+$("desc").value||0));
 
-  const porCm2 = v.metro/(v.anchoHoja*v.largoHoja);      /* costo DTF por cm² */
+  const area0 = piezas.reduce((a,p)=>a+p.w*p.h,0);
+  const hL0 = !$("hojaBox").hidden ? (+$("hLargo").value||0) : 0;
+  const metrosPedido = hL0 ? hL0/v.largoHoja : area0*cant*(1+v.desp/100)/(v.anchoHoja*v.largoHoja);
+  const enMay = $("yaMay").checked || metrosPedido>=3;
+  const mt = enMay ? v.metroMay : v.metro;                 /* metro normal o de mayoreo */
+  const porCm2 = mt/(v.anchoHoja*v.largoHoja);      /* costo DTF por cm² */
   const area = piezas.reduce((a,p)=>a+p.w*p.h,0);
   const hL=+$("hLargo").value||0, hN=Math.max(1,Math.round(+$("hPlay").value||1));
   const porHoja = !$("hojaBox").hidden && hL>0;
-  const costoDtf = porHoja ? (hL/v.largoHoja)*v.metro/hN : area*porCm2*(1+v.desp/100);
-  if(porHoja) $("hNota").textContent=`La hoja cuesta ${m(hL/v.largoHoja*v.metro)} (${hL} cm × ${m(v.metro)} el metro) ÷ ${hN} playeras = ${m(costoDtf)} por playera.`;
+  const costoDtf = porHoja ? (hL/v.largoHoja)*mt/hN : area*porCm2*(1+v.desp/100);
+  if(porHoja) $("hNota").textContent=`La hoja cuesta ${m(hL/v.largoHoja*mt)} (${hL} cm × ${m(mt)} el metro${enMay?", mayoreo":""}) ÷ ${hN} playeras = ${m(costoDtf)} por playera.`;
   const cobroDtf = (piezas.length||porHoja) ? Math.max(v.minDtf, costoDtf*v.xDtf) : 0;
   const cobroPlayera = costoPlayera*(1+v.xPlay/100);
 
@@ -269,7 +284,7 @@ function calcular(){
   const costo = costoBase + com;
   const gan = precio - costo;
 
-  $("cm2").textContent = `El DTF te cuesta $${porCm2.toFixed(4)} por cm² (${m(porCm2*100)} cada 10×10 cm) · estos estampados miden ${Math.round(area)} cm²`;
+  $("cm2").textContent = `Metro a ${m(mt)} (${enMay?($("yaMay").checked?"mayoreo":"mayoreo: el pedido lleva "+metrosPedido.toFixed(1)+" m"):"normal: el pedido lleva "+metrosPedido.toFixed(1)+" m, menos de 3"}): el DTF te cuesta $${porCm2.toFixed(4)} por cm² (${m(porCm2*100)} cada 10×10 cm) · estos estampados miden ${Math.round(area)} cm²`;
   $("tabla").innerHTML = `
     <tr><td colspan="2"><b>Lo que te cuesta a ti</b></td></tr>
     <tr><td>${porHoja?`DTF (hoja de ${hL} cm ÷ ${hN})`:`DTF (${Math.round(area)} cm² + ${v.desp}% de espacio)`}</td><td>${m(costoDtf)}</td></tr>
@@ -361,11 +376,10 @@ $("nuevo").onclick=()=>cargar({nombre:"",playera:"50.90",otro:0,cant:1,desc:0,hL
 (function(){
   const t=leerTrabajos();
   if(!t.some(o=>o.nombre==="Miga de Amor")){
-    t.push({nombre:"Miga de Amor",nota:"él trajo las playeras · falta el largo real de la hoja",playera:"0",otro:0,cant:4,vend:"yo",desc:15,hLargo:0,hPlay:4,hoja:false,precio:"—",fecha:"16/12/2026",
-      piezas:[{n:"Logo frente (pecho)",w:10,h:10},{n:"Logo espalda",w:28,h:20}]});
+    t.push({nombre:"Miga de Amor",nota:"él trajo las playeras · su hoja salió en ~$91 (de los $241 junto con Urban Fit)",playera:"0",otro:0,cant:4,vend:"yo",desc:15,hLargo:60.7,hPlay:4,hoja:true,precio:"—",fecha:"16/12/2026",piezas:[]});
   }
   if(!t.some(o=>o.nombre==="Urban Fit")){
-    t.push({nombre:"Urban Fit",nota:"hoja v4 de 58 × 99.6 cm, 12 juegos · playeras combinadas (peinado y normal) a ~$50 · 2 pegas (frente y espalda) · se las doy en $110 c/u = $1,320",playera:"otro",otro:50,cant:12,vend:"yo",desc:0,hLargo:99.6,hPlay:12,hoja:true,precio:"—",fecha:"16/12/2026",piezas:[]});
+    t.push({nombre:"Urban Fit",nota:"hoja v4 de 99.6 cm ($150 de los $241) · 12 juegos, 2 pegas · playeras combinadas a ~$50 · se las doy en $110 c/u = $1,320",playera:"otro",otro:50,cant:12,vend:"yo",desc:0,hLargo:99.6,hPlay:12,hoja:true,precio:"$110.00",fecha:"16/12/2026",piezas:[]});
   }
   guardarTrabajos(t);
 })();
@@ -390,14 +404,14 @@ const LISTA=[
 function pintarLista(){
   const v={}; AJUSTES.forEach(k=>v[k]=+$(k).value||0);
   let guard={}; try{ guard=JSON.parse(localStorage.getItem("cfLista")||"{}"); }catch(e){}
-  const dtf1=28*30*v.metro/(v.anchoHoja*v.largoHoja)*(1+v.desp/100);
+  const dtfDe=mt=>28*30*mt/(v.anchoHoja*v.largoHoja)*(1+v.desp/100);
   let h='<tr><td></td><td style="text-align:right"><small>COSTO</small></td><td style="text-align:right"><small>PRECIO</small></td><td><small>GANAS</small></td></tr>';
   LISTA.forEach((L,gi)=>{
     h+=`<tr><td colspan="4" style="padding-top:10px;text-align:left"><b>${L.g}</b> <span class="nota">(playera ~${m(L.play)})</span></td></tr>`;
     L.f.forEach(([n,e,pr],fi)=>{
       const k=gi+"-"+fi, precio=guard[k]!=null?guard[k]:pr;
       const pc=+$(fi<2?"cPctMen":"cPctMay").value||0;
-      const costo=L.play+dtf1*e+v.moCosto*v.minPza/60+v.otros+precio*pc/100, g=precio-costo;
+      const costo=L.play+dtfDe($("yaMay").checked?v.metroMay:v.metro)*e+v.moCosto*v.minPza/60+v.otros+precio*pc/100, g=precio-costo;
       h+=`<tr><td>${n}</td><td style="text-align:right;color:#b91c1c;font-weight:700">${m(costo)}</td>
         <td style="text-align:right;white-space:nowrap">$<input type="number" data-k="${k}" value="${precio}" style="width:72px"></td>
         <td class="${g>0?"gan":"mal"}">${g>0?"":"⚠️ "}${m(g)}</td></tr>`;
@@ -422,7 +436,8 @@ function comision(){
 }
 CCAMPOS.forEach(id=>$(id).addEventListener("input",()=>{ comision(); calcular(); pintarLista(); }));
 
-$("reset").onclick=()=>{ AJUSTES.forEach(k=>$(k).value=FABRICA[k]); calcular(); };
+$("reset").onclick=()=>{ AJUSTES.forEach(k=>$(k).value=FABRICA[k]); $("yaMay").checked=true; calcular(); pintarLista(); };
+$("yaMay").addEventListener("change",()=>{ calcular(); pintarLista(); });
 ["playera","otro","cant","vend","desc",...AJUSTES].forEach(id=>{ $(id).addEventListener("input",calcular); $(id).addEventListener("change",calcular); });
 dibujarChips(); dibujarPiezas(); calcular(); pintarGuardados(); pintarLista(); comision();
 </script>
