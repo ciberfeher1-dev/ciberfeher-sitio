@@ -33,8 +33,9 @@
   /* encabezado */
   .cab{position:relative;padding:22px 128px 0 0;z-index:1}
   .cab .rojo{color:var(--azul);font-weight:900;font-size:15px;margin:0}
-  .cab h1{font-size:28px;line-height:1.08;margin:6px 0 10px;font-weight:900}
-  .cab .dura{font-size:13.5px;margin:0}
+  .cab .dura{font-size:13.5px;margin:6px 0 0}
+  .pregunta{display:inline-block;margin-top:12px;color:var(--azul);font-weight:800;font-size:17px;line-height:1.2;
+    text-decoration:underline dotted 2px;text-underline-offset:4px}
   /* estampilla con el héroe */
   .sello{position:absolute;top:18px;right:-4px;width:96px;height:112px;background:#efe4cc;padding:8px;transform:rotate(4deg);
     -webkit-mask:radial-gradient(circle at 5px 5px,#0000 3.2px,#000 3.6px) -5px -5px/10px 10px;
@@ -61,12 +62,19 @@
   .pizarra.video{padding:0}
   .pizarra.video::before{display:none}
   .pizarra iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  /* sello de abajo: diseña tu playera */
-  .disena{display:flex;align-items:center;gap:10px;margin:28px 0 0 auto;width:fit-content;max-width:92%;padding:9px 12px;background:#fbf8f0;
+  /* abajo: frase fresa + sello de talla a la izquierda, diseña tu playera a la derecha */
+  .pie{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:22px}
+  .izq{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-width:0}
+  .fresa{font-size:24px;line-height:1;transform:rotate(-4deg);margin-left:6px}
+  .talla{display:inline-block;padding:5px 10px;border:2.5px solid #b3261e;outline:1.5px solid #b3261e;outline-offset:2px;border-radius:4px;
+    color:#b3261e;text-align:center;transform:rotate(-7deg);opacity:.85;line-height:1.05;margin:0 0 6px 8px}
+  .talla b{display:block;font-size:19px;font-weight:900;letter-spacing:1px}
+  .talla small{display:block;font-size:10.5px;font-weight:800;letter-spacing:1.5px}
+  .disena{display:flex;align-items:center;gap:10px;flex:0 1 auto;max-width:62%;padding:9px 12px;background:#fbf8f0;
     border:2px solid var(--azul);outline:2px dashed var(--azul);outline-offset:4px;transform:rotate(-2deg);text-decoration:none;color:var(--tinta)}
-  .disena img{width:46px}
-  .disena b{display:block;font-size:15px;font-weight:900;letter-spacing:.3px}
-  .disena .web{color:var(--azul);font-weight:900;font-size:16px}
+  .disena img{width:40px}
+  .disena b{display:block;font-size:13.5px;font-weight:900;letter-spacing:.3px}
+  .disena .web{color:var(--azul);font-weight:900;font-size:15px}
   .disena small{display:block;font-size:11px;color:var(--gris)}
   details{margin:16px 4px 0;font-size:12px;color:var(--gris);text-align:right}
   summary{cursor:pointer;list-style:none}
@@ -95,8 +103,8 @@
   </svg>
   <div class="cab">
     <p class="rojo" id="kicker">¡DEJA TU MENSAJE ÉPICO!</p>
-    <h1 id="titulo">¿Qué frase llevaría tu playera hoy?</h1>
-    <p class="dura">⏳ Dura 6 meses ✍️🔥</p>
+    <p class="dura">⏳ Dura 6 meses • Deja tu mensaje temporal ✍️🔥</p>
+    <a class="pregunta" href="taller.html">¿Qué frase llevaría tu playera hoy? 👕</a>
     <div class="sello"><div><img src="img/marca/tinta-azul.svg" alt="Héroe FEHER"></div></div>
   </div>
   
@@ -113,10 +121,16 @@
     </div>
   </a>
 
-  <a class="disena" href="taller.html">
-    <img src="img/marca/tinta-azul.svg" alt="">
-    <span><b>DISEÑA TU PLAYERA 👕✨</b><span class="web">ciberfeher.mx</span><small id="ficha">Tu frase, tu estilo</small></span>
-  </a>
+  <div class="pie">
+    <div class="izq">
+      <div class="fresa mano">↖ <span id="fresa">O sea, ¿hola? 💅</span></div>
+      <div class="talla" id="talla" hidden><b id="tallaT"></b><small id="tallaP"></small></div>
+    </div>
+    <a class="disena" href="taller.html">
+      <img src="img/marca/tinta-azul.svg" alt="">
+      <span><b>DISEÑA TU PLAYERA 👕✨</b><span class="web">ciberfeher.mx</span><small>Tu frase, tu estilo</small></span>
+    </a>
+  </div>
 
   <details>
     <summary>🧼 Cuidados</summary>
@@ -134,16 +148,20 @@ const q=new URLSearchParams(location.search);
 const PRENDA={c:"Caballero",d:"Dama",n:"Infantil"};
 const SEIS_MESES=183*24*3600*1000;
 
+/* frases fresa de ejemplo: sale una distinta cada vez que escanean */
+const FRESAS=["O sea, ¿hola? 💅","Literal, me muero 😩","¿Neta? Qué oso 🙈","Obvio sí, bebé ✨","Ay, no manches 😱",
+  "Nivel: me la creo 😎","Equis, ¿no? 🤷‍♀️","Está cañón, wey 🔥"];
+$("fresa").textContent=FRESAS[Math.floor(Math.random()*FRESAS.length)];
 function pie(talla,prenda,peinado){
   const t=talla?(/^\d/.test(talla)?talla+" años":talla):"";
-  $("ficha").textContent=[t&&"Talla "+t,prenda,"Tu frase, tu estilo"].filter(Boolean).join(" · ");
+  if(t){ $("tallaT").textContent="TALLA "+t.toUpperCase(); $("tallaP").textContent=(prenda||"").toUpperCase(); $("talla").hidden=false; }
   $("tela").textContent=peinado?"100% algodón peinado":"Algodón";
 }
 /* letra grande si el mensaje es corto, más chica si es largo */
 function tamLetra(s){ const n=s.length; return n<25?40:n<60?33:n<120?26:n<200?21:18; }
 function mensaje(s){
   $("pizarra").classList.add("lleno"); $("msj").textContent=s; $("msj").style.fontSize=tamLetra(s)+"px";
-  $("kicker").textContent="¡TIENES UN MENSAJE ÉPICO!"; $("titulo").textContent="Esta frase es para ti";
+  $("kicker").textContent="¡TIENES UN MENSAJE ÉPICO!";
 }
 
 (async()=>{
@@ -159,7 +177,7 @@ function mensaje(s){
   if(!vencida&&r.video&&r.video!=="expirado"){
     const p=$("pizarra"); p.className="pizarra video lleno"; p.innerHTML='<iframe allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>';
     p.style.aspectRatio="9/16"; p.querySelector("iframe").src=D.videoUrl(r.video);
-    $("kicker").textContent="¡TIENES UN VIDEO ÉPICO!"; $("titulo").textContent="Este video es para ti";
+    $("kicker").textContent="¡TIENES UN VIDEO ÉPICO!";
     return;
   }
   if(!vencida&&r.mensaje){ mensaje(r.mensaje); return; }
