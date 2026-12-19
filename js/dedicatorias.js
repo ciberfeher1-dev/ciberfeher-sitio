@@ -6,7 +6,7 @@
    el admin puede probar con la que guarde en su navegador.
    ============================================================ */
 (function(){
-  const URL_FIJA = "";   /* se llena cuando se instala la conexión */
+  const URL_FIJA = "https://script.google.com/macros/s/AKfycbxku_wTF6D6fX3BN2xoa-4pNh2s44jQ47mSc8B_jYNf71xLBd0mY2UmZFGiJb2YH6c/exec";   /* conexión instalada el 19 dic 2026 */
   const D = {
     whats: "5212299775178",
     url(){ return URL_FIJA || localStorage.getItem("cfDedUrl") || ""; },
