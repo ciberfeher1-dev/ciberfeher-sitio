@@ -8,14 +8,19 @@
   :root{--azul:#1B4FA8;--txt:#1f2a44;--gris:#6b7896}
   *{box-sizing:border-box}
   [hidden]{display:none!important}
-  body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6fb;color:var(--txt);line-height:1.45}
-  main{max-width:460px;margin:0 auto;padding:20px 18px 30px;text-align:center}
-  .logo{width:46px;height:46px}
-  .msj{background:#fff;border-radius:20px;padding:26px 20px;margin:16px 0;font-size:22px;font-weight:700;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 2px 12px rgba(27,79,168,.08)}
-  .video{position:relative;width:100%;aspect-ratio:9/16;max-height:72vh;border-radius:20px;overflow:hidden;background:#000;margin:16px 0}
-  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  .talla{font-size:13px;color:var(--gris);margin:10px 0}
-  details{font-size:12px;color:var(--gris);margin:0 0 18px}
+  body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fff;color:var(--txt);line-height:1.4}
+  main{max-width:460px;margin:0 auto;padding:18px 16px 30px;text-align:center}
+  .logo{width:42px;height:42px}
+  /* la dedicatoria: como un post / estado de WhatsApp */
+  .post{position:relative;width:100%;aspect-ratio:4/5;background:#000;color:#fff;border-radius:22px;margin:14px 0;
+        display:flex;align-items:center;justify-content:center;padding:28px;overflow:hidden;text-decoration:none}
+  .post .txt{font-weight:800;white-space:pre-wrap;word-wrap:break-word;line-height:1.25}
+  .post.vacio .txt{color:#ffffffb3;font-style:italic}
+  .post .toca{position:absolute;bottom:16px;left:0;right:0;font-size:12.5px;color:#ffffff99}
+  .post.video{aspect-ratio:9/16;max-height:78vh;padding:0}
+  .post iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .talla{font-size:13px;color:var(--gris);margin:8px 0}
+  details{font-size:12px;color:var(--gris);margin:0 0 16px}
   summary{cursor:pointer;list-style:none}
   summary::-webkit-details-marker{display:none}
   details p{margin:6px 0 0}
@@ -26,12 +31,13 @@
 <main>
   <img class="logo" src="img/marca/tinta-azul.svg" alt="FEHER">
 
-  <div class="msj" id="msj" hidden></div>
-  <div class="video" id="video" hidden><iframe allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe></div>
+  <a class="post vacio" id="post"><span class="txt" id="txt">Pon tu mensaje épico aquí ✍️🔥</span><span class="toca" id="toca" hidden>Toca para escribirlo</span></a>
+  <div class="post video" id="video" hidden><iframe allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe></div>
 
   <p class="talla" id="talla"></p>
   <details>
     <summary>🧼 Cuidados</summary>
+    <p id="tela">Algodón</p>
     <p>Lavar al revés, agua fría · Sin cloro · Secar a la sombra · No planchar sobre el estampado</p>
   </details>
 
@@ -43,22 +49,32 @@
 const D=window.FeherDed, $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
 const PRENDA={c:"Caballero",d:"Dama",n:"Infantil"};
+const SEIS_MESES=183*24*3600*1000;
 
 function pie(talla,prenda,peinado){
   const t=talla?(/^\d/.test(talla)?talla+" años":talla):"";
-  $("talla").textContent=[t&&"Talla "+t,prenda,peinado?"Algodón peinado":"Algodón"].filter(Boolean).join(" · ");
+  $("talla").textContent=[t&&"Talla "+t,prenda].filter(Boolean).join(" · ");
+  $("tela").textContent=peinado?"100% algodón peinado":"Algodón";
 }
+/* letra grande si el mensaje es corto, más chica si es largo */
+function tamLetra(s){ const n=s.length; return n<40?34:n<90?28:n<160?23:19; }
+function mensaje(s){ $("post").classList.remove("vacio"); $("txt").textContent=s; $("txt").style.fontSize=tamLetra(s)+"px"; }
 
 (async()=>{
+  $("txt").style.fontSize="26px";
   const c=(q.get("c")||"").trim().toUpperCase();
   if(!c){ pie(q.get("t")||"",PRENDA[q.get("m")]||"",false); return; }
   let r; try{ r=await D.leer(c); }catch(e){ r={ok:false}; }
   if(!r.ok){ pie("","",false); return; }
-  const pr=String(r.prenda||"");
-  const pn=pr.split("·")[0].replace(/^Playera\s*/i,"").trim();
+  const pr=String(r.prenda||""), pn=pr.split("·")[0].replace(/^Playera\s*/i,"").trim();
   pie(String(r.talla||""),pn.charAt(0).toUpperCase()+pn.slice(1),/peinado/i.test(pr));
-  if(r.video&&r.video!=="expirado"){ $("video").hidden=false; $("video").querySelector("iframe").src=D.videoUrl(r.video); }
-  else if(r.mensaje){ $("msj").hidden=false; $("msj").textContent=r.mensaje; }
+  /* como un estado: a los 6 meses desaparece (se cuenta desde la fecha límite para subirla) */
+  const vencida=r.limite&&Date.now()>new Date(r.limite+"T23:59:59").getTime()+SEIS_MESES;
+  if(!vencida&&r.video&&r.video!=="expirado"){
+    $("post").hidden=true; $("video").hidden=false; $("video").querySelector("iframe").src=D.videoUrl(r.video); return;
+  }
+  if(!vencida&&r.mensaje){ mensaje(r.mensaje); return; }
+  if(r.abierto){ $("post").href=D.enlaceSubir(c); $("toca").hidden=false; }
 })();
 </script>
 </body>
