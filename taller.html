@@ -436,6 +436,7 @@
         <button class="btn azul full" id="bImp" style="margin-top:8px">Descargar PNG de este lado (todo junto)</button>
         <button class="btn full" id="bImpPieza" style="margin-top:8px">⬇️ Solo la pieza seleccionada</button>
         <button class="btn full" id="bImpTodas" style="margin-top:8px">⬇️ Cada pieza por separado (frente y espalda)</button>
+        <button class="btn full" id="bImpNuca" style="margin-top:8px">⬇️ Marca FEHER de la nuca con la talla elegida (semitono)</button>
         <p class="mini" style="margin-top:6px">Cada archivo sale a la medida exacta que ves en 📏, con fondo transparente y a 300 DPI. Si el navegador pregunta, permite descargar varios archivos.</p>
         <a class="btn full" href="hoja.html" style="display:block;text-align:center;text-decoration:none;margin-top:8px">📐 Acomodar varios diseños en hoja de 58 cm</a>
         <a class="btn full" href="guia-dtf.html" style="display:block;text-align:center;text-decoration:none;margin-top:8px">🔥 Cómo planchar DTF (guía para imprimir)</a>
@@ -503,13 +504,14 @@ const MODELOS = {
      cuello = altura (y) de la costura del cuello AL FRENTE (medida sobre la foto)
      sube   = pulgadas que se sube todo en la de dama (torso más corto)
      centro = eje vertical de la prenda
-     Ajusta estos tres si cambias las fotos. */
+     cuelloEsp = altura (y) de la costura del cuello en la ESPALDA (es más alta que al frente)
+     Ajusta estos números si cambias las fotos. */
   caballero:{ nombre:"Caballero", sub:"Modelo 4502 · corte recto",
     tallas:["CH","M","G","XG","XXL"], print:{x:208,y:132,w:303,h:303},
-    ppi:22, cuello:88, centro:360, sube:0 },
+    ppi:22, cuello:88, cuelloEsp:40, centro:360, sube:0 },
   dama:{ nombre:"Dama", sub:"Modelo 4513 · corte silueta",
     tallas:["CH","M","G","XG"], print:{x:208,y:125,w:303,h:303},
-    ppi:22, cuello:92, centro:360, sube:.5 },
+    ppi:22, cuello:92, cuelloEsp:48, centro:360, sube:.5 },
   /* niño: usa las fotos de caballero. La playera real es ~75% del tamaño,
      así que cada pulgada ocupa más pixeles (ppi) y las posiciones rápidas
      se hacen 75% del tamaño (escala). */
@@ -517,7 +519,7 @@ const MODELOS = {
     tallas:["3","4-5"],
     letra:{"3":"XXS","4-5":"XS"},
     print:{x:208,y:132,w:303,h:303},
-    ppi:29.3, cuello:88, centro:360, sube:0, escala:.75, fotos:"caballero" }
+    ppi:29.3, cuello:88, cuelloEsp:40, centro:360, sube:0, escala:.75, fotos:"caballero" }
 };
 /* talla como se lee en el pedido */
 const tallaTexto = ()=>{ const M=MODELOS[modelo]; return M.letra ? talla+" años ("+M.letra[talla]+")" : talla; };
@@ -592,7 +594,12 @@ let lado="frente";   /* "frente" o "espalda": qué lado de la playera se está e
 document.addEventListener("click",e=>{ if(e.target&&e.target.id==="aCalc") aCalculadora(); });
 const deLado=ld=>capas.filter(c=>(c.lado||"frente")===(ld||lado));
 let modoMezcla="multiply";
-const area = ()=> fotoImg ? MODELOS[modelo].print : PRINT_DIBUJO;
+const area = ()=>{
+  if(!fotoImg) return PRINT_DIBUJO;
+  const M=MODELOS[modelo], p=M.print;
+  /* en la espalda el área empieza 7 cm bajo el cuello, debajo de la marca FEHER de la nuca */
+  return (lado==="espalda"&&M.cuelloEsp) ? {x:p.x, y:p.y-(M.cuello-M.cuelloEsp)+.75*M.ppi, w:p.w, h:p.h} : p;
+};
 
 const svg=document.getElementById("stage");
 const el=(t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);return n;};
@@ -617,7 +624,60 @@ const gCapas=el("g",{style:"mix-blend-mode:multiply"});
 const gUI=el("g",{});
 const marcaLado=el("text",{x:18,y:40,fill:"#1B4FA8","font-size":"22","font-weight":"800","font-family":"system-ui,sans-serif","letter-spacing":"2",style:"display:none","pointer-events":"none"});
 marcaLado.textContent="ESPALDA";
-svg.append(fondo,imgEl,teeA,teeB,guia,gCapas,marcaLado,gUI);
+const marcaNuca=el("image",{preserveAspectRatio:"none","pointer-events":"none",style:"display:none"});
+svg.append(fondo,imgEl,teeA,teeB,guia,gCapas,marcaNuca,marcaLado,gUI);
+
+/* ---------- MARCA FEHER EN LA NUCA ----------
+   El héroe de la corbata va fijo en todas las playeras, en la espalda,
+   bajo la costura del cuello. Se imprime en semitono (todo en puntos)
+   para que se vea ligero y semitransparente. El cliente no la puede
+   mover ni borrar y no cambia el precio. Abajo lleva la TALLA elegida
+   (como la etiqueta impresa de las playeras de marca). */
+const NUCA={src:"img/marca/tinta-azul.svg", ancho:4 /*cm*/, baja:1.2 /*cm bajo el cuello*/, lpi:35};
+const nucaImg=new Image(); let nucaTrim=null; const nucaCache={};
+nucaImg.onload=()=>{
+  try{
+    const c=document.createElement("canvas"); c.width=c.height=1024;
+    c.getContext("2d").drawImage(nucaImg,0,0,1024,1024);
+    nucaTrim=recortar(c); pintarNuca();
+  }catch(e){ nucaTrim=null; }   /* abierto como archivo local: el navegador no deja leer la imagen */
+};
+nucaImg.src=NUCA.src;
+function nucaOscura(){ return typeof modoMezcla!=="undefined" && modoMezcla==="normal"; }
+/* archivo de la marca a 300 DPI, ya en semitono; blanca en playera oscura; con la talla abajo */
+function marcaNucaCv(oscura,tl){
+  if(!nucaTrim) return null;
+  tl=String(tl==null?talla:tl);
+  const k=(oscura?"b":"a")+"|"+tl; if(nucaCache[k]) return nucaCache[k];
+  try{
+    const W=Math.round(NUCA.ancho/2.54*DPI_IMP), Hh=Math.round(W*nucaTrim.height/nucaTrim.width);
+    const tam=Math.round(.85/2.54*DPI_IMP), gap=Math.round(.25/2.54*DPI_IMP);   /* letra de 0.85 cm, 0.25 cm abajo del héroe */
+    const cv=document.createElement("canvas"); cv.width=W; cv.height=Hh+gap+tam;
+    const x=cv.getContext("2d"); x.imageSmoothingQuality="high"; x.drawImage(nucaTrim,0,0,W,Hh);
+    if(oscura){ x.globalCompositeOperation="source-in"; x.fillStyle="#ffffff"; x.fillRect(0,0,W,Hh); x.globalCompositeOperation="source-over"; }
+    semitono(cv,{modo:"vintage",trama:"redondo",lpi:NUCA.lpi,ang:22.5,bri:0,con:0,tinta:"orig",color:"#ffffff"});
+    /* la talla va sólida (sin puntos) para que se lea bien */
+    x.fillStyle=oscura?"#ffffff":"#1B4FA8"; x.textAlign="center"; x.textBaseline="alphabetic";
+    x.font="900 "+tam+"px Archivo, system-ui, 'Segoe UI', Arial, sans-serif";
+    let fs=tam; while(x.measureText(tl).width>W*.95&&fs>20){ fs-=4; x.font="900 "+fs+"px Archivo, system-ui, 'Segoe UI', Arial, sans-serif"; }
+    x.fillText(tl,W/2,Hh+gap+tam*.86);
+    return nucaCache[k]=cv;
+  }catch(e){ return null; }
+}
+/* dónde va en el lienzo (coordenadas de la foto) */
+function nucaCaja(){
+  const M=MODELOS[modelo], k=M.escala||1, cv=marcaNucaCv(nucaOscura()); if(!cv) return null;
+  const w=NUCA.ancho*k/2.54*M.ppi, h=w*cv.height/cv.width;
+  return {x:M.centro-w/2, y:(M.cuelloEsp||M.cuello)+NUCA.baja*k/2.54*M.ppi, w, h, cv};
+}
+function pintarNuca(){
+  const c=nucaCaja(); if(!c){ marcaNuca.style.display="none"; return; }
+  if(marcaNuca._cv!==c.cv){ marcaNuca.setAttribute("href",c.cv.toDataURL("image/png")); marcaNuca._cv=c.cv; }
+  marcaNuca.setAttribute("x",c.x); marcaNuca.setAttribute("y",c.y);
+  marcaNuca.setAttribute("width",c.w); marcaNuca.setAttribute("height",c.h);
+  marcaNuca.style.mixBlendMode=nucaOscura()?"normal":"multiply";
+  marcaNuca.style.display= lado==="espalda" ? "" : "none";
+}
 
 function pintarGuia(){
   if(typeof vistaLimpia!=="undefined" && vistaLimpia) guia.style.display="none";
@@ -647,7 +707,7 @@ function ajustarMezcla(){
 }
 
 function pintarPrenda(){
-  ajustarMezcla();
+  ajustarMezcla(); pintarNuca();
   document.getElementById("nombreColor").innerHTML="Color elegido: <b>"+color.name+"</b>";
   document.getElementById("rColor").textContent=color.name;
   const url=urlFoto(lado);
@@ -966,7 +1026,7 @@ function renderTallas(){
     b.className="btn"+(s===talla?" on":"");
     if(MODELOS[modelo].letra){ b.innerHTML=s+"<small>años</small>"; } else b.textContent=s;
     b.onclick=()=>{talla=s;tWrap.querySelectorAll(".btn").forEach(x=>x.classList.remove("on"));
-      b.classList.add("on");precio();};
+      b.classList.add("on");precio();pintarNuca();};
     tWrap.appendChild(b);
   });
 }
@@ -1115,7 +1175,8 @@ function colocar(anchoIn, altoIn, bajaIn, corrimientoIn, capa){
   sel=guardaSel;
   const sl=l;
   const cx=M.centro + (corrimientoIn||0)*M.ppi;
-  const top=M.cuello + Math.max(.5,bajaIn-(M.sube||0))*M.ppi;
+  const cuelloY=((l.lado||lado)==="espalda"&&M.cuelloEsp)?M.cuelloEsp:M.cuello;
+  const top=cuelloY + Math.max(.5,bajaIn-(M.sube||0))*M.ppi;
   sl.x = cx  - (b.x+b.width/2)*sl.esc;
   sl.y = top - b.y*sl.esc;
   aplicar(sl);
@@ -1130,10 +1191,10 @@ const LUGARES={
     pBolsillo:{t:"Bolsillo",         d:"Logo chico de empresa o escuela: 9 cm, lado del corazón", m:[3.5,3.5,3,3.75]}
   },
   espalda:{
-    pGrande:  {t:"Grande 35 cm",     d:"Espalda grande tipo póster: 35 × 35 cm, empieza 5 cm bajo el cuello", m:[13.78,13.78,2,0]},
+    pGrande:  {t:"Grande 35 cm",     d:"Espalda grande tipo póster: 35 × 35 cm, empieza 7 cm bajo el cuello (debajo de la marca FEHER)", m:[13.78,13.78,2.75,0]},
     pFrente:  {t:"Espalda completa", d:"Logo de espalda: 28 cm de ancho, empieza 7.5 cm bajo el cuello", m:[28/2.54,28/2.54,3,0],
                dama:{d:"Logo de espalda: 25.5 cm de ancho, empieza 7.5 cm bajo el cuello", m:[25.5/2.54,25.5/2.54,3,0]}},
-    pAlto:    {t:"Nuca",             d:"Logo o texto chico en la nuca: 8 cm de ancho, 2 cm bajo el cuello", m:[3.15,2,.8,0]},
+    pAlto:    {t:"Arriba",           d:"Nombre o frase arriba de la espalda: hasta 25 cm de ancho, 7 cm bajo el cuello (la nuca lleva la marca FEHER)", m:[10,2.5,2.75,0]},
     pPecho:   {t:"Centro 23 cm",     d:"Logo mediano en la espalda: 23 cm de ancho, 7.5 cm bajo el cuello", m:[9,9,3,0]},
     pBolsillo:null
   }
@@ -1208,6 +1269,7 @@ function reajustar(){
 function mostrarLado(){
   capas.forEach(c=>{ c.g.style.visibility=(c.lado||"frente")===lado?"":"hidden"; });
   marcaLado.style.display= lado==="espalda" ? "" : "none";
+  pintarNuca();
 }
 function contarLados(){
   document.querySelectorAll("#lados .btn").forEach(b=>{
@@ -1362,6 +1424,7 @@ function costoAdmin(u){
   let v={metro:200,metroMay:150,anchoHoja:58,largoHoja:100,desp:15,moCosto:45,minPza:20,otros:5};
   try{ Object.assign(v,JSON.parse(localStorage.getItem("cfCalc")||"{}")); }catch(e){}
   let area=0; capas.forEach(c=>{ const m=medirCapa(c); if(m) area+=m.w*m.h; });
+  const nc=marcaNucaCv(nucaOscura()); if(nc) area+=(nc.width/DPI_IMP*2.54)*(nc.height/DPI_IMP*2.54);  /* marca de la nuca */
   const ya=v.yaMay==null?true:!!v.yaMay, mt=ya?(+v.metroMay||150):(+v.metro||200);
   const dtf=area*mt/(v.anchoHoja*v.largoHoja)*(1+v.desp/100);
   const cp=(COSTO_PLAYERA[modelo]||COSTO_PLAYERA.caballero)[/blanco/i.test(color.name)?"blanca":"color"];
@@ -1393,6 +1456,7 @@ function textoPedido(junto){
     L.push("• Estampado en FRENTE y ESPALDA");
     L.push("• Espalda: "+esp.map(c=>(c.tipo==="text"?'texto "'+c.txt+'"':c.listo?"diseño de la tienda":"mi imagen")+cm(c)).join(" + "));
   }
+  L.push("• Incluye la marca FEHER chica en la nuca, con la talla "+talla);
   L.push("");
   L.push(PRECIOS_DEFINIDOS
     ? "Total: $"+(unitario(cant,talla,modelo)*cant).toLocaleString("es-MX")+" MXN"
@@ -1539,6 +1603,7 @@ function vistaPNG(ld){
     x.restore();
   });
   x.restore();
+  if((ld||lado)==="espalda"){ const c=nucaCaja(); if(c){ x.save(); x.scale(F,F); x.globalCompositeOperation=modoMezcla; x.drawImage(c.cv,c.x,c.y,c.w,c.h); x.restore(); } }
   try{return cv.toDataURL("image/png");}catch(err){return null;}
 }
 /* Vista previa del cliente: frente y espalda juntos en una sola imagen JPG, con la medida de cada pieza.
@@ -2022,6 +2087,17 @@ function archivoImprimir(lista,nombre,btnId,hecho){
   setTimeout(()=>{btn.disabled=false;},4000);
 }
 document.getElementById("bImp").onclick=()=>{ elegir(null); archivoImprimir(); };
+document.getElementById("bImpNuca").onclick=()=>{
+  const os=nucaOscura(), cv=marcaNucaCv(os); if(!cv){ alert("La marca todavía se está cargando, intenta de nuevo."); return; }
+  const cmW=(cv.width/DPI_IMP*2.54).toFixed(1), cmH=(cv.height/DPI_IMP*2.54).toFixed(1);
+  cv.toBlob(bl=>bl.arrayBuffer().then(buf=>{
+    const a=document.createElement("a");
+    a.download=`imprimir-marca-nuca-feher-talla-${String(talla).replace(/[^a-z0-9]+/gi,"")}-${os?"blanca":"azul"}-${cmW}x${cmH}cm-300dpi.png`;
+    a.href=URL.createObjectURL(conDPI(buf,DPI_IMP)); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    document.getElementById("impInfo").textContent=`Listo: marca de la nuca, talla ${talla}, ${os?"blanca (playera oscura)":"azul (playera clara)"} · ${cmW} × ${cmH} cm a 300 DPI, en semitono.`;
+  }),"image/png");
+};
 document.getElementById("bImpPieza").onclick=()=>{
   if(!sel){ alert("Toca primero en la playera la pieza que quieres bajar (el logo, el texto…)."); return; }
   if(sel.falta){ alert("A esa pieza le falta la imagen del cliente. Súbela primero."); return; }
