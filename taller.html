@@ -357,6 +357,7 @@
           <div class="t" id="rTotal">—</div>
           <div class="s" id="rNota"></div>
         </div>
+        <div id="rAdmin" hidden style="margin-top:8px;font-size:12.5px;line-height:1.45;background:#fff7e6;border:1.5px dashed #d97706;border-radius:10px;padding:7px 9px;color:#1f2a44"></div>
       </div>
       <label style="display:block;font-size:13px;font-weight:700;margin:4px 0 4px" for="pagoSel">Forma de pago</label>
       <select id="pagoSel" style="width:100%;margin-bottom:9px">
@@ -477,20 +478,22 @@
 /* 1) WhatsApp del negocio */
 const WHATSAPP = "5212299775178";
 
-/* 2) PRECIOS AL PÚBLICO.
-      PROPUESTA calculada con tu costo real:
-        playera    $46.61 – $61.07  (según volumen que compres)
-        estampado  ~$20   (DTF a $100 el metro 100x58, comprando 10+ metros;
-                           caben ~5 estampados de pecho por metro)
-        costo por playera terminada: ~$67 a ~$81
-      Cambia los números si quieres otro margen. */
+/* 2) PRECIOS AL PÚBLICO (playera de algodón peinado M&O).
+      "precio" = con 1 estampado (solo frente o solo espalda)
+      "dos"    = con 2 estampados (frente y espalda)
+      Mayoreo desde 6 piezas.
+      Costo real (dic 2026): playera ~$51 + DTF a $200 el metro (~$33 un
+      estampado grande) + mano de obra $45 + $5 otros = ~$134 (1) / ~$168 (2).
+      El costo exacto de cada diseño lo ves en modo admin, abajo del total. */
 const PRECIOS_DEFINIDOS = true;
 const PRECIOS = {
-  caballero:[{min:1,precio:250},{min:2,precio:200},{min:5,precio:185},
-             {min:10,precio:175},{min:25,precio:160},{min:50,precio:150}],
-  dama:     [{min:1,precio:260},{min:2,precio:210},{min:5,precio:195},
-             {min:10,precio:185},{min:25,precio:170},{min:50,precio:158}],
-  nino:     [{min:1,precio:200}]  /* precio fijo; sin descuento por volumen por ahora */
+  caballero:[{min:1,precio:200,dos:250},{min:6,precio:160,dos:210}],
+  dama:     [{min:1,precio:200,dos:250},{min:6,precio:160,dos:210}],
+  nino:     [{min:1,precio:180,dos:230},{min:6,precio:150,dos:200}]
+};
+/* lo que te cuesta cada playera (solo se muestra en modo admin) */
+const COSTO_PLAYERA = {
+  caballero:{blanca:44.37,color:50.90}, dama:{blanca:51.68,color:56.38}, nino:{blanca:32.89,color:37.59}
 };
 const RECARGO_TALLA = { "XG":0, "XXL":15 };
 
@@ -1255,6 +1258,7 @@ function medirCapa(l){
 let tMed=null;
 function pedirMedida(){ clearTimeout(tMed); tMed=setTimeout(mostrarMedida,120); }
 function mostrarMedida(){
+  precio();
   const box=document.getElementById("medBox");
   if(!sel||(typeof vistaLimpia!=="undefined"&&vistaLimpia)){ box.hidden=true; return; }
   const m=medirCapa(sel); if(!m){ box.hidden=true; return; }
@@ -1322,9 +1326,11 @@ document.getElementById("mas").onclick=()=>{qIn.value=Math.min(999,+qIn.value+1)
 document.getElementById("menos").onclick=()=>{qIn.value=Math.max(1,+qIn.value-1);precio();};
 qIn.onchange=()=>{cant=Math.max(1,Math.min(999,+qIn.value||1));qIn.value=cant;precio();};
 
+const numEstampados=()=>Math.max(1,["frente","espalda"].filter(ld=>deLado(ld).length).length);
+const pDe=e=>numEstampados()>1?e.dos:e.precio;
 function unitario(q,s,m){
-  const t=PRECIOS[m];let p=t[0].precio;
-  t.forEach(e=>{if(q>=e.min)p=e.precio;});
+  const t=PRECIOS[m];let p=pDe(t[0]);
+  t.forEach(e=>{if(q>=e.min)p=pDe(e);});
   return p+(RECARGO_TALLA[s]||0);
 }
 function precio(){
@@ -1342,10 +1348,26 @@ function precio(){
   const u=unitario(cant,talla,modelo);
   tEl.textContent="$"+(u*cant).toLocaleString("es-MX");
   const t=PRECIOS[modelo],sig=t.find(e=>cant<e.min);
-  nEl.textContent="$"+u+" c/u"+(sig?` · a ${sig.min} pzas baja a $${sig.precio}`:(t.length>1?" · mejor precio aplicado":""));
-  tabla.innerHTML="<b>Precios por volumen</b><br>"+t.map((e,i)=>
-    (t[i+1]?`${e.min}–${t[i+1].min-1}`:`${e.min}+`)+" pzas · $"+e.precio).join("<br>")
+  nEl.textContent="$"+u+" c/u"+(numEstampados()>1?" (frente y espalda)":"")+(sig?` · desde ${sig.min} pzas baja a $${pDe(sig)}`:(t.length>1?" · precio de mayoreo":""));
+  tabla.innerHTML="<b>Precios</b><br>"+t.map((e,i)=>
+    (t[i+1]?`${e.min}–${t[i+1].min-1}`:`${e.min}+`)+` pzas · $${e.precio} (1 estampado) · $${e.dos} (frente y espalda)`).join("<br>")
     +(RECARGO_TALLA.XXL&&MODELOS[modelo].tallas.includes("XXL")?"<br>Talla XXL · +$"+RECARGO_TALLA.XXL:"");
+  costoAdmin(u);
+}
+/* Solo admin: costo real contra precio de venta del diseño actual */
+function costoAdmin(u){
+  const box=document.getElementById("rAdmin"); if(!box) return;
+  let on=false; try{ on=localStorage.getItem("cfAdmin")==="1"; }catch(e){}
+  if(!on){ box.hidden=true; return; }
+  let v={metro:200,anchoHoja:58,largoHoja:100,desp:15,moCosto:45,otros:5};
+  try{ Object.assign(v,JSON.parse(localStorage.getItem("cfCalc")||"{}")); }catch(e){}
+  let area=0; capas.forEach(c=>{ const m=medirCapa(c); if(m) area+=m.w*m.h; });
+  const dtf=area*v.metro/(v.anchoHoja*v.largoHoja)*(1+v.desp/100);
+  const cp=(COSTO_PLAYERA[modelo]||COSTO_PLAYERA.caballero)[/blanco/i.test(color.name)?"blanca":"color"];
+  const costo=cp+dtf+(+v.moCosto)+(+v.otros), g=u-costo, f=n=>"$"+n.toFixed(2);
+  box.hidden=false;
+  box.innerHTML=`<b>🔒 Solo tú lo ves</b><br>Playera ${f(cp)} + DTF ${f(dtf)} (${Math.round(area)} cm²) + mano de obra ${f(+v.moCosto)} + otros ${f(+v.otros)}<br>`+
+    `<b>Costo ${f(costo)}</b> · Venta ${f(u)} · <b style="color:${g>0?"#166534":"#b91c1c"}">${g>0?"Ganas":"⚠️ Pierdes"} ${f(Math.abs(g))}</b> c/u`+(cant>1?` · en el pedido ${f(g*cant)}`:"");
 }
 
 /* ---------- pedido por WhatsApp: texto + imágenes ---------- */
@@ -1564,6 +1586,7 @@ function modoAdmin(){
     on=localStorage.getItem("cfAdmin")==="1";
   }catch(e){ on=location.hash==="#admin"; }
   impBox.hidden=!on;
+  if(typeof costoAdmin==="function") try{ precio(); }catch(e){}
 }
 window.addEventListener("hashchange",modoAdmin); modoAdmin();
 
