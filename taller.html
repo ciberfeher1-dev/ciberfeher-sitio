@@ -438,6 +438,8 @@
         <p class="mini" style="margin-top:6px">Cada archivo sale a la medida exacta que ves en 📏, con fondo transparente y a 300 DPI. Si el navegador pregunta, permite descargar varios archivos.</p>
         <a class="btn full" href="hoja.html" style="display:block;text-align:center;text-decoration:none;margin-top:8px">📐 Acomodar varios diseños en hoja de 58 cm</a>
         <a class="btn full" href="guia-dtf.html" style="display:block;text-align:center;text-decoration:none;margin-top:8px">🔥 Cómo planchar DTF (guía para imprimir)</a>
+        <a class="btn full" href="calculadora.html" style="display:block;text-align:center;text-decoration:none;margin-top:8px">🧮 Calculadora de precios (costo y cuánto cobrar)</a>
+        <button class="btn full" id="aCalc" style="margin-top:8px">🧮 Calcular precio de ESTE diseño</button>
         <label class="mini" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="impCian"> Fondo cian para ver restos del fondo</label>
         <div id="prevBox" hidden style="margin-top:8px;max-height:380px;overflow:auto;border-radius:10px;border:1px solid #c9d6ef">
           <img id="impPrev" alt="Vista previa del archivo para imprimir" title="Toca para acercar o alejar" style="display:block;width:100%;cursor:zoom-in">
@@ -584,6 +586,7 @@ const PRINT_DIBUJO={x:260,y:230,w:200,h:270};
 let modelo="caballero", color=COLORES[0], talla="M", cant=1;
 let capas=[], sel=null, uid=0, fotoImg=null;
 let lado="frente";   /* "frente" o "espalda": qué lado de la playera se está editando */
+document.addEventListener("click",e=>{ if(e.target&&e.target.id==="aCalc") aCalculadora(); });
 const deLado=ld=>capas.filter(c=>(c.lado||"frente")===(ld||lado));
 let modoMezcla="multiply";
 const area = ()=> fotoImg ? MODELOS[modelo].print : PRINT_DIBUJO;
@@ -1223,6 +1226,20 @@ document.querySelectorAll("#lados .btn").forEach(b=>b.onclick=()=>ponerLado(b.da
 /* ---------- medida real en cm de la pieza seleccionada ----------
    Se mide igual que el archivo para imprimir: se dibuja la pieza sola y
    se recorta lo transparente, así los cm coinciden con el PNG que baja. */
+/* Manda las medidas reales del diseño a la calculadora (solo admin) */
+function aCalculadora(){
+  const piezas=[];
+  ["frente","espalda"].forEach(ld=>deLado(ld).forEach(c=>{
+    const m=medirCapa(c); if(!m) return;
+    const q=(c.tipo==="text"?'Texto "'+String(c.txt).slice(0,14)+'"':c.listo?"Diseño tienda":"Imagen")+(ld==="espalda"?" (espalda)":" (frente)");
+    piezas.push({n:q,w:Math.round(m.w*10)/10,h:Math.round(m.h*10)/10});
+  }));
+  if(!piezas.length){ alert("Primero pon un diseño o texto en la playera."); return; }
+  const blanca=/blanco/i.test(color.name);
+  const precio={caballero:blanca?"44.37":"50.90",dama:blanca?"51.68":"56.38",nino:blanca?"32.89":"37.59"}[modelo]||"50.90";
+  try{ localStorage.setItem("cfCalcImport",JSON.stringify({piezas,playera:precio,cant})); }catch(e){}
+  location.href="calculadora.html";
+}
 function medirCapa(l){
   const c=cajaMundo(l); if(!c) return null;
   const M=MODELOS[modelo], pad=3, lado_=Math.max(c.x2-c.x1,c.y2-c.y1,1), k=Math.max(1,Math.min(8,1400/lado_));

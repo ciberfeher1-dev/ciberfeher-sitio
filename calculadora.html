@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Calculadora de precios · Ciber Feher (admin)</title>
+<style>
+  :root{--azul:#1B4FA8;--linea:#d6deef;--fondo:#f4f6fb;--txt:#1f2a44;--verde:#166534;--rojo:#b91c1c}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;background:var(--fondo);color:var(--txt);line-height:1.45}
+  header{background:var(--azul);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header h1{font-size:19px;margin:0}
+  header a{color:#fff;font-size:14px;margin-left:auto}
+  main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(300px,420px);gap:16px;max-width:1150px;margin:0 auto;padding:16px}
+  @media(max-width:860px){main{grid-template-columns:1fr}}
+  .caja{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+  h2{font-size:15.5px;margin:0 0 10px;color:var(--azul)}
+  label.f{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+  label.f span{flex:1}
+  input[type=number],select,input[type=text]{font:inherit;font-size:14px;padding:7px 9px;border:1.5px solid var(--linea);border-radius:10px;background:#fff}
+  input[type=number]{width:92px;text-align:right}
+  select{min-width:0;max-width:100%}
+  .btn{font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:8px 11px;border:1.5px solid var(--linea);background:#fff;cursor:pointer;color:var(--txt)}
+  .btn.azul{background:var(--azul);border-color:var(--azul);color:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+  .pieza{display:grid;grid-template-columns:1fr 78px 14px 78px 30px;gap:6px;align-items:center;margin:6px 0}
+  .pieza input[type=number]{width:100%}
+  .pieza .x{border:0;background:#e0262b;color:#fff;border-radius:50%;width:26px;height:26px;cursor:pointer;font-weight:900}
+  .pieza small{color:#5b6b8c;grid-column:1/-1;margin-top:-4px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td{padding:5px 2px;border-bottom:1px dashed var(--linea)}
+  td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr.tot td{font-weight:800;border-bottom:0;padding-top:8px;font-size:15px}
+  .grande{font-size:30px;font-weight:800;letter-spacing:-.8px;color:var(--azul)}
+  .gan{color:var(--verde);font-weight:800}
+  .mal{color:var(--rojo);font-weight:800}
+  .nota{font-size:12.5px;color:#5b6b8c}
+  .resumen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+  .resumen div{border:1.5px solid var(--linea);border-radius:12px;padding:8px 10px;text-align:center}
+  .resumen b{display:block;font-size:20px}
+  .resumen small{font-size:12px;color:#5b6b8c;font-weight:600}
+  textarea{width:100%;min-height:150px;font:inherit;font-size:13px;border:1.5px solid var(--linea);border-radius:10px;padding:8px}
+  details summary{cursor:pointer;font-weight:700}
+  .bloqueo{max-width:520px;margin:80px auto;text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<div id="bloqueo" class="bloqueo caja" hidden>
+  <h2>🔒 Página solo para Ciber Feher</h2>
+  <p>Ábrela desde la computadora del negocio.</p>
+</div>
+
+<div id="app" hidden>
+<header>
+  <h1>🧮 Calculadora de precios — playeras DTF</h1>
+  <a href="taller.html">← Volver al taller</a>
+</header>
+<main>
+<section>
+
+  <div class="caja">
+    <h2>📁 Trabajos guardados</h2>
+    <label class="f"><span>Cliente o trabajo</span><input type="text" id="nombre" placeholder="Ej. Miga de Amor" style="flex:1.3"></label>
+    <div class="chips"><button class="btn azul" id="guardar">💾 Guardar este trabajo</button><button class="btn" id="nuevo">➕ Trabajo nuevo</button></div>
+    <div id="guardados"></div>
+  </div>
+
+  <div class="caja">
+    <h2>📏 Medir con el archivo</h2>
+    <label class="btn" style="display:inline-block">📂 Abrir PNG (diseño u hoja del maquilador)<input type="file" id="archivo" accept="image/png" multiple hidden></label>
+    <p class="nota">La calculadora lee la medida real del PNG (300 DPI). Si es un <b>diseño</b> lo agrega como estampado; si es una <b>hoja completa</b> de 58 cm usa su largo.</p>
+    <div id="hojaBox" hidden style="margin-top:8px;border:1.5px dashed var(--azul);border-radius:12px;padding:8px 10px">
+      <b>🧾 Cobrar por la hoja completa</b>
+      <label class="f"><span>Largo de la hoja (cm)</span><input type="number" id="hLargo" value="0" min="0" step="0.1"></label>
+      <label class="f"><span>¿Para cuántas playeras es la hoja?</span><input type="number" id="hPlay" value="1" min="1" step="1"></label>
+      <p class="nota" id="hNota"></p>
+      <button class="btn" id="hQuitar">Quitar hoja y medir por estampados</button>
+    </div>
+  </div>
+
+  <div class="caja">
+    <h2>1. La playera</h2>
+    <label class="f"><span>¿Quién pone la playera?</span>
+      <select id="playera">
+        <option value="0">👕 La trae el cliente</option>
+        <option value="50.90" selected>Caballero 4502 color — $50.90</option>
+        <option value="44.37">Caballero 4502 blanca — $44.37</option>
+        <option value="56.38">Dama 4513 color — $56.38</option>
+        <option value="51.68">Dama 4513 blanca — $51.68</option>
+        <option value="37.59">Niño 4850 color — $37.59</option>
+        <option value="32.89">Niño 4850 blanca — $32.89</option>
+        <option value="54.03">Caballero heavy 4800 — $54.03</option>
+        <option value="61.08">Dama heavy 4810 — $61.08</option>
+        <option value="157.91">Sudadera cuello redondo 3340 — $157.91</option>
+        <option value="215.33">Sudadera con capucha 3320 — $215.33</option>
+        <option value="otro">Otro precio…</option>
+      </select>
+    </label>
+    <label class="f" id="otroBox" hidden><span>Costo de la prenda</span>$ <input type="number" id="otro" value="0" min="0" step="0.5"></label>
+    <label class="f"><span>Cantidad de playeras</span><input type="number" id="cant" value="1" min="1" step="1"></label>
+    <p class="nota">Precios de tu compra en M&amp;O (pedido #75941, 17 dic 2026).</p>
+  </div>
+
+  <div class="caja">
+    <h2>2. Estampados de cada playera (en cm)</h2>
+    <div class="chips" id="chips"></div>
+    <div id="piezas"></div>
+    <p class="nota">Mide solo el dibujo (ancho × alto), no la playera. Si una playera lleva frente y espalda, agrega las dos piezas.</p>
+  </div>
+
+  <div class="caja">
+    <h2>3. Descuento</h2>
+    <label class="f"><span>Descuento al cliente (%)</span><input type="number" id="desc" value="0" min="0" max="100" step="1"></label>
+    <p class="nota">Ej.: primer cliente 10–15 %. La calculadora te avisa si con el descuento ya pierdes.</p>
+  </div>
+
+  <div class="caja">
+    <details>
+      <summary>⚙️ Mis números (se guardan en esta computadora)</summary>
+      <label class="f"><span>Precio del metro de DTF</span>$ <input type="number" id="metro" value="200" min="0" step="5"></label>
+      <label class="f"><span>Ancho de la hoja (cm)</span><input type="number" id="anchoHoja" value="58" min="1"></label>
+      <label class="f"><span>Largo del “metro” (cm)</span><input type="number" id="largoHoja" value="100" min="1"></label>
+      <label class="f"><span>Espacio desperdiciado entre diseños (%)</span><input type="number" id="desp" value="15" min="0" step="1"></label>
+      <label class="f"><span>El estampado lo cobro a (veces su costo)</span>× <input type="number" id="xDtf" value="2" min="1" step="0.1"></label>
+      <label class="f"><span>Mínimo que cobro por estampado</span>$ <input type="number" id="minDtf" value="20" min="0" step="1"></label>
+      <label class="f"><span>Mano de obra que pago por playera</span>$ <input type="number" id="moCosto" value="45" min="0" step="1"></label>
+      <label class="f"><span>Mano de obra que cobro por playera</span>$ <input type="number" id="moCobro" value="80" min="0" step="1"></label>
+      <label class="f"><span>Ganancia sobre la playera (%)</span><input type="number" id="xPlay" value="50" min="0" step="5"></label>
+      <label class="f"><span>Otros gastos por playera (luz, bolsa, merma)</span>$ <input type="number" id="otros" value="5" min="0" step="1"></label>
+      <button class="btn" id="reset" style="margin-top:6px">Volver a los números de fábrica</button>
+    </details>
+  </div>
+</section>
+
+<section>
+  <div class="caja" style="position:sticky;top:10px">
+    <h2>💰 Resultado por playera</h2>
+    <div class="nota" id="cm2"></div>
+    <table id="tabla"></table>
+    <div class="resumen">
+      <div><small>COBRA POR PLAYERA</small><b id="rPrecio" class="grande"></b></div>
+      <div><small>GANAS POR PLAYERA</small><b id="rGan"></b></div>
+      <div><small>NO COBRES MENOS DE</small><b id="rMin" class="mal"></b></div>
+      <div><small>TOTAL DEL PEDIDO</small><b id="rTotal"></b></div>
+    </div>
+    <p id="aviso" class="nota"></p>
+    <h2 style="margin-top:12px">📲 Cotización para mandar</h2>
+    <textarea id="coti" readonly></textarea>
+    <button class="btn azul" id="copiar" style="margin-top:6px">Copiar cotización</button>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+/* Solo admin: la computadora que ya abrió el taller con #admin */
+(function(){
+  let ok=false;
+  try{
+    if(location.hash==="#admin") localStorage.setItem("cfAdmin","1");
+    ok=localStorage.getItem("cfAdmin")==="1";
+  }catch(e){ ok=location.hash==="#admin"; }
+  document.getElementById(ok?"app":"bloqueo").hidden=false;
+})();
+
+const $=id=>document.getElementById(id);
+const AJUSTES=["metro","anchoHoja","largoHoja","desp","xDtf","minDtf","moCosto","moCobro","xPlay","otros"];
+const FABRICA={metro:200,anchoHoja:58,largoHoja:100,desp:15,xDtf:2,minDtf:20,moCosto:45,moCobro:80,xPlay:50,otros:5};
+try{ const g=JSON.parse(localStorage.getItem("cfCalc")||"{}"); AJUSTES.forEach(k=>{ if(g[k]!=null) $(k).value=g[k]; }); }catch(e){}
+
+/* medidas de los botones del taller */
+const PRESETS=[
+  ["Bolsillo",9,9],["Bajo el cuello",25,6],["Centro de pecho",23,12],
+  ["Frente completo",28,30],["Grande 35 cm",35,35],["Espalda completa",28,30],["Manga",8,8]
+];
+let piezas=[{n:"Frente completo",w:28,h:30}];
+
+function dibujarChips(){
+  $("chips").innerHTML="";
+  PRESETS.forEach(([n,w,h])=>{
+    const b=document.createElement("button"); b.className="btn"; b.textContent="+ "+n+" ("+w+"×"+h+")";
+    b.onclick=()=>{piezas.push({n,w,h});dibujarPiezas();calcular();};
+    $("chips").appendChild(b);
+  });
+}
+function dibujarPiezas(){
+  const c=$("piezas"); c.innerHTML="";
+  piezas.forEach((p,i)=>{
+    const d=document.createElement("div"); d.className="pieza";
+    d.innerHTML=`<input type="text" value="${p.n.replace(/"/g,"&quot;")}" aria-label="Nombre">
+      <input type="number" value="${p.w}" min="0" step="0.5" aria-label="Ancho cm"><span>×</span>
+      <input type="number" value="${p.h}" min="0" step="0.5" aria-label="Alto cm">
+      <button class="x" title="Quitar">✕</button><small></small>`;
+    const [tn,tw,th]=d.querySelectorAll("input");
+    tn.oninput=()=>{p.n=tn.value;calcular();};
+    tw.oninput=()=>{p.w=+tw.value||0;calcular();};
+    th.oninput=()=>{p.h=+th.value||0;calcular();};
+    d.querySelector(".x").onclick=()=>{piezas.splice(i,1);dibujarPiezas();calcular();};
+    c.appendChild(d);
+  });
+  if(!piezas.length) c.innerHTML='<p class="nota">Sin estampados. Agrega uno con los botones de arriba.</p>';
+}
+const m=n=>"$"+(Math.round(n*100)/100).toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});
+const r5=n=>Math.ceil(n/5)*5;   /* redondea hacia arriba a $5 */
+
+function calcular(){
+  const v={}; AJUSTES.forEach(k=>v[k]=+$(k).value||0);
+  try{ localStorage.setItem("cfCalc",JSON.stringify(v)); }catch(e){}
+  const selP=$("playera").value; $("otroBox").hidden = selP!=="otro";
+  const costoPlayera = selP==="otro" ? (+$("otro").value||0) : +selP;
+  const trae = costoPlayera===0;
+  const cant=Math.max(1,Math.round(+$("cant").value||1));
+  const desc=Math.min(100,Math.max(0,+$("desc").value||0));
+
+  const porCm2 = v.metro/(v.anchoHoja*v.largoHoja);      /* costo DTF por cm² */
+  const area = piezas.reduce((a,p)=>a+p.w*p.h,0);
+  const hL=+$("hLargo").value||0, hN=Math.max(1,Math.round(+$("hPlay").value||1));
+  const porHoja = !$("hojaBox").hidden && hL>0;
+  const costoDtf = porHoja ? (hL/v.largoHoja)*v.metro/hN : area*porCm2*(1+v.desp/100);
+  if(porHoja) $("hNota").textContent=`La hoja cuesta ${m(hL/v.largoHoja*v.metro)} (${hL} cm × ${m(v.metro)} el metro) ÷ ${hN} playeras = ${m(costoDtf)} por playera.`;
+  const cobroDtf = (piezas.length||porHoja) ? Math.max(v.minDtf, costoDtf*v.xDtf) : 0;
+  const cobroPlayera = costoPlayera*(1+v.xPlay/100);
+
+  const costo = costoDtf + costoPlayera + v.moCosto + v.otros;
+  const lista = cobroDtf + cobroPlayera + v.moCobro;
+  const precio = r5(lista*(1-desc/100));
+  const gan = precio - costo;
+
+  $("cm2").textContent = `El DTF te cuesta $${porCm2.toFixed(4)} por cm² (${m(porCm2*100)} cada 10×10 cm) · estos estampados miden ${Math.round(area)} cm²`;
+  $("tabla").innerHTML = `
+    <tr><td colspan="2"><b>Lo que te cuesta a ti</b></td></tr>
+    <tr><td>${porHoja?`DTF (hoja de ${hL} cm ÷ ${hN})`:`DTF (${Math.round(area)} cm² + ${v.desp}% de espacio)`}</td><td>${m(costoDtf)}</td></tr>
+    <tr><td>Playera${trae?" (la trae el cliente)":""}</td><td>${m(costoPlayera)}</td></tr>
+    <tr><td>Mano de obra que pagas</td><td>${m(v.moCosto)}</td></tr>
+    <tr><td>Otros gastos</td><td>${m(v.otros)}</td></tr>
+    <tr class="tot"><td>Tu costo</td><td>${m(costo)}</td></tr>
+    <tr><td colspan="2" style="padding-top:12px"><b>Lo que cobras</b></td></tr>
+    <tr><td>Estampado (×${v.xDtf}${cobroDtf===v.minDtf?", mínimo":""})</td><td>${m(cobroDtf)}</td></tr>
+    <tr><td>Playera (+${v.xPlay}%)</td><td>${m(cobroPlayera)}</td></tr>
+    <tr><td>Mano de obra (planchado)</td><td>${m(v.moCobro)}</td></tr>
+    ${desc?`<tr><td>Descuento ${desc}%</td><td>−${m(lista*desc/100)}</td></tr>`:""}
+    <tr class="tot"><td>Precio (redondeado a $5)</td><td>${m(precio)}</td></tr>`;
+  $("rPrecio").textContent=m(precio);
+  $("rGan").textContent=m(gan); $("rGan").className = gan>0?"gan":"mal";
+  $("rMin").textContent=m(r5(costo));
+  $("rTotal").textContent=m(precio*cant)+(cant>1?` (${cant} pzas)`:"");
+  $("aviso").innerHTML = gan<=0 ? "⚠️ <b>Con este precio pierdes.</b> Baja el descuento."
+    : gan < 30 ? "⚠️ Ganas muy poco: cuida que no salga ninguna mal."
+    : `✅ Ganas ${Math.round(gan/precio*100)}% del precio. En todo el pedido ganas <b>${m(gan*cant)}</b>.`;
+
+  const L=["*Cotización Ciber Feher*",""];
+  L.push(`Playeras: ${cant} pza${cant>1?"s":""}${trae?" (las trae el cliente)":""}`);
+  if(piezas.length) L.push("Estampado DTF a todo color: "+piezas.map(p=>`${p.n} ${p.w}×${p.h} cm`).join(", "));
+  if(desc) L.push(`Descuento especial: ${desc}%`);
+  L.push("",`Precio por playera: ${m(precio)}`);
+  if(cant>1) L.push(`Total: ${m(precio*cant)}`);
+  L.push("","Incluye estampado y planchado. Formas de pago: transferencia, tarjeta o efectivo en tienda.");
+  $("coti").value=L.join("\n");
+}
+
+$("copiar").onclick=()=>{ const t=$("coti"); t.select();
+  (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(
+    ()=>{$("copiar").textContent="✅ Copiada";setTimeout(()=>$("copiar").textContent="Copiar cotización",1500);},
+    ()=>document.execCommand("copy"));
+};
+/* ---- leer medida real de un PNG ---- */
+function medirPNG(buf){
+  const d=new DataView(buf),u=new Uint8Array(buf);
+  if(u[0]!==137||u[1]!==80) return null;
+  const w=d.getUint32(16),h=d.getUint32(20); let dpi=300,p=8;
+  while(p+8<=buf.byteLength){ const len=d.getUint32(p),t=String.fromCharCode(u[p+4],u[p+5],u[p+6],u[p+7]);
+    if(t==="pHYs"&&u[p+16]===1){ dpi=Math.round(d.getUint32(p+8)*0.0254)||300; break; }
+    if(t==="IDAT"||t==="IEND") break; p+=12+len; }
+  return {w:w/dpi*2.54,h:h/dpi*2.54,dpi};
+}
+function ponerHoja(largo,nota){ $("hojaBox").hidden=false; $("hLargo").value=(Math.round(largo*10)/10); if(nota) $("hNota").textContent=nota; calcular(); }
+$("archivo").onchange=async e=>{
+  for(const f of e.target.files){
+    const mm=medirPNG(await f.slice(0,65536).arrayBuffer()); if(!mm){ alert(f.name+": no es un PNG"); continue; }
+    const nom=f.name.replace(/\.png$/i,"");
+    if(mm.w>=50 && mm.h>=40){ ponerHoja(mm.h); if(!$("nombre").value) $("nombre").value=nom.replace(/^hoja-?/,"").replace(/-58cm.*/,"").replace(/-/g," "); }
+    else piezas.push({n:nom.slice(0,28),w:Math.round(mm.w*10)/10,h:Math.round(mm.h*10)/10});
+  }
+  e.target.value=""; dibujarPiezas(); calcular();
+};
+$("hQuitar").onclick=()=>{ $("hojaBox").hidden=true; $("hLargo").value=0; calcular(); };
+["hLargo","hPlay"].forEach(id=>$(id).addEventListener("input",calcular));
+
+/* ---- trabajos guardados ---- */
+const CAMPOS=["nombre","playera","otro","cant","desc","hLargo","hPlay"];
+function leerTrabajos(){ try{ return JSON.parse(localStorage.getItem("cfTrabajos")||"[]"); }catch(e){ return []; } }
+function guardarTrabajos(t){ try{ localStorage.setItem("cfTrabajos",JSON.stringify(t)); }catch(e){} }
+function estado(){ const o={piezas:JSON.parse(JSON.stringify(piezas)),hoja:!$("hojaBox").hidden,precio:$("rPrecio").textContent,fecha:new Date().toLocaleDateString("es-MX")}; CAMPOS.forEach(k=>o[k]=$(k).value); return o; }
+function cargar(o){ CAMPOS.forEach(k=>{ if(o[k]!=null) $(k).value=o[k]; }); piezas=(o.piezas||[]).map(p=>({...p})); $("hojaBox").hidden=!o.hoja; dibujarPiezas(); calcular(); window.scrollTo(0,0); }
+function pintarGuardados(){
+  const t=leerTrabajos(), c=$("guardados");
+  if(!t.length){ c.innerHTML='<p class="nota">Aún no hay trabajos guardados.</p>'; return; }
+  c.innerHTML=""; t.forEach((o,i)=>{
+    const d=document.createElement("div"); d.className="pieza"; d.style.gridTemplateColumns="1fr auto 30px";
+    d.innerHTML=`<button class="btn" style="text-align:left">📄 <b></b><br><span class="nota"></span></button><span class="nota"></span><button class="x" title="Borrar">✕</button>`;
+    d.querySelector("b").textContent=o.nombre||"(sin nombre)";
+    d.querySelectorAll(".nota")[0].textContent=`${o.cant} pza${o.cant>1?"s":""} · ${o.precio} c/u · ${o.fecha}${o.nota?" · "+o.nota:""}`;
+    d.querySelector(".btn").onclick=()=>cargar(o);
+    d.querySelector(".x").onclick=()=>{ if(confirm("¿Borrar "+(o.nombre||"este trabajo")+"?")){ t.splice(i,1); guardarTrabajos(t); pintarGuardados(); } };
+    c.appendChild(d);
+  });
+}
+$("guardar").onclick=()=>{
+  if(!$("nombre").value.trim()){ $("nombre").focus(); alert("Escribe el nombre del cliente o trabajo."); return; }
+  const t=leerTrabajos(), o=estado(), i=t.findIndex(x=>x.nombre===o.nombre);
+  if(i>=0) t[i]=o; else t.unshift(o); guardarTrabajos(t); pintarGuardados();
+  $("guardar").textContent="✅ Guardado"; setTimeout(()=>$("guardar").textContent="💾 Guardar este trabajo",1500);
+};
+$("nuevo").onclick=()=>cargar({nombre:"",playera:"50.90",otro:0,cant:1,desc:0,hLargo:0,hPlay:1,hoja:false,piezas:[{n:"Frente completo",w:28,h:30}]});
+
+/* Primer trabajo ya registrado: Miga de Amor (hoja mandada a xpinta el 16 dic 2026) */
+(function(){
+  const t=leerTrabajos();
+  if(!t.some(o=>o.nombre==="Miga de Amor")){
+    t.push({nombre:"Miga de Amor",nota:"falta el largo real de la hoja",playera:"0",otro:0,cant:4,desc:15,hLargo:0,hPlay:4,hoja:false,precio:"—",fecha:"16/12/2026",
+      piezas:[{n:"Logo frente (pecho)",w:10,h:10},{n:"Logo espalda",w:28,h:20}]});
+    guardarTrabajos(t);
+  }
+})();
+
+/* Lo que manda el taller o la hoja con "Calcular precio" */
+try{
+  const imp=JSON.parse(localStorage.getItem("cfCalcImport")||"null");
+  if(imp){ localStorage.removeItem("cfCalcImport");
+    if(imp.piezas&&imp.piezas.length) piezas=imp.piezas;
+    if(imp.playera!=null) $("playera").value=imp.playera;
+    if(imp.cant) $("cant").value=imp.cant;
+    if(imp.nombre) $("nombre").value=imp.nombre;
+    if(imp.hoja){ $("hojaBox").hidden=false; $("hLargo").value=imp.hoja.largo; $("hPlay").value=imp.hoja.playeras||1; piezas=[]; }
+  }
+}catch(e){}
+
+$("reset").onclick=()=>{ AJUSTES.forEach(k=>$(k).value=FABRICA[k]); calcular(); };
+["playera","otro","cant","desc",...AJUSTES].forEach(id=>{ $(id).addEventListener("input",calcular); $(id).addEventListener("change",calcular); });
+dibujarChips(); dibujarPiezas(); calcular(); pintarGuardados();
+</script>
+</body>
+</html>

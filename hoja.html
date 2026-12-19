@@ -78,6 +78,7 @@
     <div id="resumen" class="aviso">Sube tus diseños para ver cómo se acomodan.</div>
     <div class="vista" id="vista" style="margin-top:12px"></div>
     <button class="btn azul full" id="bBajar" disabled style="margin-top:14px">⬇️ Descargar hoja para el maquilador (PNG 300 DPI)</button>
+    <button class="btn full" id="bCalc" disabled style="margin-top:8px">🧮 Calcular cuánto cobrar por esta hoja</button>
     <p class="aviso" id="estado" style="color:#5b6b8c"></p>
   </section>
 </main>
@@ -219,7 +220,7 @@ function dibujarVista(noCaben){
   const total=items.reduce((s,it)=>s+it.copias,0);
   if(!hojas.length){
     R.innerHTML= total? "⚠️ Ningún diseño cabe en la hoja con esas medidas." : "Sube tus diseños para ver cómo se acomodan.";
-    document.getElementById("bBajar").disabled=true; return;
+    document.getElementById("bBajar").disabled=true; document.getElementById("bCalc").disabled=true; return;
   }
   const anchoCm=+document.getElementById("ancho").value||58;
   let txt=`<b>${total} diseño${total>1?"s":""}</b> en <b>${hojas.length} hoja${hojas.length>1?"s":""}</b> de ${anchoCm} cm de ancho:<br>`;
@@ -243,7 +244,15 @@ function dibujarVista(noCaben){
     V.appendChild(d);
   });
   document.getElementById("bBajar").disabled=false;
+  document.getElementById("bCalc").disabled=false;
 }
+document.getElementById("bCalc").onclick=()=>{
+  const largo=hojas.reduce((t,h)=>t+px2cm(h.alto),0);
+  const n=prompt("Esta hoja mide "+largo.toFixed(1)+" cm de largo. ¿Para cuántas playeras es?","1");
+  if(n===null) return;
+  try{ localStorage.setItem("cfCalcImport",JSON.stringify({hoja:{largo:Math.round(largo*10)/10,playeras:Math.max(1,parseInt(n)||1)}})); }catch(e){}
+  location.href="calculadora.html";
+};
 function pintarPieza(x,p,esc){
   x.save();
   if(p.rot){ x.translate((p.x+p.w)*esc,p.y*esc); x.rotate(Math.PI/2); x.drawImage(p.it.img,0,0,p.it.w*esc,p.it.h*esc); }
