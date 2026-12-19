@@ -149,7 +149,7 @@
 </section>
 
 <section>
-  <div class="caja" style="position:sticky;top:10px">
+  <div class="caja">
     <h2>💰 Resultado por playera</h2>
     <div class="nota" id="cm2"></div>
     <table id="tabla"></table>
@@ -163,6 +163,11 @@
     <h2 style="margin-top:12px">📲 Cotización para mandar</h2>
     <textarea id="coti" readonly></textarea>
     <button class="btn azul" id="copiar" style="margin-top:6px">Copiar cotización</button>
+  </div>
+  <div class="caja">
+    <h2>📋 Mi lista de precios (costo contra precio)</h2>
+    <table id="lista"></table>
+    <p class="nota">Costo = playera + DTF de un estampado grande (28×30 cm) por cada estampado + mano de obra + otros gastos. El precio lo puedes cambiar: escribe y se guarda.</p>
   </div>
 </section>
 </main>
@@ -351,9 +356,34 @@ try{
   }
 }catch(e){}
 
+/* ---- lista de precios: costo contra precio ---- */
+const LISTA=[
+  {g:"⭐ Peinado (M&O)",play:51,f:[["1 a 5 pzas · 1 estampado",1,200],["1 a 5 pzas · 2 estampados",2,250],["Mayoreo 6+ · 1 estampado",1,160],["Mayoreo 6+ · 2 estampados",2,210]]},
+  {g:"💲 Económica (Yazbek)",play:41,f:[["1 a 5 pzas · 1 estampado",1,160],["1 a 5 pzas · 2 estampados",2,210],["Mayoreo 6+ · 1 estampado",1,140],["Mayoreo 6+ · 2 estampados",2,190]]}
+];
+function pintarLista(){
+  const v={}; AJUSTES.forEach(k=>v[k]=+$(k).value||0);
+  let guard={}; try{ guard=JSON.parse(localStorage.getItem("cfLista")||"{}"); }catch(e){}
+  const dtf1=28*30*v.metro/(v.anchoHoja*v.largoHoja)*(1+v.desp/100);
+  let h='<tr><td></td><td style="text-align:right"><small>COSTO</small></td><td style="text-align:right"><small>PRECIO</small></td><td><small>GANAS</small></td></tr>';
+  LISTA.forEach((L,gi)=>{
+    h+=`<tr><td colspan="4" style="padding-top:10px;text-align:left"><b>${L.g}</b> <span class="nota">(playera ~${m(L.play)})</span></td></tr>`;
+    L.f.forEach(([n,e,pr],fi)=>{
+      const k=gi+"-"+fi, precio=guard[k]!=null?guard[k]:pr;
+      const costo=L.play+dtf1*e+v.moCosto+v.otros, g=precio-costo;
+      h+=`<tr><td>${n}</td><td style="text-align:right;color:#b91c1c;font-weight:700">${m(costo)}</td>
+        <td style="text-align:right;white-space:nowrap">$<input type="number" data-k="${k}" value="${precio}" style="width:72px"></td>
+        <td class="${g>0?"gan":"mal"}">${g>0?"":"⚠️ "}${m(g)}</td></tr>`;
+    });
+  });
+  $("lista").innerHTML=h;
+  $("lista").querySelectorAll("input").forEach(i=>i.onchange=()=>{ guard[i.dataset.k]=+i.value||0; try{localStorage.setItem("cfLista",JSON.stringify(guard));}catch(e){} pintarLista(); });
+}
+AJUSTES.forEach(id=>$(id).addEventListener("input",pintarLista));
+
 $("reset").onclick=()=>{ AJUSTES.forEach(k=>$(k).value=FABRICA[k]); calcular(); };
 ["playera","otro","cant","desc",...AJUSTES].forEach(id=>{ $(id).addEventListener("input",calcular); $(id).addEventListener("change",calcular); });
-dibujarChips(); dibujarPiezas(); calcular(); pintarGuardados();
+dibujarChips(); dibujarPiezas(); calcular(); pintarGuardados(); pintarLista();
 </script>
 </body>
 </html>
