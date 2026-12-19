@@ -4,142 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Estado temporal · FEHER</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--azul:#1B4FA8;--tinta:#1f2a44;--papel:#f4ecdc;--gris:#6b6457}
   *{box-sizing:border-box}
   [hidden]{display:none!important}
-  html,body{margin:0;background:#cfc8ba}
-  body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta)}
-  .mano{font-family:Caveat,"Segoe Print","Comic Sans MS",cursive}
-  .estado{position:relative;max-width:480px;min-height:100svh;margin:0 auto;overflow:hidden;
-    background:
-      radial-gradient(120% 60% at 20% 10%,#fffaf0 0,transparent 60%),
-      radial-gradient(80% 50% at 90% 90%,#e9dcc3 0,transparent 70%),
-      repeating-linear-gradient(0deg,#0000 0 3px,#00000006 3px 4px),
-      var(--papel);
-    padding:0 18px 92px}
-  /* barra de arriba, como un estado */
-  .top{position:sticky;top:0;margin:0 -18px;padding:10px 16px 12px;background:linear-gradient(#8f8a82,#b9b3a8);z-index:5}
-  .barras{display:flex;gap:4px}
-  .barras i{flex:1;height:3px;border-radius:2px;background:#ffffff66;overflow:hidden}
-  .barras i.ya{background:#fff}
-  .barras i.ahora::after{content:"";display:block;height:100%;width:0;background:#fff;animation:llena 6s linear forwards}
-  @keyframes llena{to{width:100%}}
-  .quien{display:flex;align-items:center;gap:10px;margin-top:10px;color:#fff;font-weight:800;letter-spacing:.5px;font-size:15px}
-  .quien img{width:38px;height:38px;border-radius:50%;background:#fff;padding:3px;object-fit:contain}
-  /* encabezado */
-  .cab{position:relative;padding:22px 128px 0 0;z-index:1}
-  .cab .rojo{color:var(--azul);font-weight:900;font-size:15px;margin:0}
-  .cab .dura{font-size:18px;line-height:1.3;margin:10px 0 0}
-  .pregunta{display:inline-block;margin-top:14px;color:var(--azul);font-weight:500;font-size:15px;line-height:1.2;
-    text-decoration:underline 1.5px;text-underline-offset:3px}
-  /* estampilla con el héroe */
-  .sello{position:absolute;top:18px;right:-4px;width:96px;height:112px;background:#efe4cc;padding:8px;transform:rotate(4deg);
-    -webkit-mask:radial-gradient(circle at 5px 5px,#0000 3.2px,#000 3.6px) -5px -5px/10px 10px;
-            mask:radial-gradient(circle at 5px 5px,#0000 3.2px,#000 3.6px) -5px -5px/10px 10px}
-  .sello div{width:100%;height:100%;border:2px solid var(--azul);background:#fbf6ea;display:grid;place-items:center}
-  .sello img{width:70px}
-  .matasello{position:absolute;top:122px;right:60px;width:74px;height:74px;opacity:.6;transform:rotate(-12deg);pointer-events:none;z-index:0}
-  /* notas a mano */
-  .notas{display:flex;justify-content:space-between;font-size:23px;margin:18px 4px -4px;line-height:1}
-  .notas span:last-child{transform:rotate(4deg)}
-  .notas span:first-child{transform:rotate(-4deg)}
-  /* el cuadro negro (la dedicatoria) */
-  .tarjeta{display:block;position:relative;background:#fff;padding:9px;border-radius:22px;transform:rotate(-2deg);
-    box-shadow:0 10px 24px #0003;margin:12px -8px 0;text-decoration:none}
-  .pizarra{position:relative;aspect-ratio:1/1.12;background:#1d1d1f;border-radius:16px;color:#fff;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 26px;text-align:center;overflow:hidden}
-  .pizarra::before{content:"";position:absolute;inset:12px;border:2px dashed #ffffff55;border-radius:10px;pointer-events:none}
-  .pizarra .msj{position:relative;font-weight:800;line-height:1.15;white-space:pre-wrap;word-wrap:break-word;max-width:100%}
-  .pizarra .chispa{position:absolute;color:#ffffffaa;font-size:20px}
-  .pizarra .lineas{width:78%;margin-top:18px}
-  .pizarra .lineas i{display:block;height:1.5px;background:#ffffff33;margin:14px 0;border-radius:2px}
-  .pizarra .ocurrencia{position:absolute;right:26px;bottom:26px;font-size:21px;color:#ffffffcc;transform:rotate(-6deg);line-height:1}
-  .pizarra.lleno .lineas,.pizarra.lleno .ocurrencia{display:none}
-  .pizarra.video{padding:0}
-  .pizarra.video::before{display:none}
-  .pizarra iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  /* abajo: frase fresa + sello de talla a la izquierda, diseña tu playera a la derecha */
-  .pie{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:22px}
-  .izq{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-width:0}
-  .fresa{font-size:24px;line-height:1;transform:rotate(-4deg);margin-left:6px}
-  .talla{display:inline-block;padding:5px 10px;border:2.5px solid #b3261e;outline:1.5px solid #b3261e;outline-offset:2px;border-radius:4px;
-    color:#b3261e;text-align:center;transform:rotate(-7deg);opacity:.85;line-height:1.05;margin:0 0 6px 8px}
-  .talla b{display:block;font-size:19px;font-weight:900;letter-spacing:1px}
-  .talla small{display:block;font-size:10.5px;font-weight:800;letter-spacing:1.5px}
-  .disena{display:flex;align-items:center;gap:10px;flex:0 1 auto;max-width:62%;padding:9px 12px;background:#fbf8f0;
-    border:2px solid var(--azul);outline:2px dashed var(--azul);outline-offset:4px;transform:rotate(-2deg);text-decoration:none;color:var(--tinta)}
-  .disena img{width:40px}
-  .disena b{display:block;font-size:13.5px;font-weight:900;letter-spacing:.3px}
-  .disena .web{color:var(--azul);font-weight:900;font-size:15px}
-  .disena small{display:block;font-size:11px;color:var(--gris)}
-  details{margin:16px 4px 0;font-size:12px;color:var(--gris);text-align:right}
+  html,body{margin:0;background:#efe7d8}
+  body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  /* la imagen del estado (diseño de Gemini) y encima lo que cambia: mensaje, video y talla */
+  .lienzo{position:relative;max-width:480px;margin:0 auto;container-type:inline-size}
+  .lienzo>img{display:block;width:100%;height:auto}
+  .lienzo>*:not(img){position:absolute}
+  /* posiciones en % de la imagen (756 x 1344) */
+  .msj{left:20.5%;top:43.9%;width:58.9%;height:30.5%;background:#151616;color:#fff;border-radius:2%;
+    display:flex;align-items:center;justify-content:center;text-align:center;padding:4cqw;
+    font-weight:800;line-height:1.15;white-space:pre-wrap;overflow-wrap:anywhere}
+  .video{left:18%;top:41%;width:65.6%;height:36%;border:0;background:#000;border-radius:2%}
+  .talla{left:21.8%;top:88.5%;width:18.5%;height:3.4%;color:#a8302c;opacity:.92;transform:rotate(-8.7deg);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:.98;font-weight:900;text-align:center;
+    font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;white-space:nowrap}
+  .talla b{font-size:3.6cqw;font-weight:900;letter-spacing:.02em}
+  .talla small{font-size:2.7cqw;font-weight:900;letter-spacing:.02em}
+  .zona{display:block}
+  .z-pregunta{left:6%;top:27.3%;width:51%;height:2.8%}
+  .z-disena{left:51%;top:81%;width:44.5%;height:9.5%}
+  .z-responde{left:4.5%;top:92.6%;width:91%;height:4.8%}
+  details{max-width:480px;margin:0 auto;padding:6px 16px 18px;font-size:12px;color:#6b6457;text-align:right}
   summary{cursor:pointer;list-style:none}
   summary::-webkit-details-marker{display:none}
   details p{margin:4px 0 0}
-  /* barra de abajo */
-  .responde{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(450px,calc(100% - 28px));display:flex;align-items:center;gap:10px;
-    background:#fff;border-radius:999px;padding:13px 18px;box-shadow:0 4px 16px #0002;text-decoration:none;color:var(--tinta);font-size:15px;z-index:6}
-  .responde b{white-space:nowrap}
-  .responde span{color:#8a8a8a;border-left:1.5px solid #ddd;padding-left:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
-<div class="estado">
-  <div class="top">
-    <div class="barras"><i class="ya"></i><i class="ya"></i><i class="ya"></i><i class="ahora"></i><i></i><i></i><i></i><i></i></div>
-    <div class="quien"><img src="img/marca/tinta-azul.svg" alt="">ESTADO TEMPORAL ⏳</div>
-  </div>
-
-  <svg class="matasello" viewBox="0 0 100 100" aria-hidden="true">
-    <defs><path id="circ" d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0"/></defs>
-    <circle cx="50" cy="50" r="46" fill="none" stroke="#555" stroke-width="2"/>
-    <circle cx="50" cy="50" r="26" fill="none" stroke="#555" stroke-width="1.5"/>
-    <text font-size="10.5" font-weight="700" fill="#555" letter-spacing="1"><textPath href="#circ">DISEÑA TU PLAYERA · MENSAJE TEMPORAL ·</textPath></text>
-    <text x="50" y="55" font-size="13" font-weight="900" fill="#555" text-anchor="middle">FEHER</text>
-  </svg>
-  <div class="cab">
-    <p class="rojo" id="kicker">¡DEJA TU MENSAJE ÉPICO!</p>
-    <p class="dura">⏳ Dura 6 meses • Deja tu <b>mensaje</b> <span style="white-space:nowrap"><b>temporal</b> ✍️🔥</span></p>
-    <a class="pregunta" href="taller.html">¿Qué frase llevaría tu playera hoy?</a>
-    <div class="sello"><div><img src="img/marca/tinta-azul.svg" alt="Héroe FEHER"></div></div>
-  </div>
-  
-
-  <div class="notas mano"><span>Para el estado<br>&nbsp;&nbsp;de hoy… ↘</span><span>Frase del día ↙</span></div>
-
-  <a class="tarjeta" id="tarjeta">
-    <div class="pizarra" id="pizarra">
-      <span class="chispa" style="top:30px;right:40px">✦</span><span class="chispa" style="top:58px;right:26px;font-size:13px">✦</span>
-      <span class="chispa" style="bottom:40px;left:34px">✦</span>
-      <div class="msj" id="msj">Pon tu mensaje épico aquí… ✍️🔥</div>
-      <div class="lineas"><i></i><i></i><i></i></div>
-      <div class="ocurrencia mano">¡Tu ocurrencia<br>más épica!</div>
-    </div>
-  </a>
-
-  <div class="pie">
-    <div class="izq">
-      <div class="fresa mano">↖ <span id="fresa">O sea, ¿hola? 💅</span></div>
-      <div class="talla" id="talla" hidden><b id="tallaT"></b><small id="tallaP"></small></div>
-    </div>
-    <a class="disena" href="taller.html">
-      <img src="img/marca/tinta-azul.svg" alt="">
-      <span><b>DISEÑA TU PLAYERA 👕✨</b><span class="web">ciberfeher.mx</span><small>Tu frase, tu estilo</small></span>
-    </a>
-  </div>
-
-  <details>
-    <summary>🧼 Cuidados</summary>
-    <p id="tela">Algodón</p>
-    <p>Lavar al revés, agua fría · Sin cloro · Secar a la sombra · No planchar sobre el estampado</p>
-  </details>
+<div class="lienzo" id="lienzo">
+  <img src="img/estado-temporal.webp" width="756" height="1344" alt="Estado temporal: deja tu mensaje épico">
+  <div class="msj" id="msj" hidden></div>
+  <div class="talla" id="talla" hidden><b id="tallaT"></b><small id="tallaP"></small></div>
+  <a class="zona z-pregunta" href="taller.html" aria-label="¿Qué frase llevaría tu playera hoy?"></a>
+  <a class="zona z-disena" href="taller.html" aria-label="Diseña tu playera"></a>
+  <a class="zona z-responde" id="responde" href="taller.html" aria-label="Deja tu respuesta"></a>
 </div>
-
-<a class="responde" id="responde" hidden><b>💬 Deja tu mensaje…</b><span>Escribe tu mensaje temporal</span></a>
+<details>
+  <summary>🧼 Cuidados</summary>
+  <p id="tela">Algodón</p>
+  <p>Lavar al revés, agua fría · Sin cloro · Secar a la sombra · No planchar sobre el estampado</p>
+</details>
 
 <script src="js/dedicatorias.js"></script>
 <script>
@@ -148,25 +55,19 @@ const q=new URLSearchParams(location.search);
 const PRENDA={c:"Caballero",d:"Dama",n:"Infantil"};
 const SEIS_MESES=183*24*3600*1000;
 
-/* frases fresa de ejemplo: sale una distinta cada vez que escanean */
-const FRESAS=["O sea, ¿hola? 💅","Literal, me muero 😩","¿Neta? Qué oso 🙈","Obvio sí, bebé ✨","Ay, no manches 😱",
-  "Nivel: me la creo 😎","Equis, ¿no? 🤷‍♀️","Está cañón, wey 🔥",
-  "Los guapos no robamos… bueno sí, pero corazones 😏"];
-$("fresa").textContent=FRESAS[Math.floor(Math.random()*FRESAS.length)];
 function pie(talla,prenda,peinado){
   const t=talla?(/^\d/.test(talla)?talla+" años":talla):"";
-  if(t){ $("tallaT").textContent="TALLA "+t.toUpperCase(); $("tallaP").textContent=(prenda||"").toUpperCase(); $("talla").hidden=false; }
+  const a=t?"TALLA "+t.toUpperCase():"FEHER", b=t?(prenda||"").toUpperCase():"PLAYERAS";
+  $("tallaT").textContent=a; $("tallaP").textContent=b; $("talla").hidden=false;
+  if(a.length>7) $("tallaT").style.fontSize=Math.max(2.2,3.6*7/a.length)+"cqw";
+  if(b.length>9) $("tallaP").style.fontSize=Math.max(2.1,2.7*9/b.length)+"cqw";
   $("tela").textContent=peinado?"100% algodón peinado":"Algodón";
 }
-/* letra grande si el mensaje es corto, más chica si es largo */
-function tamLetra(s){ const n=s.length; return n<25?40:n<60?33:n<120?26:n<200?21:18; }
-function mensaje(s){
-  $("pizarra").classList.add("lleno"); $("msj").textContent=s; $("msj").style.fontSize=tamLetra(s)+"px";
-  $("kicker").textContent="¡TIENES UN MENSAJE ÉPICO!";
-}
+/* letra grande si el mensaje es corto, más chica si es largo (en % del ancho) */
+function tamLetra(s){ const n=s.length; return n<25?9.5:n<60?7.8:n<120?6.2:n<200?5:4.3; }
+function mensaje(s){ const m=$("msj"); m.textContent=s; m.style.fontSize=tamLetra(s)+"cqw"; m.hidden=false; }
 
 (async()=>{
-  $("msj").style.fontSize="33px";
   const c=(q.get("c")||"").trim().toUpperCase();
   if(!c){ pie(q.get("t")||"",PRENDA[q.get("m")]||"",false); return; }
   let r; try{ r=await D.leer(c); }catch(e){ r={ok:false}; }
@@ -176,13 +77,11 @@ function mensaje(s){
   /* como un estado: a los 6 meses desaparece (se cuenta desde la fecha límite para subirla) */
   const vencida=r.limite&&Date.now()>new Date(r.limite+"T23:59:59").getTime()+SEIS_MESES;
   if(!vencida&&r.video&&r.video!=="expirado"){
-    const p=$("pizarra"); p.className="pizarra video lleno"; p.innerHTML='<iframe allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>';
-    p.style.aspectRatio="9/16"; p.querySelector("iframe").src=D.videoUrl(r.video);
-    $("kicker").textContent="¡TIENES UN VIDEO ÉPICO!";
-    return;
+    const f=document.createElement("iframe"); f.className="video"; f.title="Video"; f.allow="autoplay; fullscreen"; f.allowFullscreen=true;
+    f.src=D.videoUrl(r.video); $("lienzo").appendChild(f); return;
   }
   if(!vencida&&r.mensaje){ mensaje(r.mensaje); return; }
-  if(r.abierto){ const u=D.enlaceSubir(c); $("tarjeta").href=u; $("responde").href=u; $("responde").hidden=false; }
+  if(r.abierto){ $("responde").href=D.enlaceSubir(c); }
 })();
 </script>
 </body>
