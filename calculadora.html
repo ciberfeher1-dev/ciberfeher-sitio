@@ -114,6 +114,8 @@
     </label>
     <label class="f" id="otroBox" hidden><span>Costo de la prenda</span>$ <input type="number" id="otro" value="0" min="0" step="0.5"></label>
     <label class="f"><span>Cantidad de playeras</span><input type="number" id="cant" value="1" min="1" step="1"></label>
+    <label class="f"><span>¿Quién hizo la venta?</span>
+      <select id="vend"><option value="yo">🙋 Yo (sin comisión)</option><option value="vendedora">👩 La vendedora (con comisión)</option></select></label>
     <p class="nota">Peinado: compra en M&amp;O (pedido #75941, 17 dic 2026). Económica: ticket Yazbek TVE0104194 (18 dic 2026), ya con IVA.</p>
   </div>
 
@@ -262,7 +264,7 @@ function calcular(){
   const costoBase = costoDtf + costoPlayera + moC + v.otros;
   const lista = cobroDtf + cobroPlayera + moV;
   const precio = r5(lista*(1-desc/100));
-  const pctCom = +$(cant>=6?"cPctMay":"cPctMen").value||0;
+  const pctCom = $("vend").value==="yo" ? 0 : (+$(cant>=6?"cPctMay":"cPctMen").value||0);
   const com = precio*pctCom/100;
   const costo = costoBase + com;
   const gan = precio - costo;
@@ -274,7 +276,7 @@ function calcular(){
     <tr><td>Playera${trae?" (la trae el cliente)":""}</td><td>${m(costoPlayera)}</td></tr>
     <tr><td>Mano de obra que pagas (${v.minPza} min a ${m(v.moCosto)} la hora)</td><td>${m(moC)}</td></tr>
     <tr><td>Otros gastos</td><td>${m(v.otros)}</td></tr>
-    <tr><td>Comisión vendedora ${pctCom}% ${cant>=6?"(mayoreo)":"(menudeo)"} <span class="nota">si llega a la meta</span></td><td>${m(com)}</td></tr>
+    ${$("vend").value==="yo"?`<tr><td>Comisión <span class="nota">(la venta la hiciste tú)</span></td><td>${m(0)}</td></tr>`:`<tr><td>Comisión vendedora ${pctCom}% ${cant>=6?"(mayoreo)":"(menudeo)"} <span class="nota">si llega a la meta</span></td><td>${m(com)}</td></tr>`}
     <tr class="tot"><td>Tu costo</td><td>${m(costo)}</td></tr>
     <tr><td colspan="2" style="padding-top:12px"><b>Lo que cobras</b></td></tr>
     <tr><td>Estampado (×${v.xDtf}${cobroDtf===v.minDtf?", mínimo":""})</td><td>${m(cobroDtf)}</td></tr>
@@ -329,7 +331,7 @@ $("hQuitar").onclick=()=>{ $("hojaBox").hidden=true; $("hLargo").value=0; calcul
 ["hLargo","hPlay"].forEach(id=>$(id).addEventListener("input",calcular));
 
 /* ---- trabajos guardados ---- */
-const CAMPOS=["nombre","playera","otro","cant","desc","hLargo","hPlay"];
+const CAMPOS=["nombre","playera","otro","cant","vend","desc","hLargo","hPlay"];
 function leerTrabajos(){ try{ return JSON.parse(localStorage.getItem("cfTrabajos")||"[]"); }catch(e){ return []; } }
 function guardarTrabajos(t){ try{ localStorage.setItem("cfTrabajos",JSON.stringify(t)); }catch(e){} }
 function estado(){ const o={piezas:JSON.parse(JSON.stringify(piezas)),hoja:!$("hojaBox").hidden,precio:$("rPrecio").textContent,fecha:new Date().toLocaleDateString("es-MX")}; CAMPOS.forEach(k=>o[k]=$(k).value); return o; }
@@ -355,14 +357,17 @@ $("guardar").onclick=()=>{
 };
 $("nuevo").onclick=()=>cargar({nombre:"",playera:"50.90",otro:0,cant:1,desc:0,hLargo:0,hPlay:1,hoja:false,piezas:[{n:"Frente completo",w:28,h:30}]});
 
-/* Primer trabajo ya registrado: Miga de Amor (hoja mandada a xpinta el 16 dic 2026) */
+/* Primeros trabajos ya registrados (hojas mandadas a xpinta el 16 dic 2026). Los vendiste tú. */
 (function(){
   const t=leerTrabajos();
   if(!t.some(o=>o.nombre==="Miga de Amor")){
-    t.push({nombre:"Miga de Amor",nota:"falta el largo real de la hoja",playera:"0",otro:0,cant:4,desc:15,hLargo:0,hPlay:4,hoja:false,precio:"—",fecha:"16/12/2026",
+    t.push({nombre:"Miga de Amor",nota:"él trajo las playeras · falta el largo real de la hoja",playera:"0",otro:0,cant:4,vend:"yo",desc:15,hLargo:0,hPlay:4,hoja:false,precio:"—",fecha:"16/12/2026",
       piezas:[{n:"Logo frente (pecho)",w:10,h:10},{n:"Logo espalda",w:28,h:20}]});
-    guardarTrabajos(t);
   }
+  if(!t.some(o=>o.nombre==="Urban Fit")){
+    t.push({nombre:"Urban Fit",nota:"hoja v4 de 58 × 99.6 cm, 12 juegos · revisa quién puso las playeras",playera:"0",otro:0,cant:12,vend:"yo",desc:0,hLargo:99.6,hPlay:12,hoja:true,precio:"—",fecha:"16/12/2026",piezas:[]});
+  }
+  guardarTrabajos(t);
 })();
 
 /* Lo que manda el taller o la hoja con "Calcular precio" */
@@ -418,7 +423,7 @@ function comision(){
 CCAMPOS.forEach(id=>$(id).addEventListener("input",()=>{ comision(); calcular(); pintarLista(); }));
 
 $("reset").onclick=()=>{ AJUSTES.forEach(k=>$(k).value=FABRICA[k]); calcular(); };
-["playera","otro","cant","desc",...AJUSTES].forEach(id=>{ $(id).addEventListener("input",calcular); $(id).addEventListener("change",calcular); });
+["playera","otro","cant","vend","desc",...AJUSTES].forEach(id=>{ $(id).addEventListener("input",calcular); $(id).addEventListener("change",calcular); });
 dibujarChips(); dibujarPiezas(); calcular(); pintarGuardados(); pintarLista(); comision();
 </script>
 </body>
