@@ -64,6 +64,21 @@
     </div>
 
     <div class="caja" style="margin-top:14px">
+      <h2>🏷️ Marca FEHER de la nuca</h2>
+      <p class="aviso" style="color:#5b6b8c;margin:0 0 6px">Cada playera lleva el héroe chico en semitono con su talla. Escribe cuántas playeras hay de cada talla y se agregan a la hoja.</p>
+      <div class="fila"><label for="nColor">Color de la marca</label>
+        <select id="nColor" style="padding:8px;border:1.5px solid var(--linea);border-radius:10px;font:inherit">
+          <option value="azul">Azul — playera blanca, azul cielo o rosa claro</option>
+          <option value="amarillo">Amarilla — playera negra, gris oxford o azul marino</option>
+          <option value="negro">Negra — playera gris jaspe, azul rey, turquesa, roja o rosa fuerte</option>
+          <option value="blanco">Blanca — si la prefieres en playera oscura</option>
+        </select></div>
+      <div id="nTallas" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div>
+      <button class="btn full" id="nAgregar" style="margin-top:10px">➕ Agregar marcas a la hoja</button>
+      <p class="aviso" id="nAviso" style="color:#5b6b8c"></p>
+    </div>
+
+    <div class="caja" style="margin-top:14px">
       <h2>2. Medidas de la hoja</h2>
       <div class="fila"><label for="ancho">Ancho del rollo (cm)</label><input type="number" id="ancho" value="58" min="10" max="200" step="0.5"></div>
       <div class="fila"><label for="largo">Largo máximo por hoja (cm)</label><input type="number" id="largo" value="100" min="10" max="270" step="1"></div>
@@ -84,6 +99,7 @@
 </main>
 </div>
 
+<script src="js/marca-nuca.js"></script>
 <script>
 /* Solo admin: la computadora que ya abrió el taller con #admin */
 (function(){
@@ -150,6 +166,33 @@ function pintarLista(){
   });
 }
 ["ancho","largo","sep","girar"].forEach(id=>document.getElementById(id).addEventListener("change",acomodar));
+
+/* ---- marcas FEHER de la nuca, por talla ---- */
+const TALLAS_NUCA=["CH","M","G","XG","XXL","3","4-5"];
+document.getElementById("nTallas").innerHTML=TALLAS_NUCA.map(t=>
+  `<label style="font-size:12px;font-weight:700;text-align:center;border:1px solid var(--linea);border-radius:10px;padding:6px 4px">${t}${/^\d/.test(t)?" años":""}<br>
+   <input type="number" min="0" max="200" value="0" data-t="${t}" style="width:56px;padding:6px;border:1.5px solid var(--linea);border-radius:8px;font:inherit;text-align:center"></label>`).join("");
+document.getElementById("nAgregar").onclick=()=>{
+  const tn=document.getElementById("nColor").value, cn=FeherNuca.TINTAS[tn].nombre, av=document.getElementById("nAviso");
+  const pedir=[...document.querySelectorAll("#nTallas input")].map(i=>({t:i.dataset.t,n:Math.max(0,Math.min(200,parseInt(i.value)||0))})).filter(x=>x.n>0);
+  if(!pedir.length){ av.textContent="Escribe cuántas playeras hay de cada talla."; return; }
+  av.textContent="Preparando marcas…";
+  FeherNuca.listo(()=>{
+    let total=0;
+    pedir.forEach(({t,n})=>{
+      const cv=FeherNuca.lienzo(tn,t,DPI); if(!cv) return;
+      const nombre=`Marca nuca talla ${t} (${cn})`;
+      const ya=items.find(it=>it.nombre===nombre);
+      if(ya){ ya.copias=Math.min(200,ya.copias+n); total+=n; return; }
+      const url=cv.toDataURL("image/png"), img=new Image(); img.src=url;
+      items.push({id:++uid,nombre,img:cv,url,dpi:DPI,w:cv.width,h:cv.height,copias:n,marca:true});
+      total+=n;
+    });
+    document.querySelectorAll("#nTallas input").forEach(i=>i.value=0);
+    av.textContent=total?`✅ Se agregaron ${total} marca${total>1?"s":""} a la hoja. Puedes cambiar las copias o quitarlas en la lista de arriba.`:"No se pudo preparar la marca. Abre la página desde ciberfeher.mx (no como archivo).";
+    pintarLista(); acomodar();
+  });
+};
 
 /* ---- acomodo automático (línea de horizonte, abajo a la izquierda) ---- */
 function acomodar(){
