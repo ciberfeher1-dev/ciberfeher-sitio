@@ -150,7 +150,8 @@ const SEIS_MESES=183*24*3600*1000;
 
 /* frases fresa de ejemplo: sale una distinta cada vez que escanean */
 const FRESAS=["O sea, ¿hola? 💅","Literal, me muero 😩","¿Neta? Qué oso 🙈","Obvio sí, bebé ✨","Ay, no manches 😱",
-  "Nivel: me la creo 😎","Equis, ¿no? 🤷‍♀️","Está cañón, wey 🔥"];
+  "Nivel: me la creo 😎","Equis, ¿no? 🤷‍♀️","Está cañón, wey 🔥",
+  "Los guapos no robamos… bueno sí, pero corazones 😏"];
 $("fresa").textContent=FRESAS[Math.floor(Math.random()*FRESAS.length)];
 function pie(talla,prenda,peinado){
   const t=talla?(/^\d/.test(talla)?talla+" años":talla):"";
