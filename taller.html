@@ -359,6 +359,11 @@
         </div>
         <div id="rAdmin" hidden style="margin-top:8px;font-size:12.5px;line-height:1.45;background:#fff7e6;border:1.5px dashed #d97706;border-radius:10px;padding:7px 9px;color:#1f2a44"></div>
       </div>
+      <label id="dedBox" style="display:flex;gap:9px;align-items:flex-start;background:#fff8d6;border:1.5px solid #FFD100;border-radius:12px;padding:9px 11px;margin:4px 0 10px;cursor:pointer;font-size:13.5px;line-height:1.35">
+        <input type="checkbox" id="dedSel" style="margin-top:3px;width:18px;height:18px">
+        <span><b>🎁 Dedicatoria en el QR de la nuca</b> <b id="dedPrecio" style="color:#166534">¡GRATIS por tiempo limitado!</b><br>
+        <span style="color:#4a5878">Al escanear la playera sale tu mensaje, foto o video de 10 s. Te mandamos un enlace para subirlo.</span></span>
+      </label>
       <label style="display:block;font-size:13px;font-weight:700;margin:4px 0 4px" for="pagoSel">Forma de pago</label>
       <select id="pagoSel" style="width:100%;margin-bottom:9px">
         <option>Transferencia a Mercado Pago</option>
@@ -436,12 +441,13 @@
         <button class="btn azul full" id="bImp" style="margin-top:8px">Descargar PNG de este lado (todo junto)</button>
         <button class="btn full" id="bImpPieza" style="margin-top:8px">⬇️ Solo la pieza seleccionada</button>
         <button class="btn full" id="bImpTodas" style="margin-top:8px">⬇️ Cada pieza por separado (frente y espalda)</button>
-        <button class="btn full" id="bImpNuca" style="margin-top:8px">⬇️ Marca FEHER de la nuca (talla y color de esta playera, semitono)</button>
+        <button class="btn full" id="bImpNuca" style="margin-top:8px">⬇️ Marca FEHER de la nuca (QR con la talla y el color de esta playera)</button>
         <p class="mini" style="margin-top:6px">Cada archivo sale a la medida exacta que ves en 📏, con fondo transparente y a 300 DPI. Si el navegador pregunta, permite descargar varios archivos.</p>
         <a class="btn full" href="hoja.html" style="display:block;text-align:center;text-decoration:none;margin-top:8px">📐 Acomodar varios diseños en hoja de 58 cm</a>
         <a class="btn full" href="guia-dtf.html" style="display:block;text-align:center;text-decoration:none;margin-top:8px">🔥 Cómo planchar DTF (guía para imprimir)</a>
         <a class="btn full" href="calculadora.html" style="display:block;text-align:center;text-decoration:none;margin-top:8px">🧮 Calculadora de precios (costo y cuánto cobrar)</a>
         <button class="btn full" id="aCalc" style="margin-top:8px">🧮 Calcular precio de ESTE diseño</button>
+        <a class="btn full" href="dedicatorias.html" style="display:block;text-align:center;text-decoration:none;margin-top:8px">🎁 Dedicatorias del QR (crear código y ver entregas)</a>
         <label class="mini" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="impCian"> Fondo cian para ver restos del fondo</label>
         <div id="prevBox" hidden style="margin-top:8px;max-height:380px;overflow:auto;border-radius:10px;border:1px solid #c9d6ef">
           <img id="impPrev" alt="Vista previa del archivo para imprimir" title="Toca para acercar o alejar" style="display:block;width:100%;cursor:zoom-in">
@@ -471,7 +477,9 @@
   </div>
 </div>
 
+<script src="js/qrcode.js"></script>
 <script src="js/marca-nuca.js"></script>
+<script src="js/dedicatorias.js"></script>
 <script>
 /* ============================================================
    ===============  CONFIGURACIÓN — EDITA AQUÍ  ===============
@@ -639,7 +647,7 @@ NUCA.listo(()=>pintarNuca());
 /* color de la marca según la playera, para que no se pierda (tabla en js/marca-nuca.js) */
 function nucaTinta(){ return NUCA.tintaPara(color.name,color.hex); }
 /* archivo de la marca a 300 DPI, ya en semitono, del color que contrasta y con la talla abajo */
-function marcaNucaCv(tinta,tl){ return NUCA.lienzo(tinta||nucaTinta(), tl==null?talla:tl, 300); }
+function marcaNucaCv(tinta,tl){ return NUCA.lienzo(tinta||nucaTinta(), tl==null?talla:tl, 300, {modelo}); }
 /* dónde va en el lienzo (coordenadas de la foto) */
 function nucaCaja(){
   const M=MODELOS[modelo], k=M.escala||1, cv=marcaNucaCv(); if(!cv) return null;
@@ -1370,6 +1378,10 @@ function unitario(q,s,m){
   t.forEach(e=>{if(q>=e.min)p=pDe(e);});
   return p+(RECARGO_TALLA[s]||0);
 }
+/* dedicatoria del QR: el precio lo pone el admin en dedicatorias.html (0 = gratis) */
+let DED_PRECIO=0;
+function conDedicatoria(){ const c=document.getElementById("dedSel"); return !!(c&&c.checked); }
+function totalPedido(){ return unitario(cant,talla,modelo)*cant+(conDedicatoria()?DED_PRECIO:0); }
 function precio(){
   cant=Math.max(1,+qIn.value||1);
   document.getElementById("rTalla").textContent=tallaTexto();
@@ -1383,7 +1395,7 @@ function precio(){
     return;
   }
   const u=unitario(cant,talla,modelo);
-  tEl.textContent="$"+(u*cant).toLocaleString("es-MX");
+  tEl.textContent="$"+totalPedido().toLocaleString("es-MX");
   const t=PRECIOS[modelo],sig=t.find(e=>cant<e.min);
   nEl.textContent="$"+u+" c/u"+(numEstampados()>1?" (frente y espalda)":"")+(sig?` · Mayoreo: $${pDe(sig)} c/u a partir de ${sig.min} piezas`:(t.length>1?" · Precio de mayoreo aplicado ✓":""));
   tabla.innerHTML="<b>Precios</b><br>"+t.map((e,i)=>
@@ -1431,10 +1443,11 @@ function textoPedido(junto){
     L.push("• Estampado en FRENTE y ESPALDA");
     L.push("• Espalda: "+esp.map(c=>(c.tipo==="text"?'texto "'+c.txt+'"':c.listo?"diseño de la tienda":"mi imagen")+cm(c)).join(" + "));
   }
-  L.push("• Incluye la marca FEHER chica en la nuca, con la talla "+talla+" (color "+NUCA.TINTAS[nucaTinta()].nombre.replace(/a$/,"o")+")");
+  L.push("• Incluye la marca FEHER con QR en la nuca (color "+NUCA.TINTAS[nucaTinta()].nombre.replace(/a$/,"o")+"; al escanearlo sale la talla "+talla+")");
+  if(conDedicatoria()) L.push("• 🎁 Quiero DEDICATORIA en el QR"+(DED_PRECIO?" (+$"+DED_PRECIO+")":" (gratis)")+": mándenme el enlace para subir mi mensaje/video");
   L.push("");
   L.push(PRECIOS_DEFINIDOS
-    ? "Total: $"+(unitario(cant,talla,modelo)*cant).toLocaleString("es-MX")+" MXN"
+    ? "Total: $"+totalPedido().toLocaleString("es-MX")+" MXN"
     : "¿Me pasan precio, por favor?");
   L.push("• Forma de pago: "+document.getElementById("pagoSel").value);
   if(capas.length) L.push("• Código de mi diseño (para Ciber Feher): "+enlaceDiseno());
@@ -2070,7 +2083,7 @@ document.getElementById("bImpNuca").onclick=()=>{
     a.download=`imprimir-marca-nuca-feher-talla-${String(talla).replace(/[^a-z0-9]+/gi,"")}-${cn}-${cmW}x${cmH}cm-300dpi.png`;
     a.href=URL.createObjectURL(conDPI(buf,DPI_IMP)); document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    document.getElementById("impInfo").textContent=`Listo: marca de la nuca, talla ${talla}, ${cn} (para playera ${color.name.toLowerCase()}) · ${cmW} × ${cmH} cm a 300 DPI, en semitono.`;
+    document.getElementById("impInfo").textContent=`Listo: marca de la nuca, talla ${talla}, ${cn} (para playera ${color.name.toLowerCase()}) · ${cmW} × ${cmH} cm a 300 DPI (QR con la talla adentro).`;
   }),"image/png");
 };
 document.getElementById("bImpPieza").onclick=()=>{
@@ -2241,6 +2254,8 @@ function cargarDiseno(d){
 
 document.getElementById("rModelo").textContent=MODELOS.caballero.nombre;
 renderColores();renderTallas();pintarPrenda();precio();ayuda();mostrarLado();
+document.getElementById("dedSel").addEventListener("change",precio);
+window.FeherDed.precio().then(p=>{ DED_PRECIO=p; document.getElementById("dedPrecio").textContent=p?"+$"+p:"¡GRATIS por tiempo limitado!"; precio(); });
 (function(){
   let d=null;
   try{ const q=new URLSearchParams(location.search).get("d"); if(q) d=leerCodigo(q); }catch(e){}

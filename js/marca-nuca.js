@@ -1,9 +1,13 @@
 /* ============================================================
-   MARCA FEHER DE LA NUCA (la usan taller.html y hoja.html)
-   El héroe de la corbata, chico, en semitono (todo en puntos, se ve
-   ligero y semitransparente) y abajo la talla en letra sólida.
+   MARCA FEHER DE LA NUCA (la usan taller.html, hoja.html y dedicatorias.html)
+   Es un código QR de verdad, con puntitos redondos, y el héroe de la
+   corbata al centro (del tamaño de una moneda de $1).
+   La talla NO se ve: va escondida dentro del QR. Al escanearlo se abre
+   ciberfeher.mx/p con la talla, la prenda, los cuidados y el WhatsApp
+   (y la dedicatoria, si la playera lleva una).
    El color cambia según la playera para que no se pierda:
    ver FeherNuca.tintaPara(nombreDelColor).
+   Necesita js/qrcode.js cargado antes.
    ============================================================ */
 (function(){
   const TINTAS = {
@@ -20,9 +24,10 @@
   };
   const N = {
     src:"img/marca/tinta-azul.svg",
-    ancho:4,      /* cm de ancho del héroe */
+    sitio:"https://ciberfeher.mx/p",
+    ancho:5.5,    /* cm de ancho del QR (más chico ya no se lee bien) */
     baja:1.2,     /* cm bajo la costura del cuello de la espalda */
-    lpi:35,       /* tamaño del punto: medio, el más usado en DTF */
+    hueco:13,     /* módulos del centro que ocupa el héroe (más ya no se lee) */
     dpi:300,
     TINTAS, POR_PLAYERA
   };
@@ -32,6 +37,16 @@
     if(hex){ const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
       return (.2126*r+.7152*g+.0722*b)<125 ? "amarillo" : "azul"; }
     return "azul";
+  };
+  /* modelo del taller -> letra corta para el QR */
+  const MOD={caballero:"c",dama:"d",nino:"n",c:"c",d:"d",n:"n"};
+  /* lo que guarda el QR: con código de dedicatoria, o solo talla y modelo */
+  N.enlace=function(talla,o){
+    o=o||{};
+    if(o.codigo) return N.sitio+"?c="+encodeURIComponent(String(o.codigo).toUpperCase());
+    let u=N.sitio+"?t="+encodeURIComponent(String(talla||""));
+    const m=MOD[o.modelo]||(/^\d/.test(String(talla))?"n":"");
+    return m?u+"&m="+m:u;
   };
   let trim=null; const esperan=[]; const cache={};
 
@@ -44,20 +59,17 @@
     const t=document.createElement("canvas"); t.width=x2-x1+1; t.height=y2-y1+1;
     t.getContext("2d").drawImage(cv,-x1,-y1); return t;
   }
-  /* semitono "vintage" con punto redondo. Los puntos se calculan sobre el
-     héroe original (azul con detalles blancos) para que todos los colores
-     salgan con la misma textura; luego se pinta del color elegido. */
-  function semitono(cv,lpi,dpi){
-    const x=cv.getContext("2d"),W=cv.width,H=cv.height,im=x.getImageData(0,0,W,H),p=im.data;
-    const cel=dpi/lpi, ang=22.5*Math.PI/180, cs=Math.cos(ang)/cel, sn=Math.sin(ang)/cel;
-    for(let j=0;j<H;j++)for(let i=0;i<W;i++){
-      const k=(j*W+i)*4, a=p[k+3]/255; if(!a) continue;
-      const lum=(.2126*p[k]+.7152*p[k+1]+.0722*p[k+2])/255, c=a*(1-.6*lum)*.8;
-      if(c>=.9){p[k+3]=255;continue;} if(c<=.1){p[k+3]=0;continue;}
-      const u=i*cs+j*sn, v=j*cs-i*sn, fu=u-Math.floor(u)-.5, fv=v-Math.floor(v)-.5;
-      p[k+3]= Math.PI*(fu*fu+fv*fv)<c ? 255 : 0;
-    }
+  /* héroe de un solo color; sus detalles blancos quedan como huecos (se ve la playera) */
+  const tintados={};
+  function heroe(hex){
+    if(tintados[hex]) return tintados[hex];
+    const c=document.createElement("canvas"); c.width=trim.width; c.height=trim.height;
+    const x=c.getContext("2d"); x.drawImage(trim,0,0);
+    const im=x.getImageData(0,0,c.width,c.height), q=im.data;
+    for(let k=0;k<q.length;k+=4){ const lum=(.2126*q[k]+.7152*q[k+1]+.0722*q[k+2])/255; if(lum>.7) q[k+3]=0; }
     x.putImageData(im,0,0);
+    x.globalCompositeOperation="source-in"; x.fillStyle=hex; x.fillRect(0,0,c.width,c.height);
+    return tintados[hex]=c;
   }
   const img=new Image();
   img.onload=()=>{
@@ -70,28 +82,39 @@
   };
   img.src=N.src;
 
-  /* lienzo a 300 DPI de la marca, del color (clave de TINTAS) y con la talla; null si aún no carga */
-  N.lienzo=function(tinta,talla,dpi){
-    if(!trim) return null;
-    tinta=TINTAS[tinta]?tinta:"azul"; dpi=dpi||N.dpi; talla=String(talla==null?"":talla);
-    const key=tinta+"|"+talla+"|"+dpi; if(cache[key]) return cache[key];
-    try{
-      const hex=TINTAS[tinta].hex;
-      const W=Math.round(N.ancho/2.54*dpi), Hh=Math.round(W*trim.height/trim.width);
-      const tam=talla?Math.round(.85/2.54*dpi):0, gap=talla?Math.round(.25/2.54*dpi):0;
-      const cv=document.createElement("canvas"); cv.width=W; cv.height=Hh+gap+tam;
-      const x=cv.getContext("2d"); x.imageSmoothingQuality="high"; x.drawImage(trim,0,0,W,Hh);
-      semitono(cv,N.lpi,dpi);
-      if(tinta!=="azul"){ x.globalCompositeOperation="source-in"; x.fillStyle=hex; x.fillRect(0,0,W,Hh); x.globalCompositeOperation="source-over"; }
-      if(talla){   /* la talla va sólida (sin puntos) para que se lea bien */
-        x.fillStyle=hex; x.textAlign="center"; x.textBaseline="alphabetic";
-        const f=s=>"900 "+s+"px Archivo, system-ui, 'Segoe UI', Arial, sans-serif";
-        let fs=tam; x.font=f(fs);
-        while(x.measureText(talla).width>W*.95&&fs>20){ fs-=4; x.font=f(fs); }
-        x.fillText(talla,W/2,Hh+gap+tam*.86);
-      }
-      return cache[key]=cv;
-    }catch(e){ return null; }
+  /* dibuja el QR con formas: puntos redondos, ojos redondeados y el héroe al centro */
+  function dibujaQR(texto,hex,dpi){
+    const qr=qrcode(0,"H"); qr.addData(texto); qr.make();
+    const n=qr.getModuleCount(), W=Math.round(N.ancho/2.54*dpi), m=W/n;
+    const cv=document.createElement("canvas"); cv.width=cv.height=W;
+    const x=cv.getContext("2d"); x.fillStyle=hex;
+    const hueco=n>=33?N.hueco:9, h0=(n-hueco)/2;
+    const enOjo=(r,c)=>(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);
+    const enHueco=(r,c)=>r>=h0-.5&&r<h0+hueco-.5&&c>=h0-.5&&c<h0+hueco-.5;
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+      if(enOjo(r,c)||enHueco(r,c)||!qr.isDark(r,c)) continue;
+      x.beginPath(); x.arc((c+.5)*m,(r+.5)*m,m*.5,0,7); x.fill();
+    }
+    const cuadro=(X,Y,w,rad)=>{ x.beginPath(); if(x.roundRect) x.roundRect(X,Y,w,w,rad); else x.rect(X,Y,w,w); x.fill(); };
+    for(const [r,c] of [[0,0],[0,n-7],[n-7,0]]){
+      cuadro(c*m,r*m,7*m,2.2*m);
+      x.globalCompositeOperation="destination-out"; cuadro((c+1)*m,(r+1)*m,5*m,1.5*m);
+      x.globalCompositeOperation="source-over"; x.beginPath(); x.arc((c+3.5)*m,(r+3.5)*m,1.55*m,0,7); x.fill();
+    }
+    const h=heroe(hex), lado=(hueco-.6)*m, s=Math.min(lado/h.width,lado/h.height);
+    x.imageSmoothingQuality="high";
+    x.drawImage(h,(W-h.width*s)/2,(W-h.height*s)/2,h.width*s,h.height*s);
+    return cv;
+  }
+
+  /* lienzo de la marca (a 300 DPI si no se dice otra cosa); null si aún no carga.
+     tinta: clave de TINTAS · talla: "M", "4-5"... · o: {modelo:"caballero"|"dama"|"nino", codigo:"A7K2X9"} */
+  N.lienzo=function(tinta,talla,dpi,o){
+    if(!trim||typeof qrcode!=="function") return null;
+    tinta=TINTAS[tinta]?tinta:"azul"; dpi=dpi||N.dpi;
+    const texto=N.enlace(talla,o), key=tinta+"|"+texto+"|"+dpi;
+    if(cache[key]) return cache[key];
+    try{ return cache[key]=dibujaQR(texto,TINTAS[tinta].hex,dpi); }catch(e){ return null; }
   };
   /* avisa cuando la imagen ya cargó */
   N.listo=function(f){ if(trim) f(); else esperan.push(f); };

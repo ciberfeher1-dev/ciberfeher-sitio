@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Dedicatorias del QR · Ciber Feher (admin)</title>
+<style>
+  :root{--azul:#1B4FA8;--amarillo:#FFD100;--linea:#d6deef;--fondo:#f4f6fb;--txt:#1f2a44;--verde:#166534;--rojo:#b91c1c}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;background:var(--fondo);color:var(--txt);line-height:1.45}
+  header{background:var(--azul);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header h1{font-size:19px;margin:0}
+  header nav{margin-left:auto;display:flex;gap:14px}
+  header a{color:#fff;font-size:14px}
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .caja{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+  h2{font-size:16px;margin:0 0 10px;color:var(--azul)}
+  label.f{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px;flex-wrap:wrap}
+  label.f span{flex:1;min-width:160px}
+  input,select,textarea{font:inherit;font-size:14px;padding:7px 9px;border:1.5px solid var(--linea);border-radius:10px;background:#fff}
+  input[type=number]{width:90px;text-align:right}
+  input.largo{flex:2;min-width:240px}
+  .btn{font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:8px 12px;border:1.5px solid var(--linea);background:#fff;cursor:pointer;color:var(--txt);text-decoration:none;display:inline-block}
+  .btn.azul{background:var(--azul);border-color:var(--azul);color:#fff}
+  .btn.wa{background:#25D366;border-color:#25D366;color:#fff}
+  .btn.rojo{color:var(--rojo)}
+  .nota{font-size:12.5px;color:#5b6b8c}
+  .ok{color:var(--verde);font-weight:700}
+  .mal{color:var(--rojo);font-weight:700}
+  ol li{margin:6px 0}
+  textarea.codigo{width:100%;height:160px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+  .res{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:start}
+  @media(max-width:640px){.res{grid-template-columns:1fr}}
+  .qr{border-radius:12px;padding:12px;border:1px solid var(--linea);text-align:center}
+  .qr canvas{width:170px;height:170px}
+  .cod{font-size:28px;font-weight:900;letter-spacing:3px;color:var(--azul)}
+  .acciones{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;color:#5b6b8c;font-weight:600;border-bottom:1.5px solid var(--linea);padding:6px 4px}
+  td{padding:7px 4px;border-bottom:1px dashed var(--linea);vertical-align:top}
+  .chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+  .esp{background:#fff4d6;color:#8a6100}.ent{background:#dcfce7;color:var(--verde)}
+  details summary{cursor:pointer;font-weight:700;color:var(--azul)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎁 Dedicatorias del QR</h1>
+  <nav><a href="taller.html">Taller</a><a href="hoja.html">Hoja</a><a href="calculadora.html">Calculadora</a></nav>
+</header>
+
+<div id="bloqueo" class="caja" style="max-width:520px;margin:30px auto" hidden>
+  <h2>🔒 Página solo para Ciber Feher</h2>
+  <p>Ábrela desde la computadora del negocio.</p>
+</div>
+
+<main id="app" hidden>
+
+  <section class="caja" id="cConexion">
+    <h2>⚙️ Conexión con tu Drive</h2>
+    <p class="nota" id="estado">Revisando…</p>
+    <label class="f"><span>Dirección de la conexión (termina en <b>/exec</b>)</span><input class="largo" id="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label class="f"><span>Clave de admin (tú la eliges la primera vez, mínimo 6)</span><input id="clave" type="password" autocomplete="off"></label>
+    <label class="f"><span>Precio de la dedicatoria ($0 = gratis por tiempo limitado)</span><input id="precio" type="number" min="0" step="5" value="0"></label>
+    <button class="btn azul" id="bGuardarCfg">Guardar y probar</button>
+    <span id="cfgMsg" class="nota"></span>
+
+    <details style="margin-top:12px" id="instalar">
+      <summary>📖 Cómo instalar la conexión (solo una vez)</summary>
+      <ol>
+        <li>Abre tu hoja <a href="https://docs.google.com/spreadsheets/d/1zdkUCgdBXRtZF9Nah_prZX7BS_6GR2gyOlh6QRFnd5k/edit" target="_blank" rel="noopener"><b>Dedicatorias</b></a> (cuenta ciberfeher1@gmail.com).</li>
+        <li>Arriba: <b>Extensiones → Apps Script</b>. Se abre otra pestaña con un código que dice <code>function myFunction</code>.</li>
+        <li>Borra todo lo que hay ahí, y pega el código de abajo (botón <b>Copiar código</b>). Presiona el ícono de 💾 <b>Guardar</b>.</li>
+        <li>Arriba a la derecha: <b>Implementar → Nueva implementación</b>. En el engrane ⚙️ elige <b>Aplicación web</b>.</li>
+        <li>En <b>Ejecutar como</b>: <b>Yo</b>. En <b>Quién tiene acceso</b>: <b>Cualquier usuario</b>. Botón <b>Implementar</b>.</li>
+        <li>Te pide permiso: <b>Autorizar acceso</b> → elige tu cuenta → si sale "Google no verificó esta app", da clic en <b>Configuración avanzada</b> → <b>Ir a … (no seguro)</b> → <b>Permitir</b>. (Es tu propio código, es seguro.)</li>
+        <li>Copia la <b>URL de la aplicación web</b> (termina en <b>/exec</b>), pégala arriba, inventa tu clave y da <b>Guardar y probar</b>.</li>
+      </ol>
+      <textarea class="codigo" id="codigoAS" readonly>Cargando código…</textarea>
+      <button class="btn" id="bCopiar">📋 Copiar código</button>
+    </details>
+  </section>
+
+  <section class="caja" id="cNueva">
+    <h2>➕ Nueva dedicatoria</h2>
+    <p class="nota">Créala cuando el cliente ya pidió (y pagó, si hay precio). Se genera un código; el cliente sube su mensaje y video con el enlace.</p>
+    <label class="f"><span>Prenda</span>
+      <select id="nPrenda">
+        <option value="caballero">Playera caballero</option>
+        <option value="dama">Playera dama</option>
+        <option value="nino">Playera infantil</option>
+      </select>
+      <select id="nLinea"><option value="peinado">algodón peinado</option><option value="economica">algodón (económica)</option></select>
+    </label>
+    <label class="f"><span>Talla</span><select id="nTalla"></select></label>
+    <label class="f"><span>Color de la playera (para el color del QR)</span>
+      <select id="nTinta">
+        <option value="azul">Playera clara (blanca, azul cielo, rosa claro) → QR azul</option>
+        <option value="negro">Playera de color (gris jaspe, azul rey, rojo, turquesa…) → QR negro</option>
+        <option value="amarillo">Playera oscura (negra, marino, oxford) → QR amarillo</option>
+        <option value="blanco">QR blanco</option>
+      </select>
+    </label>
+    <label class="f"><span>Días para que suba su dedicatoria</span><input id="nDias" type="number" min="1" max="60" value="7"></label>
+    <label class="f"><span>WhatsApp del cliente (10 dígitos, opcional; no se guarda)</span><input id="nWa" inputmode="numeric" placeholder="2291234567"></label>
+    <button class="btn azul" id="bCrear">Crear código</button>
+    <span id="nMsg" class="nota"></span>
+
+    <div class="res" id="nRes" hidden style="margin-top:14px">
+      <div class="qr" id="nQrCaja"><canvas id="nQr"></canvas><div class="nota">Así va en la nuca</div></div>
+      <div>
+        <div class="cod" id="nCod"></div>
+        <div class="nota" id="nInfo"></div>
+        <div class="acciones">
+          <a class="btn wa" id="nWaBtn" target="_blank" rel="noopener">💬 Mandar enlace por WhatsApp</a>
+          <button class="btn" id="nCopiar">📋 Copiar enlace</button>
+          <button class="btn azul" id="nPng">⬇️ QR para imprimir (PNG 300 DPI)</button>
+        </div>
+        <p class="nota">Para meterlo en la hoja de impresión: en <a href="hoja.html">hoja.html</a>, caja "Marca FEHER de la nuca", escribe el código.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="caja">
+    <h2>📋 Dedicatorias</h2>
+    <button class="btn" id="bLista">🔄 Actualizar</button> <span id="lMsg" class="nota"></span>
+    <div style="overflow-x:auto;margin-top:8px">
+      <table><thead><tr><th>Código</th><th>Prenda</th><th>Estado</th><th>Para / mensaje</th><th>Límite</th><th></th></tr></thead><tbody id="lista"></tbody></table>
+    </div>
+  </section>
+</main>
+
+<script src="js/qrcode.js"></script>
+<script src="js/marca-nuca.js"></script>
+<script src="js/dedicatorias.js"></script>
+<script>
+(function(){
+  let ok=false;
+  try{
+    if(location.hash==="#admin") localStorage.setItem("cfAdmin","1");
+    ok=localStorage.getItem("cfAdmin")==="1";
+  }catch(e){ ok=location.hash==="#admin"; }
+  document.getElementById(ok?"app":"bloqueo").hidden=false;
+})();
+const D=window.FeherDed, N=window.FeherNuca, $=id=>document.getElementById(id), esc=D.esc;
+const TALLAS={caballero:["CH","M","G","XG","XXL"],dama:["CH","M","G","XG"],nino:["3","4-5"]};
+const NOM={caballero:"Playera caballero",dama:"Playera dama",nino:"Playera infantil"};
+const clave=()=>localStorage.getItem("cfDedClave")||"";
+
+$("url").value=localStorage.getItem("cfDedUrl")||D.url();
+$("clave").value=clave();
+
+function tallas(){ $("nTalla").innerHTML=TALLAS[$("nPrenda").value].map(t=>`<option>${t}</option>`).join(""); }
+$("nPrenda").onchange=tallas; tallas();
+
+fetch("apps-script-dedicatorias.txt").then(r=>r.text()).then(t=>$("codigoAS").value=t).catch(()=>$("codigoAS").value="No se pudo cargar el código. Abre la página desde ciberfeher.mx.");
+$("bCopiar").onclick=()=>{ const t=$("codigoAS"); t.select(); navigator.clipboard?.writeText(t.value); $("bCopiar").textContent="✅ Copiado"; setTimeout(()=>$("bCopiar").textContent="📋 Copiar código",2000); };
+
+async function probar(){
+  if(!D.listo()){ $("estado").innerHTML='<span class="mal">❌ Falta instalar la conexión.</span> Abre "Cómo instalar la conexión" y sigue los pasos.'; $("instalar").open=true; return false; }
+  if(!clave()){ $("estado").innerHTML='<span class="mal">❌ Falta tu clave de admin.</span>'; return false; }
+  try{
+    const r=await D.enviar({accion:"lista",clave:clave()});
+    if(!r.ok){ $("estado").innerHTML='<span class="mal">❌ '+esc(r.error)+'</span>'; return false; }
+    $("estado").innerHTML='<span class="ok">✅ Conectado a tu Drive.</span> Dedicatoria: '+(r.precio?'<b>$'+r.precio+'</b>':'<b>GRATIS</b> por tiempo limitado');
+    $("precio").value=r.precio||0; pintarLista(r.lista); return true;
+  }catch(e){ $("estado").innerHTML='<span class="mal">❌ No responde la conexión. Revisa la dirección (debe terminar en /exec).</span>'; return false; }
+}
+
+$("bGuardarCfg").onclick=async()=>{
+  const u=$("url").value.trim(), c=$("clave").value.trim();
+  if(u&&!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(u)){ $("cfgMsg").textContent="❌ La dirección debe empezar con https://script.google.com/macros/s/ y terminar en /exec"; return; }
+  localStorage.setItem("cfDedUrl",u); localStorage.setItem("cfDedClave",c);
+  $("cfgMsg").textContent="Probando…";
+  try{
+    const r=await D.enviar({accion:"config",clave:c,precio:$("precio").value});
+    $("cfgMsg").innerHTML=r.ok?'<span class="ok">✅ Guardado</span>':'<span class="mal">❌ '+esc(r.error)+'</span>';
+  }catch(e){ $("cfgMsg").innerHTML='<span class="mal">❌ No responde. Revisa la dirección.</span>'; }
+  probar();
+};
+
+/* ---- crear dedicatoria ---- */
+let ultimo=null;
+function qrDe(codigo,tinta){ return N.lienzo(tinta,"",300,{codigo}); }
+$("bCrear").onclick=async()=>{
+  const m=$("nPrenda").value, prenda=NOM[m]+" · "+($("nLinea").value==="peinado"?"algodón peinado":"algodón");
+  $("nMsg").textContent="Creando…";
+  try{
+    const r=await D.enviar({accion:"nuevo",clave:clave(),talla:$("nTalla").value,prenda,dias:$("nDias").value});
+    if(!r.ok) throw new Error(r.error);
+    $("nMsg").textContent="";
+    ultimo={codigo:r.codigo,limite:r.limite,tinta:$("nTinta").value,talla:$("nTalla").value,prenda};
+    mostrarNuevo(); probar();
+  }catch(e){ $("nMsg").innerHTML='<span class="mal">❌ '+esc(e.message||"No se pudo crear")+'</span>'; }
+};
+function mostrarNuevo(){
+  const u=ultimo; $("nRes").hidden=false; $("nCod").textContent=u.codigo;
+  $("nInfo").textContent=`${u.prenda} · talla ${u.talla} · puede subirla hasta el ${u.limite}`;
+  N.listo(()=>{
+    const cv=qrDe(u.codigo,u.tinta), c=$("nQr"); if(!cv) return;
+    c.width=cv.width; c.height=cv.height; const x=c.getContext("2d");
+    x.fillStyle=u.tinta==="amarillo"||u.tinta==="blanco"?"#111":"#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(cv,0,0);
+    $("nQrCaja").style.background=x.fillStyle;
+  });
+  const tel=$("nWa").value.replace(/\D/g,""), num=tel.length===10?"521"+tel:"";
+  const txt=`¡Hola! 🎁 Tu playera FEHER lleva una dedicatoria en el QR de la nuca.\nSube aquí tu mensaje, video (máx. 10 s) o foto:\n${D.enlaceSubir(u.codigo)}\nTienes hasta el ${u.limite}. Cuando escaneen la playera, saldrá tu dedicatoria. 💙`;
+  $("nWaBtn").href="https://wa.me/"+num+"?text="+encodeURIComponent(txt);
+}
+$("nCopiar").onclick=()=>{ if(ultimo) navigator.clipboard?.writeText(D.enlaceSubir(ultimo.codigo)); $("nCopiar").textContent="✅ Copiado"; setTimeout(()=>$("nCopiar").textContent="📋 Copiar enlace",2000); };
+
+/* PNG con 300 DPI guardados adentro (para que el maquilador lo imprima del tamaño correcto) */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function conDPI(buf,dpi){
+  const src=new Uint8Array(buf),ppm=Math.round(dpi/0.0254);
+  const ch=new Uint8Array(21),dv=new DataView(ch.buffer);
+  dv.setUint32(0,9);ch.set([112,72,89,115],4);dv.setUint32(8,ppm);dv.setUint32(12,ppm);ch[16]=1;
+  dv.setUint32(17,crc32(ch.subarray(4,17)));
+  const out=new Uint8Array(src.length+21);
+  out.set(src.subarray(0,33),0);out.set(ch,33);out.set(src.subarray(33),54);
+  return new Blob([out],{type:"image/png"});
+}
+function descargarQR(codigo,tinta){
+  N.listo(()=>{
+    const cv=qrDe(codigo,tinta); if(!cv){ alert("El QR todavía se está cargando, intenta de nuevo."); return; }
+    cv.toBlob(async b=>{
+      const a=document.createElement("a"); a.href=URL.createObjectURL(conDPI(await b.arrayBuffer(),300));
+      a.download=`imprimir-qr-dedicatoria-${codigo}-${N.TINTAS[tinta].nombre}-${N.ancho}cm-300dpi.png`; a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    },"image/png");
+  });
+}
+$("nPng").onclick=()=>{ if(ultimo) descargarQR(ultimo.codigo,ultimo.tinta); };
+
+/* ---- lista ---- */
+function pintarLista(l){
+  $("lista").innerHTML=(l||[]).map(d=>`<tr>
+    <td><b>${esc(d.codigo)}</b><div class="nota">${esc(d.creado)}</div></td>
+    <td>${esc(d.prenda)}<div class="nota">Talla ${esc(d.talla)}</div></td>
+    <td><span class="chip ${d.estado==="entregado"?"ent":"esp"}">${d.estado==="entregado"?"✅ Entregada":"⏳ Esperando"}</span>
+      <div class="nota">${d.video?"🎥":""}${d.foto?" 📷":""}</div></td>
+    <td>${d.para?"<b>Para "+esc(d.para)+"</b> ":""}${d.de?"(de "+esc(d.de)+")":""}<div class="nota">${esc(String(d.mensaje||"").slice(0,80))}</div></td>
+    <td>${esc(d.limite)}</td>
+    <td style="white-space:nowrap">
+      <a class="btn" href="p.html?c=${encodeURIComponent(d.codigo)}" target="_blank">Ver</a>
+      <button class="btn" data-png="${esc(d.codigo)}" title="Descargar QR azul">⬇️ QR</button>
+      <button class="btn rojo" data-borrar="${esc(d.codigo)}" title="Borrar">🗑</button>
+    </td></tr>`).join("")||'<tr><td colspan="6" class="nota">Todavía no hay dedicatorias.</td></tr>';
+}
+$("lista").onclick=async e=>{
+  const p=e.target.closest("[data-png]"), b=e.target.closest("[data-borrar]");
+  if(p){ const t=prompt("Color del QR: azul, negro, amarillo o blanco","azul"); if(t&&N.TINTAS[t.trim().toLowerCase()]) descargarQR(p.dataset.png,t.trim().toLowerCase()); }
+  if(b&&confirm("¿Borrar la dedicatoria "+b.dataset.borrar+" con su video y foto? No se puede deshacer.")){
+    const r=await D.enviar({accion:"borrar",clave:clave(),codigo:b.dataset.borrar});
+    if(!r.ok) alert(r.error); probar();
+  }
+};
+$("bLista").onclick=probar;
+probar();
+</script>
+</body>
+</html>

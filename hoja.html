@@ -65,7 +65,7 @@
 
     <div class="caja" style="margin-top:14px">
       <h2>🏷️ Marca FEHER de la nuca</h2>
-      <p class="aviso" style="color:#5b6b8c;margin:0 0 6px">Cada playera lleva el héroe chico en semitono con su talla. Escribe cuántas playeras hay de cada talla y se agregan a la hoja.</p>
+      <p class="aviso" style="color:#5b6b8c;margin:0 0 6px">Cada playera lleva un QR de 5.5 cm con el héroe al centro; la talla va escondida adentro. Escribe cuántas playeras hay de cada talla y se agregan a la hoja.</p>
       <div class="fila"><label for="nColor">Color de la marca</label>
         <select id="nColor" style="padding:8px;border:1.5px solid var(--linea);border-radius:10px;font:inherit">
           <option value="azul">Azul — playera blanca, azul cielo o rosa claro</option>
@@ -74,6 +74,8 @@
           <option value="blanco">Blanca — si la prefieres en playera oscura</option>
         </select></div>
       <div id="nTallas" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div>
+      <div class="fila" style="margin-top:8px"><label for="nCodigos">🎁 Códigos de dedicatoria<br><small style="font-weight:400;color:#5b6b8c">separados por coma (uno por playera)</small></label>
+        <input type="text" id="nCodigos" placeholder="A7K2X9, B3M8QZ" style="padding:8px;border:1.5px solid var(--linea);border-radius:10px;font:inherit;text-transform:uppercase"></div>
       <button class="btn full" id="nAgregar" style="margin-top:10px">➕ Agregar marcas a la hoja</button>
       <p class="aviso" id="nAviso" style="color:#5b6b8c"></p>
     </div>
@@ -99,6 +101,7 @@
 </main>
 </div>
 
+<script src="js/qrcode.js"></script>
 <script src="js/marca-nuca.js"></script>
 <script>
 /* Solo admin: la computadora que ya abrió el taller con #admin */
@@ -175,13 +178,15 @@ document.getElementById("nTallas").innerHTML=TALLAS_NUCA.map(t=>
 document.getElementById("nAgregar").onclick=()=>{
   const tn=document.getElementById("nColor").value, cn=FeherNuca.TINTAS[tn].nombre, av=document.getElementById("nAviso");
   const pedir=[...document.querySelectorAll("#nTallas input")].map(i=>({t:i.dataset.t,n:Math.max(0,Math.min(200,parseInt(i.value)||0))})).filter(x=>x.n>0);
-  if(!pedir.length){ av.textContent="Escribe cuántas playeras hay de cada talla."; return; }
+  const codigos=[...new Set(document.getElementById("nCodigos").value.toUpperCase().split(/[\s,;]+/).filter(c=>/^[A-Z0-9]{4,10}$/.test(c)))];
+  codigos.forEach(c=>pedir.push({c,n:1}));
+  if(!pedir.length){ av.textContent="Escribe cuántas playeras hay de cada talla (o un código de dedicatoria)."; return; }
   av.textContent="Preparando marcas…";
   FeherNuca.listo(()=>{
     let total=0;
-    pedir.forEach(({t,n})=>{
-      const cv=FeherNuca.lienzo(tn,t,DPI); if(!cv) return;
-      const nombre=`Marca nuca talla ${t} (${cn})`;
+    pedir.forEach(({t,c,n})=>{
+      const cv=c?FeherNuca.lienzo(tn,"",DPI,{codigo:c}):FeherNuca.lienzo(tn,t,DPI); if(!cv) return;
+      const nombre=c?`QR dedicatoria ${c} (${cn})`:`Marca nuca talla ${t} (${cn})`;
       const ya=items.find(it=>it.nombre===nombre);
       if(ya){ ya.copias=Math.min(200,ya.copias+n); total+=n; return; }
       const url=cv.toDataURL("image/png"), img=new Image(); img.src=url;
@@ -189,6 +194,7 @@ document.getElementById("nAgregar").onclick=()=>{
       total+=n;
     });
     document.querySelectorAll("#nTallas input").forEach(i=>i.value=0);
+    document.getElementById("nCodigos").value="";
     av.textContent=total?`✅ Se agregaron ${total} marca${total>1?"s":""} a la hoja. Puedes cambiar las copias o quitarlas en la lista de arriba.`:"No se pudo preparar la marca. Abre la página desde ciberfeher.mx (no como archivo).";
     pintarLista(); acomodar();
   });

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tu playera FEHER · Ciber Feher</title>
+<meta name="description" content="Información de tu playera FEHER: talla, tela, cuidados y dedicatoria.">
+<style>
+  :root{--azul:#1B4FA8;--amarillo:#FFD100;--linea:#d6deef;--fondo:#f4f6fb;--txt:#1f2a44}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;background:var(--fondo);color:var(--txt);line-height:1.5}
+  header{background:var(--azul);color:#fff;text-align:center;padding:22px 16px 18px}
+  header img{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25));background:#fff;border-radius:50%;padding:8px}
+  header h1{margin:8px 0 2px;font-size:22px;letter-spacing:.5px}
+  header p{margin:0;opacity:.85;font-size:14px}
+  main{max-width:520px;margin:0 auto;padding:16px}
+  .caja{background:#fff;border:1px solid var(--linea);border-radius:18px;padding:16px;margin-bottom:14px}
+  h2{font-size:16px;margin:0 0 10px;color:var(--azul)}
+  .ded{background:linear-gradient(160deg,#fff8d6,#fff);border:2px solid var(--amarillo)}
+  .ded .para{font-size:14px;color:#6b5a00;font-weight:700;margin:0 0 6px}
+  .ded .msj{font-size:20px;font-weight:700;white-space:pre-wrap;word-wrap:break-word;margin:0}
+  .ded .de{text-align:right;font-style:italic;margin:10px 0 0;color:#5b6b8c}
+  .video{position:relative;width:100%;aspect-ratio:9/16;max-height:70vh;border-radius:14px;overflow:hidden;background:#000;margin-top:12px}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .foto{width:100%;border-radius:14px;margin-top:12px;display:block}
+  .nota{font-size:13px;color:#5b6b8c}
+  .ficha{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15px}
+  .ficha b{color:#5b6b8c;font-weight:600}
+  .talla{font-size:34px;font-weight:900;color:var(--azul);line-height:1}
+  ul{margin:0;padding-left:20px}
+  li{margin:4px 0}
+  .btn{display:block;text-align:center;font-weight:800;font-size:16px;border-radius:14px;padding:13px;text-decoration:none;margin-top:10px}
+  .wa{background:#25D366;color:#fff}
+  .az{background:var(--azul);color:#fff}
+  .bl{background:#fff;color:var(--azul);border:2px solid var(--azul)}
+  footer{text-align:center;font-size:12.5px;color:#5b6b8c;padding:6px 16px 26px}
+</style>
+</head>
+<body>
+<header>
+  <img src="img/marca/tinta-azul.svg" alt="Héroe FEHER">
+  <h1>Tu playera FEHER</h1>
+  <p>Hecha con cariño en Ciber Feher · Veracruz</p>
+</header>
+<main>
+  <div class="caja" id="cargando">Cargando…</div>
+
+  <section class="caja ded" id="cDed" hidden>
+    <p class="para" id="dPara"></p>
+    <p class="msj" id="dMsj"></p>
+    <p class="de" id="dDe"></p>
+    <div class="video" id="dVideo" hidden><iframe allow="autoplay; fullscreen" allowfullscreen title="Video de la dedicatoria"></iframe></div>
+    <p class="nota" id="dVideoProc" hidden>Si el video no se ve todavía, espera unos minutos: Google lo está preparando.</p>
+    <img class="foto" id="dFoto" alt="Foto de la dedicatoria" hidden>
+    <p class="nota" id="dExp" hidden>🎥 El video o la foto de esta dedicatoria ya expiró (se guardan 6 meses). El mensaje se queda para siempre.</p>
+  </section>
+
+  <section class="caja" id="cSin" hidden>
+    <h2>🎁 Dedicatoria</h2>
+    <p id="sinTxt" style="margin:0"></p>
+    <a class="btn bl" id="sinSubir" hidden>Subir la dedicatoria</a>
+  </section>
+
+  <section class="caja" id="cFicha" hidden>
+    <h2>📏 Tu prenda</h2>
+    <div class="ficha">
+      <b>Talla</b><span class="talla" id="fTalla">—</span>
+      <b>Prenda</b><span id="fPrenda">Playera</span>
+      <b>Tela</b><span id="fTela">100% algodón</span>
+      <b>Estampado</b><span>DTF (transfer de alta calidad)</span>
+    </div>
+  </section>
+
+  <section class="caja" id="cCuidados" hidden>
+    <h2>🧼 Cómo cuidarla</h2>
+    <ul>
+      <li>Espera <b>24 horas</b> antes del primer lavado.</li>
+      <li>Lávala <b>al revés</b> y con agua fría o tibia.</li>
+      <li>No uses cloro ni blanqueador.</li>
+      <li>Mejor sécala al aire, a la sombra; si usas secadora, en calor bajo.</li>
+      <li>Plánchala al revés y <b>nunca directo sobre el estampado</b>.</li>
+      <li>No la dejes remojando mucho tiempo.</li>
+    </ul>
+  </section>
+
+  <section class="caja" id="cPide" hidden>
+    <h2>👕 ¿Quieres una igual o con tu diseño?</h2>
+    <p style="margin:0">Hacemos playeras personalizadas, por pieza o mayoreo. ¡Escríbenos!</p>
+    <a class="btn wa" id="bWa" target="_blank" rel="noopener">💬 Pedir por WhatsApp</a>
+    <a class="btn az" href="taller.html">🎨 Diseñar mi playera</a>
+    <a class="btn bl" href="./">Ver la tienda Ciber Feher</a>
+  </section>
+</main>
+<footer>Ciber Feher · ciberfeher.mx</footer>
+
+<script src="js/dedicatorias.js"></script>
+<script>
+const D=window.FeherDed, $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+const PRENDA={c:"Playera caballero",d:"Playera dama",n:"Playera infantil"};
+const TALLA_LARGA={"CH":"CH (chica)","M":"M (mediana)","G":"G (grande)","XG":"XG (extra grande)","XXL":"XXL","3":"3 años","4-5":"4-5 años"};
+
+function ficha(talla,prenda){
+  $("fTalla").textContent=TALLA_LARGA[talla]||talla||"—";
+  if(prenda){
+    $("fPrenda").textContent=String(prenda).split("·")[0].trim()||"Playera";
+    if(/peinado/i.test(prenda)) $("fTela").textContent="100% algodón peinado";
+  }
+  ["cFicha","cCuidados","cPide"].forEach(id=>$(id).hidden=false);
+  const t="Hola, escaneé el QR de mi playera FEHER"+(talla?" (talla "+talla+")":"")+" y quiero información para pedir una.";
+  $("bWa").href="https://wa.me/"+D.whats+"?text="+encodeURIComponent(t);
+}
+
+async function iniciar(){
+  const c=(q.get("c")||"").trim().toUpperCase();
+  if(!c){
+    ficha(q.get("t")||"",PRENDA[q.get("m")]||"");
+    $("cargando").hidden=true; return;
+  }
+  let r;
+  try{ r=await D.leer(c); }catch(e){ r={ok:false,error:"No se pudo cargar. Revisa tu internet y vuelve a escanear."}; }
+  $("cargando").hidden=true;
+  if(!r.ok){
+    $("cSin").hidden=false; $("sinTxt").textContent=r.error||"No encontramos esta dedicatoria.";
+    ficha("",""); return;
+  }
+  ficha(r.talla,r.prenda);
+  if(!r.entregado){
+    $("cSin").hidden=false;
+    $("sinTxt").textContent="Esta playera trae una dedicatoria especial, pero todavía no la han subido. ¡Vuelve a escanear más tarde!";
+    if(r.abierto){ const a=$("sinSubir"); a.hidden=false; a.href=D.enlaceSubir(c); a.textContent="¿Tú la regalaste? Sube aquí la dedicatoria"; }
+    return;
+  }
+  $("cDed").hidden=false;
+  $("dPara").textContent=r.para?"🎁 Para "+r.para:"🎁 Una dedicatoria para ti";
+  $("dMsj").textContent=r.mensaje||"";
+  $("dMsj").hidden=!r.mensaje;
+  $("dDe").textContent=r.de?"— "+r.de:"";
+  const exp=r.video==="expirado"||r.foto==="expirado";
+  if(r.video&&r.video!=="expirado"){ $("dVideo").hidden=false; $("dVideo").querySelector("iframe").src=D.videoUrl(r.video); $("dVideoProc").hidden=false; }
+  if(r.foto&&r.foto!=="expirado"){ $("dFoto").hidden=false; $("dFoto").src=D.fotoUrl(r.foto); }
+  $("dExp").hidden=!exp;
+}
+iniciar();
+</script>
+</body>
+</html>

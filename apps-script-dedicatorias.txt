@@ -1,0 +1,198 @@
+/* =====================================================================
+   CIBER FEHER · DEDICATORIAS DEL QR
+   Este código va pegado en la hoja de Google "Dedicatorias"
+   (menú Extensiones → Apps Script). Conecta la página ciberfeher.mx
+   con tu Drive:
+     · guarda el mensaje en la hoja y el video/foto en la carpeta
+       "Videos y fotos"
+     · le da a ciberfeher.mx/p el mensaje de UN código a la vez
+       (nadie puede ver la hoja completa)
+     · borra solito los videos y fotos de más de 6 meses
+       (el mensaje se queda para siempre)
+   La clave de admin NO va aquí: la eliges en ciberfeher.mx/dedicatorias.html
+   y se guarda escondida en las propiedades del script.
+   ===================================================================== */
+
+const CARPETA_ID = '1x27yyWGkgVzfN0Aj-qUMe5X1MXuxZuS7';   // carpeta "Videos y fotos"
+const COLS = ['codigo','talla','prenda','para','de','mensaje','foto','video','fecha','limite','estado','creado','subido'];
+const DIAS_MEDIA = 183;          // 6 meses
+const MAX_VIDEO_MB = 30;
+const MAX_FOTO_MB = 8;
+const MAX_SEG = 10.5;
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // sin 0/O ni 1/I para que no se confundan
+
+function hoja_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  const fila1 = sh.getRange(1, 1, 1, COLS.length).getValues()[0];
+  if (fila1.join('|') !== COLS.join('|')) sh.getRange(1, 1, 1, COLS.length).setValues([COLS]);
+  return sh;
+}
+function filas_() {
+  const sh = hoja_(), n = sh.getLastRow();
+  if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, COLS.length).getValues().map((v, i) => {
+    const o = { _fila: i + 2 }; COLS.forEach((k, j) => o[k] = v[j]); return o;
+  });
+}
+function busca_(codigo) {
+  codigo = String(codigo || '').trim().toUpperCase();
+  if (!codigo) return null;
+  return filas_().find(f => String(f.codigo).toUpperCase() === codigo) || null;
+}
+function guarda_(f) {
+  // el apóstrofo guarda todo como texto: "4-5" no se vuelve fecha y un mensaje que empiece con "=" no se vuelve fórmula
+  hoja_().getRange(f._fila, 1, 1, COLS.length).setValues([COLS.map(k => {
+    const v = f[k] === undefined || f[k] === null ? '' : f[k];
+    return typeof v === 'string' && v !== '' ? "'" + v : v;
+  })]);
+}
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+function fecha_(d) { return d ? Utilities.formatDate(new Date(d), 'America/Mexico_City', 'yyyy-MM-dd') : ''; }
+function props_() { return PropertiesService.getScriptProperties(); }
+function esAdmin_(clave) { const c = props_().getProperty('CLAVE'); return !!c && String(clave) === c; }
+function precio_() { return Number(props_().getProperty('PRECIO') || 0); }
+function vencido_(f) { return f.limite && new Date() > new Date(new Date(f.limite).getTime() + 24 * 3600 * 1000); }
+
+/* lo que ve la persona que escanea (o el cliente que va a subir) */
+function publico_(f) {
+  return {
+    ok: true, codigo: f.codigo, talla: f.talla, prenda: f.prenda,
+    para: f.para, de: f.de, mensaje: f.mensaje,
+    foto: f.foto, video: f.video, limite: fecha_(f.limite),
+    abierto: !vencido_(f), entregado: !!(f.mensaje || f.video || f.foto)
+  };
+}
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.precio !== undefined) return json_({ ok: true, precio: precio_() });
+  const f = busca_(p.c);
+  if (!f) return json_({ ok: false, error: 'Ese código no existe.' });
+  return json_(publico_(f));
+}
+
+function doPost(e) {
+  let d;
+  try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'Datos inválidos.' }); }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    switch (d.accion) {
+      case 'config': return config_(d);
+      case 'nuevo': return nuevo_(d);
+      case 'lista': return lista_(d);
+      case 'subir': return subir_(d);
+      case 'borrar': return borrar_(d);
+      default: return json_({ ok: false, error: 'Acción desconocida.' });
+    }
+  } catch (err) {
+    return json_({ ok: false, error: 'Error: ' + err.message });
+  } finally { lock.releaseLock(); }
+}
+
+/* la primera vez guarda la clave de admin y programa la limpieza diaria */
+function config_(d) {
+  const pr = props_();
+  if (!pr.getProperty('CLAVE')) {
+    if (!d.clave || String(d.clave).length < 6) return json_({ ok: false, error: 'La clave debe tener al menos 6 letras o números.' });
+    pr.setProperty('CLAVE', String(d.clave));
+    instalarLimpieza_();
+  } else if (!esAdmin_(d.clave)) return json_({ ok: false, error: 'Clave incorrecta.' });
+  if (d.precio !== undefined && d.precio !== null && d.precio !== '') pr.setProperty('PRECIO', String(Math.max(0, Number(d.precio) || 0)));
+  hoja_();
+  return json_({ ok: true, precio: precio_() });
+}
+
+function nuevo_(d) {
+  if (!esAdmin_(d.clave)) return json_({ ok: false, error: 'Clave incorrecta.' });
+  const existentes = new Set(filas_().map(f => String(f.codigo).toUpperCase()));
+  let c;
+  do { c = ''; for (let i = 0; i < 6; i++) c += LETRAS[Math.floor(Math.random() * LETRAS.length)]; } while (existentes.has(c));
+  const dias = Math.max(1, Math.min(60, Number(d.dias) || 7));
+  const limite = new Date(Date.now() + dias * 24 * 3600 * 1000);
+  hoja_().appendRow(COLS.map(k => ({
+    codigo: "'" + c, talla: "'" + String(d.talla || ''),   // el apóstrofo evita que la hoja lo convierta en fecha ("4-5")
+    prenda: String(d.prenda || ''),
+    limite: fecha_(limite), estado: 'esperando', creado: fecha_(new Date())
+  })[k] || ''));
+  return json_({ ok: true, codigo: c, limite: fecha_(limite) });
+}
+
+function lista_(d) {
+  if (!esAdmin_(d.clave)) return json_({ ok: false, error: 'Clave incorrecta.' });
+  const l = filas_().slice(-100).reverse().map(f => ({
+    codigo: f.codigo, talla: f.talla, prenda: f.prenda, para: f.para, de: f.de,
+    mensaje: f.mensaje, video: !!f.video && f.video !== 'expirado', foto: !!f.foto && f.foto !== 'expirado',
+    estado: f.estado, limite: fecha_(f.limite), creado: fecha_(f.creado), subido: fecha_(f.subido)
+  }));
+  return json_({ ok: true, lista: l, precio: precio_() });
+}
+
+function borrar_(d) {
+  if (!esAdmin_(d.clave)) return json_({ ok: false, error: 'Clave incorrecta.' });
+  const f = busca_(d.codigo); if (!f) return json_({ ok: false, error: 'Ese código no existe.' });
+  [f.video, f.foto].forEach(quitaArchivo_);
+  hoja_().deleteRow(f._fila);
+  return json_({ ok: true });
+}
+
+function quitaArchivo_(id) {
+  if (!id || id === 'expirado') return;
+  try { DriveApp.getFileById(id).setTrashed(true); } catch (err) {}
+}
+
+function guardaArchivo_(a, codigo, tipo, maxMB, tipos) {
+  if (!a || !a.b64) return null;
+  const mime = String(a.tipo || '').toLowerCase();
+  if (tipos.indexOf(mime) < 0) throw new Error('Formato no permitido (' + mime + ').');
+  const bytes = Utilities.base64Decode(a.b64);
+  if (bytes.length > maxMB * 1024 * 1024) throw new Error('El archivo pesa más de ' + maxMB + ' MB.');
+  const ext = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'image/jpeg': 'jpg', 'image/png': 'png' }[mime];
+  const archivo = DriveApp.getFolderById(CARPETA_ID)
+    .createFile(Utilities.newBlob(bytes, mime, codigo + '-' + tipo + '.' + ext));
+  archivo.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return archivo.getId();
+}
+
+/* el cliente sube su dedicatoria (puede volver a subirla hasta la fecha límite) */
+function subir_(d) {
+  const f = busca_(d.codigo);
+  if (!f) return json_({ ok: false, error: 'Ese código no existe. Revisa el enlace que te mandamos.' });
+  if (vencido_(f)) return json_({ ok: false, error: 'La fecha para subir tu dedicatoria ya pasó (' + fecha_(f.limite) + ').' });
+  const mensaje = String(d.mensaje || '').slice(0, 300).trim();
+  if (!mensaje && !(d.video && d.video.b64) && !(d.foto && d.foto.b64) && !f.video && !f.foto)
+    return json_({ ok: false, error: 'Escribe un mensaje o sube un video o una foto.' });
+  if (d.video && d.video.b64 && Number(d.video.seg) > MAX_SEG) return json_({ ok: false, error: 'El video dura más de 10 segundos.' });
+  const v = guardaArchivo_(d.video, f.codigo, 'video', MAX_VIDEO_MB, ['video/mp4', 'video/quicktime']);
+  const ft = guardaArchivo_(d.foto, f.codigo, 'foto', MAX_FOTO_MB, ['image/jpeg', 'image/png']);
+  if (v) { quitaArchivo_(f.video); f.video = v; }
+  if (ft) { quitaArchivo_(f.foto); f.foto = ft; }
+  if (d.quitarVideo && !v) { quitaArchivo_(f.video); f.video = ''; }
+  if (d.quitarFoto && !ft) { quitaArchivo_(f.foto); f.foto = ''; }
+  f.para = String(d.para || '').slice(0, 40).trim();
+  f.de = String(d.de || '').slice(0, 40).trim();
+  f.mensaje = mensaje;
+  f.estado = 'entregado';
+  f.subido = fecha_(new Date());
+  f.fecha = f.subido;
+  guarda_(f);
+  return json_(publico_(f));
+}
+
+/* todos los días: borra videos y fotos de más de 6 meses (el mensaje se queda) */
+function limpiar() {
+  const hoy = Date.now();
+  filas_().forEach(f => {
+    if (!f.subido) return;
+    if (hoy - new Date(f.subido).getTime() < DIAS_MEDIA * 24 * 3600 * 1000) return;
+    let cambio = false;
+    if (f.video && f.video !== 'expirado') { quitaArchivo_(f.video); f.video = 'expirado'; cambio = true; }
+    if (f.foto && f.foto !== 'expirado') { quitaArchivo_(f.foto); f.foto = 'expirado'; cambio = true; }
+    if (cambio) guarda_(f);
+  });
+}
+function instalarLimpieza_() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'limpiar').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('limpiar').timeBased().everyDays(1).atHour(3).create();
+}
