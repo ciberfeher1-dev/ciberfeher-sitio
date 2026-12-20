@@ -147,6 +147,11 @@
   .totalBox .t{font-size:25px;font-weight:800;letter-spacing:-.6px}
   .totalBox .s{font-size:11.5px;color:var(--gris);margin-top:2px}
   .mini{font-size:11.5px;color:var(--gris);line-height:1.6;margin:10px 0 0}
+.impReg{display:grid;grid-template-columns:1fr 54px;gap:2px 8px;align-items:center;margin-top:8px}
+.impReg label{grid-column:1/3;font-size:13px;font-weight:700}
+.impReg label small{font-weight:500;color:#5b6b8c}
+.impReg input{width:100%}
+.impReg output{font-size:12.5px;font-weight:700;text-align:right;color:#1B4FA8}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -424,16 +429,26 @@
         <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impModo">Semitonos</label>
         <select id="impModo" style="width:100%">
           <option value="dtf">Normal: puntos solo en orillas y degradados</option>
+          <option value="tela">Según el color de la playera: lo parecido a la tela se vuelve puntos</option>
           <option value="oscura">Playera oscura: quita el negro con puntos</option>
+          <option value="clara">Playera clara: quita el blanco con puntos</option>
           <option value="vintage">Vintage: todo en puntos (look gastado)</option>
           <option value="no">Sin semitonos (orillas limpias)</option>
         </select>
-        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impLpi">Tamaño del punto</label>
-        <select id="impLpi" style="width:100%">
-          <option value="45">Fino</option>
-          <option value="35" selected>Medio (el más usado en DTF)</option>
-          <option value="25">Grueso</option>
+        <label style="display:block;font-size:13px;font-weight:700;margin:8px 0 3px" for="impForma">Forma del punto</label>
+        <select id="impForma" style="width:100%">
+          <option value="redondo" selected>Redondo (el más usado)</option>
+          <option value="cuadrado">Cuadrado</option>
+          <option value="rombo">Rombo</option>
+          <option value="hex">Hexagonal</option>
+          <option value="linea">Líneas</option>
+          <option value="grano">Grano (puntos sueltos)</option>
         </select>
+        <div class="impReg"><label for="impLpi">Tamaño del punto <small>(LPI: menos = punto más grande)</small></label><input type="range" id="impLpi" min="15" max="65" step="1" value="35"><output id="impLpiV">35</output></div>
+        <div class="impReg"><label for="impAng">Ángulo de la trama</label><input type="range" id="impAng" min="0" max="90" step="0.5" value="22.5"><output id="impAngV">22.5°</output></div>
+        <div class="impReg"><label for="impBri">Cantidad de tinta <small>(más = puntos más grandes)</small></label><input type="range" id="impBri" min="-40" max="40" step="1" value="0"><output id="impBriV">0</output></div>
+        <div class="impReg"><label for="impCon">Contraste</label><input type="range" id="impCon" min="-50" max="150" step="5" value="0"><output id="impConV">0</output></div>
+        <button class="btn chico" id="impReset" type="button" style="margin-top:6px">Valores normales</button>
         <div style="display:flex;gap:8px;margin-top:10px">
           <button class="btn" id="bPrev" style="flex:1">👁️ Ver aquí</button>
           <button class="btn" id="bEnPlayera" style="flex:1">👕 Ver en la playera</button>
@@ -458,8 +473,9 @@
           <summary style="cursor:pointer;font-weight:700">💡 Consejos rápidos</summary>
           <ul style="margin:6px 0 0 16px;padding:0;line-height:1.45">
             <li><b>Playera negra</b> y la imagen trae fondo negro o sombras oscuras: usa <b>"Playera oscura"</b>.</li>
-            <li><b>Playera clara</b> o imagen ya sin fondo: usa <b>"Normal"</b>.</li>
-            <li>Deja el punto en <b>Medio</b>. <b>Grueso</b> da un look retro; <b>Fino</b> se nota menos.</li>
+            <li><b>Playera blanca</b> y la imagen trae fondo blanco o tonos muy claros: usa <b>"Playera clara"</b>. Si la imagen ya viene sin fondo y no quieres puntos, usa <b>"Normal"</b>.</li>
+            <li><b>Cualquier color de playera</b>: usa <b>"Según el color de la playera"</b>. Lo que se parece a la tela se vuelve puntos y deja ver la playera.</li>
+            <li>Deja el punto en <b>35</b>. Menos (20 a 25) da puntos grandes, look retro; más (45 a 55) se nota menos. Toca la vista previa para verla al 100% y revisar los puntos.</li>
             <li>Antes de descargar, revisa con <b>"Ver en la playera"</b>.</li>
             <li>Si se ve <b>neblina gris</b> alrededor del dibujo, sube la barrita <b>"Bruma"</b> (abajo de la playera).</li>
             <li>El archivo ya sale con <b>orillas limpias</b>: sin partes semitransparentes ni puntitos sueltos, que en DTF salen feos o con contorno blanco.</li>
@@ -1673,13 +1689,15 @@ function recortar(cv){
    vintage → todo se vuelve puntos; lo claro queda con puntos más chicos. */
 function opcionesImp(){
   const v=id=>document.getElementById(id).value;
-  return {modo:v("impModo"),trama:"redondo",lpi:+v("impLpi"),ang:22.5,bri:0,con:0,tinta:"orig",color:"#ffffff"};
+  return {modo:v("impModo"),trama:v("impForma"),lpi:+v("impLpi"),ang:+v("impAng"),
+          bri:+v("impBri")/100,con:+v("impCon")/100,tinta:"orig",color:"#ffffff",tela:color.hex};
 }
 function semitono(cv,o){
   const x=cv.getContext("2d"),W=cv.width,H=cv.height;
   const im=x.getImageData(0,0,W,H),p=im.data;
   const tin = o.tinta==="uno" ? [1,3,5].map(n=>parseInt(o.color.substr(n,2),16)) : null;
   const ajusta=c=>{ c=(c-.5)*(1+o.con)+.5+o.bri; return c<0?0:c>1?1:c; };
+  const T=[1,3,5].map(n=>parseInt((o.tela||"#000000").substr(n,2),16));
   // 1) cuánta tinta lleva cada pixel (0 a 1)
   const cov=new Float32Array(W*H);
   for(let n=0,k=0;n<W*H;n++,k+=4){
@@ -1687,7 +1705,11 @@ function semitono(cv,o){
     const lum=(.2126*p[k]+.7152*p[k+1]+.0722*p[k+2])/255;
     let c;
     if(o.modo==="dtf"||o.modo==="no") c=a;
+    else if(o.modo==="tela"){   // qué tan distinto es del color de la playera
+      const dr=p[k]-T[0],dg=p[k+1]-T[1],db=p[k+2]-T[2], m=Math.sqrt(dr*dr+dg*dg+db*db)/441.7;
+      const L=(m-.06)/(.45-.06); c=a*(L<0?0:L>1?1:L); }
     else if(o.modo==="oscura"){ const L=(lum*255-16)/(100-16); c=a*(L<0?0:L>1?1:L); }
+    else if(o.modo==="clara"){ const L=(240-lum*255)/(240-150); c=a*(L<0?0:L>1?1:L); }
     else if(o.modo==="vintage") c=a*(1-.6*lum);
     else if(o.modo==="luz") c=a*lum;
     else c=a*(1-lum);
@@ -2112,9 +2134,27 @@ let tRe=null;
 document.getElementById("impCian").addEventListener("change",e=>{
   const b=document.getElementById("prevBox"); if(!b.hidden) b.style.background=e.target.checked?"#00FFFF":color.hex;
 });
-["impModo","impLpi"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{
-  if(!document.getElementById("prevBox").hidden||enPlayera){ clearTimeout(tRe); tRe=setTimeout(()=>generarImpresion(()=>{}),150); }
-}));
+const IMP_VAL={impModo:"dtf",impForma:"redondo",impLpi:"35",impAng:"22.5",impBri:"0",impCon:"0"};
+function rotulosImp(){
+  const v=id=>document.getElementById(id).value;
+  document.getElementById("impLpiV").textContent=v("impLpi");
+  document.getElementById("impAngV").textContent=v("impAng")+"°";
+  document.getElementById("impBriV").textContent=v("impBri");
+  document.getElementById("impConV").textContent=v("impCon");
+}
+function rehacerImp(){
+  rotulosImp();
+  try{ localStorage.setItem("cfSemitono",JSON.stringify(Object.fromEntries(Object.keys(IMP_VAL).map(id=>[id,document.getElementById(id).value])))); }catch(e){}
+  if(!document.getElementById("prevBox").hidden||enPlayera){ clearTimeout(tRe); tRe=setTimeout(()=>generarImpresion(()=>{}),250); }
+}
+try{ const g=JSON.parse(localStorage.getItem("cfSemitono")||"{}"); Object.keys(IMP_VAL).forEach(id=>{ if(g[id]!=null) document.getElementById(id).value=g[id]; }); }catch(e){}
+rotulosImp();
+Object.keys(IMP_VAL).forEach(id=>{
+  const n=document.getElementById(id);
+  n.addEventListener("change",rehacerImp);
+  if(n.type==="range") n.addEventListener("input",rotulosImp);
+});
+document.getElementById("impReset").onclick=()=>{ Object.keys(IMP_VAL).forEach(id=>document.getElementById(id).value=IMP_VAL[id]); rehacerImp(); };
 
 /* ============================================================
    CÓDIGO DE DISEÑO
